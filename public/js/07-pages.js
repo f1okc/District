@@ -78,7 +78,6 @@ function buildSettings() {
       row('Dynamic Music Colors', 'Tints the Music page with colors taken from the album art that is playing.', toggleNode(!!(prefs.exp && prefs.exp.musicTint), v => { prefs.exp = { ...prefs.exp, musicTint: v }; store.set('district.prefs', prefs); if (typeof muTintNow === 'function') muTintNow(); }, 'Dynamic Music Colors'))
     ]),
     sec('history', 'History', 's-history', [row('Recent pages', 'Click any entry to reopen it. Stored on this device only and capped at 200 entries. Also clears recent search suggestions.', btn('Clear all', clearHistory)), hlistEl]),
-    sec('extensions', 'Extensions', 's-puzzle', [row('Built-in extensions', 'Install the ones you want. You can switch installed extensions on or off from the menu (⋮) without uninstalling them.', badge('s-puzzle', 'Curated')), extCardsEl = mk('div', 'xgrid'), extCard(), bxCard(), addonCard()]),
     sec('credits', 'Credits', 's-heart', [
       para('District is built on these projects and services. Thanks to everyone who makes and shares them.'),
       ...CREDITS.flatMap(g => [crHead(g), crList(g.c)])
@@ -219,7 +218,7 @@ function copyLink() {
 }
 function paneOf(t) {
   const u = t.entries[t.i].url;
-  return !u ? el.start : u === INTERNAL ? el.settingsPage : u === ABOUT ? el.aboutPage : u === AI_URL ? el.aiPage : isGamesPane(u) ? el.gamesPage : u === MUSIC_URL ? el.musicPage : u === YOUTUBE_URL ? el.youtubePage : u === DOCS_URL ? el.docsPage : u === CONTACT_URL ? el.contactPage : isSoonUrl(u) ? soonPaneFor(u.slice(9)) : t.err && t.errNode ? t.errNode : t.frame;
+  return !u ? el.start : u === INTERNAL ? el.settingsPage : u === ABOUT ? el.aboutPage : u === AI_URL ? el.aiPage : isGamesPane(u) ? el.gamesPage : u === MUSIC_URL ? el.musicPage : u === YOUTUBE_URL ? el.youtubePage : u === DOCS_URL ? el.docsPage : u === CONTACT_URL ? el.contactPage : isAppUrl(u) ? appPaneFor(u.slice(9)) : isSoonUrl(u) ? soonPaneFor(u.slice(9)) : t.err && t.errNode ? t.errNode : t.frame;
 }
 const paneKey = t => { const u = t.entries[t.i].url; return !u || isInternal(u) ? 'i:' + (isGameUrl(u) ? GAMES_URL : u) : 't:' + t.id; };
 function openSplit() {
@@ -271,6 +270,7 @@ el.selpop.addEventListener('click', () => {
 
 /* internal pages, split-view resizing */
 const INTERNALS = { 'district:settings': ['Settings', 's-gear'], 'district:about': ['About', 's-info'], 'district:ai': ['AI', 's-ai'], 'district:games': ['Games', 's-games'], 'district:music': ['Music', 's-music'], 'district:youtube': ['YouTube', 's-youtube'], 'district:docs': ['Docs', 's-bookopen'], 'district:contact': ['Contact', 's-mail'] };
+Object.entries(APP).forEach(([k, v]) => { INTERNALS['district:' + k] = [v[0], v[1]]; });
 Object.entries(SOON).forEach(([k, v]) => { INTERNALS['district:' + k] = [v[0], v[1]]; });
 function openInternal(u) {
   const info = INTERNALS[u] || (isGameUrl(u) ? ['Games', 's-games'] : null); if (!info) return;
@@ -279,10 +279,20 @@ function openInternal(u) {
   else if (entry().url && prefs.tabsBar) newTab(true);
   goTo({ url: u, label: info[0], icon: info[1] });
 }
-const QUICK = [['webstore', 'i-store'], ['donations', 'i-hand-coins'], ['contact', 'i-mail'], ['docs', 'i-book-open']];
+const QUICK = [['webstore', 'i-store'], ['extensions', 'i-puzzle'], ['donations', 'i-hand-coins'], ['contact', 'i-mail'], ['docs', 'i-book-open']];
 el.quick.replaceChildren(...QUICK.map(([pg, ic]) => {
   luSym(ic.slice(2)); const b = mk('button', 'ql'), sp = mk('span'); b.type = 'button'; sp.textContent = QUICK_META[pg]; b.title = QUICK_META[pg]; b.append(svg(ic), sp); b.addEventListener('click', () => openInternal('district:' + pg)); return b;
 }));
+/* Pages built in JavaScript (Extensions, Web Store). Each registers APP_PAGES[name] = { build(root), show() }. */
+const appPane = {};
+function appPaneFor(pg) {
+  if (appPane[pg]) return appPane[pg];
+  const p = mk('div', 'pane app'), body = mk('div', 'ap-scroll'); p.setAttribute('aria-label', APP[pg][0]); p.append(body); el.panes.append(p);
+  appPane[pg] = p; luSym(APP[pg][1].slice(2));
+  if (APP_PAGES[pg]) APP_PAGES[pg].build(body);
+  return p;
+}
+const appShow = pg => { const a = APP_PAGES[pg]; if (appPane[pg] && a && a.show) a.show(); };
 /* Coming soon pages */
 const soonPane = {};
 function soonPaneFor(pg) {

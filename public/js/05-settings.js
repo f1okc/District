@@ -3,14 +3,17 @@ const INTERNAL = 'district:settings', ABOUT = 'district:about', AI_URL = 'distri
 /* pages that aren't open yet, and the links to individual games */
 const GAMES_PFX = 'district:games/';
 const SOON = {
-  webstore: ['Web Store', 'i-store', 'Extras for District will be listed here. It isn’t open yet.'],
   donations: ['Donations', 'i-hand-coins', 'Ways to support District will be listed here. This page isn’t open yet.']
 };
-const QUICK_META = { webstore: 'Web Store', donations: 'Donations', contact: 'Contact', docs: 'Docs' };
+/* pages District builds itself in JavaScript (see 13-extensions-page.js and 14-store.js) */
+const APP = { extensions: ['Extensions', 'i-puzzle'], webstore: ['Web Store', 'i-store'] };
+const APP_PAGES = {};
+const QUICK_META = { webstore: 'Web Store', extensions: 'Extensions', donations: 'Donations', contact: 'Contact', docs: 'Docs' };
 const DOCS_URL = 'district:docs', CONTACT_URL = 'district:contact';
-const DISTRICT_PAGES = ['settings', 'about', 'ai', 'games', 'music', 'youtube', 'docs', 'contact', ...Object.keys(SOON)];
+const DISTRICT_PAGES = ['settings', 'about', 'ai', 'games', 'music', 'youtube', 'docs', 'contact', ...Object.keys(APP), ...Object.keys(SOON)];
 const isGameUrl = u => typeof u === 'string' && u.startsWith(GAMES_PFX);
 const isGamesPane = u => u === GAMES_URL || isGameUrl(u);
+const isAppUrl = u => typeof u === 'string' && u.startsWith('district:') && !!APP[u.slice(9)];
 const isSoonUrl = u => typeof u === 'string' && u.startsWith('district:') && !!SOON[u.slice(9)];
 function parseDistrict(v) {
   const m = String(v).trim().match(/^district:\/\/([a-z]+)((?:\/[^\s?#]*)?)$/i); if (!m) return null;
@@ -29,7 +32,7 @@ if (prefs.v !== 2) { prefs.theme = 'gray'; prefs.v = 2; }
 if (prefs.proxyEngine === 'worker') prefs.proxyEngine = 'auto';   // the Cloudflare worker proxy is gone
 const SCHEMA = {
   customize: [
-    { k: 'engine', t: 'Default Search Engine', d: 'Used when you type a search query into the address bar.', type: 'select', o: [['google', 'Google'], ['bing', 'Bing']] },
+    { k: 'engine', t: 'Default Search Engine', d: 'Used when you type a search query into the address bar.', type: 'select', o: Object.entries(ENGINES).map(([k, g]) => [k, g.label]) },
     { k: 'theme', t: 'Site Theme', d: 'Pick an accent color for the whole browser, including the home screen.', type: 'select', o: [['gray', 'Gray (default)'], ['indigo', 'Indigo'], ['sakura', 'Sakura'], ['ocean', 'Ocean'], ['forest', 'Forest'], ['sunset', 'Sunset'], ['amber', 'Amber']] },
     { k: 'font', t: 'Font', d: 'Applies across the whole site.', type: 'select', o: [['system', 'Default'], ['humanist', 'Humanist'], ['geometric', 'Geometric'], ['rounded', 'Rounded'], ['serif', 'Serif'], ['classic', 'Classic'], ['mono', 'Monospace'], ['typewriter', 'Typewriter'], ['casual', 'Casual'], ['condensed', 'Condensed']] },
     { k: 'bg', t: 'Background Design', d: 'Customize the start page background.', type: 'select', o: [['waves', 'Waves'], ['glow', 'Glow'], ['aurora', 'Aurora'], ['spotlight', 'Spotlight'], ['horizon', 'Horizon'], ['grid', 'Grid'], ['dots', 'Dots'], ['stripes', 'Stripes'], ['rings', 'Rings'], ['solid', 'Solid']] },
@@ -42,7 +45,7 @@ const SCHEMA = {
     { k: 'tileLabels', t: 'Shortcut Labels', d: 'Show names under the shortcut tiles.', type: 'toggle' },
     { k: 'searchW', t: 'Search Bar Width', d: 'How wide the home page search bar is.', type: 'select', o: [['sm', 'Narrow'], ['md', 'Default'], ['lg', 'Wide']] },
     { k: 'aiModeBtn', t: 'AI Mode Button', d: 'Show the Google AI Mode button in the home page search bar.', type: 'toggle' },
-    { k: 'quickBar', t: 'Quick Links Bar', d: 'Show the Web Store, Donations, Contact and Docs links under the home page search bar.', type: 'toggle' },
+    { k: 'quickBar', t: 'Quick Links Bar', d: 'Show the Web Store, Extensions, Donations, Contact and Docs links under the home page search bar.', type: 'toggle' },
     { k: 'userName', t: 'Your Name', d: 'Used in greetings, like on the Music page, and in some home page lines.', type: 'name', ph: 'Optional' },
     { k: 'navScale', t: 'Navigation Scale', d: 'Scale the tabs and toolbar size globally.', type: 'select', o: [['0.9', '90%'], ['1', '100%'], ['1.1', '110%'], ['1.25', '125%']] },
     { k: 'tabsBar', t: 'Tabs Bar', d: 'Show the tabs bar, allowing you to open multiple pages when browsing.', type: 'toggle' },
@@ -60,7 +63,7 @@ const SCHEMA = {
     { k: 'panicKey', t: 'Panic Shortcut', d: 'Click the box, then press the key that triggers the redirect. It works while focus is on District itself, not inside a loaded page.', type: 'key' },
     { k: 'panicUrl', t: 'Safe Page', d: 'Where the panic key sends you.', type: 'text', ph: SAFE_URL },
     { k: 'proxyOn', t: 'Use Proxy for Sites', d: 'Sites you open or type in, and Google and Bing results, load through the proxy so more of them can show inside District. Turn this off only if you want pages to load directly.', type: 'toggle' },
-    { k: 'proxyEngine', t: 'Proxy Engine', d: 'Which proxy opens sites, search results and links. Automatic uses Scramjet. If a site won’t load, try another engine.', type: 'select', o: [['auto', 'Automatic'], ['scramjet', 'Scramjet'], ['ultraviolet', 'Ultraviolet'], ['rammerhead', 'Rammerhead']] },
+    { k: 'proxyEngine', t: 'Proxy Engine', d: 'Which proxy opens sites, search results and links. Automatic uses Scramjet, which is the best on modern sites. Ultraviolet is older and its makers have retired it, so some big sites load slowly or break there. Rammerhead needs two extra ports. If a site won’t load, try another engine.', type: 'select', o: [['auto', 'Automatic'], ['scramjet', 'Scramjet'], ['ultraviolet', 'Ultraviolet (older)'], ['rammerhead', 'Rammerhead']] },
     { k: 'closePrev', t: 'Close Prevention', d: 'Ask “Are you sure you would like to close this tab?” before this District tab is closed or reloaded. Your browser decides the exact wording of its prompt.', type: 'toggle' },
     { k: 'cloakOn', t: 'Text Cloaking', d: 'Swaps letters on District’s own screens for look-alike Unicode characters. The slider sets how many letters change, from some to all. It can’t reach inside websites that load in frames.', type: 'cloak' },
     { k: 'cloakMethod', t: 'Cloak Method', d: 'The window type used by the cloak button and the startup cloak setting.', type: 'select', o: [['blank', 'about:blank'], ['blob', 'Blob URL']] }
@@ -108,6 +111,7 @@ function applyPrefs() {
   r.style.fontSize = (Number(prefs.textSize) || 1) * 100 + '%'; r.dataset.corner = prefs.corner || 'default'; r.dataset.tile = prefs.tileSize || 'md'; r.dataset.sw = prefs.searchW || 'md'; r.dataset.wm = prefs.wmStyle || 'gradient';
   c.toggle('no-crown', prefs.crown === false); c.toggle('no-aimode', prefs.aiModeBtn === false); c.toggle('no-quick', prefs.quickBar === false); c.toggle('no-tilelabels', prefs.tileLabels === false);
   c.toggle('no-tabs', !prefs.tabsBar); c.toggle('no-tiles', !prefs.shortcuts); c.toggle('compact', !!prefs.compact); c.toggle('calm', !!prefs.calm); c.toggle('no-bm', !!prefs.noBm);
+  if (typeof stApplyTheme === 'function') stApplyTheme();   // a theme from the Web Store sits on top of the settings
   refreshTitle();
 }
 
@@ -272,7 +276,7 @@ function paintExtPanel() {
     r.append(ic, tx); if (it.open && it.on) r.append(btn('Open', it.open)); r.append(toggleNode(it.on, it.set, it.name + ' on or off')); list.append(r);
   });
   const f = mk('button', 'btn'); f.type = 'button'; f.textContent = 'Manage extensions';
-  f.addEventListener('click', () => { closeExtPanel(); openSettings(); setTimeout(() => { const s = document.getElementById('sec-extensions'); if (s) s.scrollIntoView(); }, 120); });
+  f.addEventListener('click', () => { closeExtPanel(); openInternal('district:extensions'); });
   el.xpanel.replaceChildren(h, list, f);
 }
 function openExtPanel() {
@@ -454,6 +458,7 @@ const CREDITS = [
     ['CKV and Truffled', 'gmshelf/ckv and gmshelf/truffled, loaded from the CDN with their images.', ['GitHub'], 'b-github'],
     ['UG-CDN', 'swarmintelli/Unblocked-Games-CDN, a catalog of hosted games with icons.', ['GitHub'], 'b-github'],
     ['3kh0, X8rr, gfiles', 'GalacticNetwork/3kh0-assets, x8rr/games and HTML5GameArchive/gfiles, read from their full file lists.', ['GitHub', 'raw.githack'], 'b-github'],
+    ['Scratch Views', 'nineloavesstudios-hash/Scratch-Views-CDN, an archive of Scratch Views games, downloaded through the tunnel.', ['GitHub'], 'b-github'],
     ['ChiliBowl, FGD, Offline HTML', 'CBGamesdev/chilibowlflash, AmmarSAA/Flash-Games-Directory and CoolDude2349/Offline-HTML-Games-Pack.', ['GitHub'], 'b-github'],
     ['Ruffle', 'The Flash emulator that runs .swf games in the browser.', ['MIT', 'Apache 2.0'], 'i-zap'],
     ['jsDelivr and raw.githack', 'The CDNs that serve game files and the file lists of each library.', ['CDN'], 'b-jsdelivr'],

@@ -30,10 +30,10 @@ function loadFrame(f, url, t, e) {
   if (!m) { f.src = url; return; }
   DP.load(f, m[1], m[2]).catch(err => { if (t.wid && f.dataset.u === url) failLoad(t, e, 'proxy', err && err.message ? err.message : 'The proxy could not start.', url); });
 }
-function frameUrl(u, direct) {
+function frameUrl(u, direct, px) {
   try {
     const x = new URL(u);
-    if (!direct && prefs.proxyOn && /^https?:$/.test(x.protocol)) return 'px:' + (prefs.proxyEngine || 'auto') + ':' + x.href; // loadFrame() turns this into the real address
+    if (!direct && prefs.proxyOn && /^https?:$/.test(x.protocol)) return 'px:' + (px || prefs.proxyEngine || 'auto') + ':' + x.href; // loadFrame() turns this into the real address
   } catch { /* keep as is */ }
   return u;
 }
@@ -52,7 +52,7 @@ function tabFavicon(t, te) {
   if (!key) { t.fav.hidden = true; t.fav.removeAttribute('src'); t.main.firstChild.style.display = ''; return; }
   t.favList = favUrls(u); t.favI = 0; t.fav.hidden = true; DP.src(t.fav, t.favList[0]);
 }
-const tabIcon = e => !e.url ? 's-home' : e.q && e.engine ? ENGINES[e.engine].logo : e.icon || 's-ext';
+const tabIcon = e => !e.url ? 's-home' : e.q && e.engine && ENGINES[e.engine] ? ENGINES[e.engine].logo : e.icon || 's-ext';
 
 function newTab(activate = true) {
   if (tabs.length >= CONFIG.maxTabs) { toast('Close a tab before opening another.'); return cur; }
@@ -152,7 +152,7 @@ function render() {
   let fresh = false;
   if (!start && !internal) {
     if (e.engine) cur.engine = e.engine;
-    const f = frameFor(cur), url = frameUrl(e.url, e.direct);
+    const f = frameFor(cur), url = frameUrl(e.url, e.direct, e.px);
     if (f.dataset.u !== url) { f.dataset.u = url; loadFrame(f, url, cur, e); cur.loading = true; fresh = true; watchLoad(cur, e, url); }
     el.chipLink.href = e.url;
   }
@@ -165,7 +165,7 @@ function render() {
   });
   const vis = split || [cur], seen = new Map();
   vis.forEach((t, i) => { const pn = paneOf(t); if (pn) seen.set(pn, split ? (i ? 'r' : 'l') : ''); });
-  [el.start, el.settingsPage, el.aboutPage, el.aiPage, el.gamesPage, el.musicPage, el.youtubePage, el.docsPage, el.contactPage, ...Object.values(soonPane), ...tabs.map(t => t.frame).filter(Boolean), ...tabs.map(t => t.errNode).filter(Boolean)].forEach(pn => {
+  [el.start, el.settingsPage, el.aboutPage, el.aiPage, el.gamesPage, el.musicPage, el.youtubePage, el.docsPage, el.contactPage, ...Object.values(soonPane), ...Object.values(appPane), ...tabs.map(t => t.frame).filter(Boolean), ...tabs.map(t => t.errNode).filter(Boolean)].forEach(pn => {
     const sd = seen.get(pn); pn.classList.toggle('show', sd !== undefined);
     if (sd) pn.dataset.side = sd; else delete pn.dataset.side;
   });
@@ -182,6 +182,7 @@ function render() {
   if (visUrl(MUSIC_URL)) musicShow();
   if (visUrl(YOUTUBE_URL)) youtubeShow();
   if (!tabs.some(t => t.entries[t.i].url === YOUTUBE_URL)) ytStop();
+  Object.keys(APP).forEach(pg => { if (visUrl('district:' + pg)) appShow(pg); });
   if (visUrl(ABOUT)) aboutShow();
   if (visUrl(INTERNAL)) { syncSettings(); renderHist(); requestAnimationFrame(() => el.spMain.dispatchEvent(new Event('scroll'))); }
   showChip(fresh); syncProgress();

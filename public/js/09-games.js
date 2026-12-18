@@ -1,6 +1,6 @@
 const GPFX = { a: 'https://cdn.jsdelivr.net/gh/AlexDuyNguyen/gamesiteallprojects@main/games/', e: 'https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/', s: 'https://cdn.jsdelivr.net/gh/BradleyLikesCoding/thingy@main/semag/', u: 'https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile/UGS-Files/' };
 const APP_VERSION = '3';
-const GSRC = { alpha: 'Alpha', nth: 'NTH', selenite: 'Selenite', ugs: 'UGS', dominum: 'Dominum', gnmath: 'GN Math', lumin: 'Lumin', nebula: 'Nebula CDN', seraph: 'Seraph', ckv: 'CKV', truffled: 'Truffled', ugcdn: 'UG-CDN', x3kh0: '3kh0 Assets', x8rr: 'X8rr', gfiles: 'gfiles', chili: 'ChiliBowl', fgd: 'FGD (Flash)', offline: 'Offline HTML' };
+const GSRC = { alpha: 'Alpha', nth: 'NTH', selenite: 'Selenite', ugs: 'UGS', dominum: 'Dominum', gnmath: 'GN Math', lumin: 'Lumin', nebula: 'Nebula CDN', seraph: 'Seraph', ckv: 'CKV', truffled: 'Truffled', ugcdn: 'UG-CDN', x3kh0: '3kh0 Assets', x8rr: 'X8rr', gfiles: 'gfiles', scratch: 'Scratch Views', chili: 'ChiliBowl', fgd: 'FGD (Flash)', offline: 'Offline HTML' };
 /* experimental sources: off until switched on in Settings > Experiments */
 const GEXP = {};
 const gmOn = id => !GEXP[id] || !!(prefs.exp && prefs.exp[id]);
@@ -33,10 +33,10 @@ const gmMap = new Map(), gmStat = {};
 let gmFav = new Set(store.get('district.games.fav', []).filter(k => typeof k === 'string')), gmRecent = store.get('district.games.recent', []).filter(k => typeof k === 'string');
 function gmAdd(items, src) {
   items.forEach(g => {
-    const k = gmNorm(g.name || ''); if (!k || /\$\{|undefined/.test(g.name)) return;
+    const k = gmNorm(g.name || '') || (g.keep && g.name ? 'u' + [...g.name].map(c => c.codePointAt(0).toString(36)).join('').slice(0, 48) : ''); if (!k || /\$\{|undefined/.test(g.name)) return;
     let G = gmMap.get(k);
     if (!G) { G = { k, name: g.name.trim(), v: [], genre: '', thumb: '', tok: '' }; gmMap.set(k, G); gmList.push(G); }
-    G.v.push({ url: g.url, src, base: !!g.base, direct: !!g.direct, swf: !!g.swf });
+    G.v.push({ url: g.url, src, base: !!g.base, direct: !!g.direct, swf: !!g.swf, px: !!g.px, file: g.file || '', id: g.id || '' });
     if (g.genre && !G.genre) G.genre = g.genre; if (g.thumb && !G.thumb) G.thumb = g.thumb; if (g.tok && !G.tok) G.tok = g.tok;
   });
 }
@@ -244,6 +244,62 @@ async function gmRefresh() {
   Object.keys(GLOAD).forEach(id => { try { localStorage.removeItem(gmCacheKey(id)); } catch { /* ignore */ } gmDropSource(id); gmStat[id] = ''; });
   if (gmReady) { gmCount(); gmAfter(); } gmRemote();
 }
+/* ---- Scratch Views: a CDN of Scratch games (github.com/nineloavesstudios-hash/Scratch-Views-CDN).
+   The list is built in (data/scratch-games.js). Game files and cover pictures are always fetched through the
+   District tunnel, never straight from the CDN. Each game is one big HTML file (10 to 20 MB). ---- */
+const SCRATCH = { repo: 'nineloavesstudios-hash/Scratch-Views-CDN', branch: 'main' };
+function scratchBases() {
+  const own = store.get('district.scratch.base', '');   // advanced: point this at your own copy of the CDN
+  if (typeof own === 'string' && /^https?:\/\//.test(own)) return [own.replace(/\/?$/, '/')];
+  const at = SCRATCH.repo + '@' + SCRATCH.branch + '/';
+  return ['https://cdn.jsdelivr.net/gh/' + at, 'https://fastly.jsdelivr.net/gh/' + at, 'https://raw.githubusercontent.com/' + SCRATCH.repo + '/' + SCRATCH.branch + '/'];
+}
+const scratchPath = (dir, name) => dir + '/' + enc(name);
+const scratchCovers = stem => scratchBases().map(b => b + scratchPath('covers', 'Cover ' + stem + '.png'));
+function scratchTitle(t) {
+  const c = t.replace(/[\u3164\u2800\u200b-\u200f\ufe0f]/g, ' ').replace(/#\w+/g, ' ').replace(/\s+/g, ' ').replace(/^[^\p{L}\p{N}[(]+/u, '').replace(/[^\p{L}\p{N})\]!?.]+$/u, '').trim();
+  return c || t.trim();
+}
+function scratchItem([title, id, cover]) {
+  const stem = title + ' - (' + id + ')';
+  return { name: scratchTitle(title), url: 'scratch:' + id, file: 'gfiles/' + stem + '.html', id, px: true, keep: true, thumb: cover ? 'scratch:' + stem : '' };
+}
+function scratchRows(paths) {
+  const covers = new Set(paths.filter(p => p.startsWith('covers/'))), rows = [];
+  for (const p of paths) { const m = /^gfiles\/(.*) - \((\d+)\)\.html$/.exec(p); if (m) rows.push([m[1], m[2], covers.has('covers/Cover ' + p.slice(7, -5) + '.png') ? 1 : 0]); }
+  return rows;
+}
+/* games that were added to the repo after this copy of District was built (asked once every 6 hours) */
+async function scratchMore() {
+  if (store.get('district.scratch.base', '')) return [];
+  const have = new Set(SCRATCH_GAMES.map(r => r[1] + '|' + r[0])), c = store.get('district.scratch.more', null);
+  if (c && Array.isArray(c.rows) && Date.now() - c.t < 6 * 3600e3) return c.rows.filter(r => !have.has(r[1] + '|' + r[0]));
+  let paths = null;
+  try { const r = await DP.fetch('https://data.jsdelivr.com/v1/packages/gh/' + SCRATCH.repo + '@' + SCRATCH.branch + '?structure=flat'); if (r.ok) { const f = (await r.json()).files; if (Array.isArray(f) && f.length) paths = f.map(x => String(x.name).replace(/^\//, '')); } } catch { /* try GitHub */ }
+  if (!paths) { try { const r = await DP.fetch('https://api.github.com/repos/' + SCRATCH.repo + '/git/trees/' + SCRATCH.branch + '?recursive=1'); if (r.ok) { const d = await r.json(); if (Array.isArray(d.tree) && !d.truncated) paths = d.tree.filter(x => x.type === 'blob').map(x => x.path); } } catch { /* offline */ } }
+  if (!paths) return [];
+  const fresh = scratchRows(paths).filter(r => !have.has(r[1] + '|' + r[0]));
+  try { store.set('district.scratch.more', { t: Date.now(), rows: fresh }); } catch { /* storage full */ }
+  return fresh;
+}
+/* downloads one game file through the tunnel, trying each CDN in turn; calls onProgress(bytesSoFar, totalBytes) */
+async function scratchGet(v, onProgress) {
+  const path = v.file.split('/').map(enc).join('/'); let err;
+  for (const b of scratchBases()) {
+    const ac = new AbortController(); let idle = setTimeout(() => ac.abort(), 60000);
+    const poke = () => { clearTimeout(idle); idle = setTimeout(() => ac.abort(), 30000); };
+    try {
+      const r = await DP.fetch(b + path, { signal: ac.signal }); if (!r.ok) throw new Error('HTTP ' + r.status);
+      poke(); const total = +r.headers.get('content-length') || 0, parts = []; let got = 0;
+      if (r.body && r.body.getReader) { const rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; poke(); onProgress(got, total); } }
+      else { const buf = await r.arrayBuffer(); parts.push(new Uint8Array(buf)); got = buf.byteLength; }
+      clearTimeout(idle);
+      if (got < 1000) throw new Error('empty');
+      return new Blob(parts, { type: 'text/html' });
+    } catch (e) { clearTimeout(idle); err = e; }
+  }
+  throw err || new Error('No CDN answered');
+}
 const GLOAD = {
   dominum: async () => (await jjson('https://cdn.jsdelivr.net/gh/dominum-ubg/assets@main/games.json')).map(g => ({ name: g.name || g.title || '', url: 'https://cdn.jsdelivr.net/gh/dominum-ubg/games@main/' + g.id + '.html', thumb: 'https://cdn.jsdelivr.net/gh/dominum-ubg/game-covers@main/' + (typeof g.id === 'number' ? g.id : g.cover || g.id) + '.png' })).filter(g => g.name),
   gnmath: async () => {
@@ -278,6 +334,10 @@ const GLOAD = {
   x3kh0: () => gmCached('x3kh0', () => loadFolderSource('x3kh0')),
   x8rr: () => gmCached('x8rr', () => loadFolderSource('x8rr')),
   gfiles: () => gmCached('gfiles', () => loadFolderSource('gfiles')),
+  scratch: async () => {
+    scratchMore().then(rows => { if (rows.length) { gmAdd(rows.map(scratchItem), 'scratch'); clearTimeout(gmAfterT); gmAfterT = setTimeout(gmAfter, 250); } }).catch(() => {});
+    return SCRATCH_GAMES.map(scratchItem);
+  },
   chili: () => gmCached('chili', () => loadPack('chili')),
   fgd: () => gmCached('fgd', () => loadPack('fgd')),
   offline: () => gmCached('offline', () => loadPack('offline'))
@@ -323,7 +383,11 @@ function gmImage(box, G) {
   };
   im.onerror = () => { const n = tries.shift(); if (n) im.src = n; else { im.remove(); box.classList.add('nothumb'); } };
   box.append(im);
-  if (G.thumb) start(G.thumb);
+  if (G.thumb && G.thumb.startsWith('scratch:')) {
+    const list = scratchCovers(G.thumb.slice(8)); let n = 0;
+    im.onerror = () => { if (++n < list.length) DP.src(im, list[n]); else { im.remove(); box.classList.add('nothumb'); } };
+    DP.src(im, list[0]);
+  } else if (G.thumb) start(G.thumb);
   else if (G.tok) luminThumb(G.tok).then(u => { if (u) { G.thumb = u; start(u); } else { im.remove(); box.classList.add('nothumb'); } });
   else { im.remove(); box.classList.add('nothumb'); }
 }
@@ -343,6 +407,7 @@ function gmCard(G, i, small) {
 }
 /* each game has its own address: district://games/<source>/<game file> */
 function gmSlug(v, G) {
+  if (v.src === 'scratch' && v.id) { const t = (v.file || '').replace(/^gfiles\//, '').replace(/ - \(\d+\)\.html$/, ''); return (t.normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) + '-' + v.id).replace(/^-/, ''); }
   let p = (v.url || '').replace(/^lumin:/, '').replace(/^[a-z]+:\/\/[^/]+/i, '').replace(/[?#].*$/, '');
   try { p = decodeURIComponent(p); } catch { /* keep the raw path */ }
   const seg = p.split('/').filter(Boolean); let last = seg.pop() || '';

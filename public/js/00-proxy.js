@@ -43,6 +43,55 @@ const DP = (() => {
     return t;
   });
 
+  /* Keeping pages inside District.
+     A link with target="_blank" (search results use these) would open a new browser window, outside District's tab bar.
+     tame() runs inside a proxied page and changes that:
+       - a link or form that wants a new window opens in the same tab instead
+       - Ctrl/Cmd/middle-click, and window.open() from the page's own scripts, open a new District tab
+     The Scramjet and Ultraviolet pages live on District's own address, so District can reach into them.
+     Rammerhead pages are on another port, so they send a message instead (see server/rammerhead.cjs). */
+  let openHandler = null;   // set by District: (url) => open it in a new District tab
+  const wantsNewWindow = (el, doc) => {
+    let t = (el.getAttribute('target') || '').toLowerCase();
+    if (!t) { const b = doc.querySelector('base[target]'); t = b ? (b.getAttribute('target') || '').toLowerCase() : ''; }
+    if (!t || t === '_self' || t === '_parent' || t === '_top') return false;
+    return !([...doc.querySelectorAll('iframe[name]')].some(x => x.name.toLowerCase() === t));
+  };
+  const stayHere = el => {   // the page's own navigation still runs, just into this tab
+    const old = el.getAttribute('target'); el.setAttribute('target', '_self');
+    setTimeout(() => { try { old === null ? el.removeAttribute('target') : el.setAttribute('target', old); } catch { /* element is gone */ } }, 0);
+  };
+  const realUrl = (a, decode) => { try { const h = a.href; return decode ? decode(h) : h; } catch { return ''; } };
+  function tame(win, decode) {
+    let doc; try { doc = win.document; if (!doc || doc.__dpTame) return; doc.__dpTame = true; } catch { return; }
+    const onClick = ev => {
+      const a = ev.target && ev.target.closest ? ev.target.closest('a[href],area[href]') : null; if (!a || ev.defaultPrevented) return;
+      if (ev.ctrlKey || ev.metaKey || ev.button === 1) {
+        const u = realUrl(a, decode);
+        if (openHandler && /^https?:/i.test(u)) { ev.preventDefault(); ev.stopImmediatePropagation(); openHandler(u); }
+        return;
+      }
+      if (ev.button === 0 && wantsNewWindow(a, doc)) stayHere(a);
+    };
+    doc.addEventListener('click', onClick, true);
+    doc.addEventListener('auxclick', ev => { if (ev.button === 1) onClick(ev); }, true);
+    doc.addEventListener('submit', ev => { const f = ev.target; if (f && f.getAttribute && wantsNewWindow(f, doc)) stayHere(f); }, true);
+    try {
+      win.open = function (u) {
+        try { const abs = new URL(String(u == null ? '' : u), win.location.href).href; if (openHandler && /^https?:/i.test(abs)) openHandler(abs); } catch { /* not a web address */ }
+        return null;   // the page sees "popup blocked", which every site already handles
+      };
+    } catch { /* read-only window */ }
+  }
+  /* Rammerhead pages tell District to open a tab (the message comes from the Rammerhead origin only). */
+  addEventListener('message', ev => {
+    const d = ev.data; if (!d || d.district !== 'open' || typeof d.url !== 'string' || !openHandler) return;
+    const rh = status && status.engines && status.engines.rammerhead; if (!rh) return;
+    let o; try { o = new URL(ev.origin); } catch { return; }
+    if (o.hostname !== location.hostname || ![rh.port, rh.cross].includes(Number(o.port))) return;
+    if (/^https?:\/\//i.test(d.url)) openHandler(d.url);
+  });
+
   /* Scramjet */
   let controller = null;
   const scramjetInit = once(async () => {
@@ -58,9 +107,22 @@ const DP = (() => {
     return controller;
   });
   const sjPlugins = [];   // browser extensions add functions here: iframe => [plugin, ...] (they may be async)
+  /* Runs inside every Scramjet page (and the frames inside it) before the page's own scripts. */
+  let linkPlugin = null;
+  const sjDecode = prefix => h => { const i = h.indexOf(prefix); return i < 0 ? h : decodeURIComponent(h.slice(i + prefix.length).replace(/^[^/]*\//, '')); };
+  const makeLinkPlugin = frameRef => {
+    const MP = $scramjetController.ManagedPlugin;
+    return new (class extends MP {
+      constructor() { super('district-links', []); }
+      install(frame) {
+        super.install(frame);
+        this.tap(frame.hooks.init.post, ctx => { try { if (ctx && ctx.window) tame(ctx.window, frameRef && frameRef.prefix ? sjDecode(frameRef.prefix) : null); } catch { /* never break a page over this */ } });
+      }
+    })();
+  };
   async function scramjetLoad(f, url) {
-    const c = await scramjetInit();
-    f._sjP = f._sjP || (async () => c.createFrame(f, { plugins: (await Promise.all(sjPlugins.map(fn => fn(f)))).flat().filter(Boolean) }))();
+    const c = await scramjetInit(); f.removeAttribute('sandbox');
+    f._sjP = f._sjP || (async () => c.createFrame(f, { plugins: [makeLinkPlugin(c), ...(await Promise.all(sjPlugins.map(fn => fn(f)))).flat()].filter(Boolean) }))();
     f._sj = await f._sjP;
     f._sj.go(url);
   }
@@ -77,7 +139,12 @@ const DP = (() => {
     await within(activated(reg), 15000, 'The Ultraviolet service worker did not start.');
   });
   async function uvLoad(f, url) {
-    await uvInit();
+    await uvInit(); f.removeAttribute('sandbox');
+    if (!f._uvTame) {
+      f._uvTame = true;
+      const decode = h => { try { const i = h.indexOf(__uv$config.prefix); return i < 0 ? h : __uv$config.decodeUrl(h.slice(i + __uv$config.prefix.length)); } catch { return h; } };
+      f.addEventListener('load', () => { try { tame(f.contentWindow, decode); } catch { /* cross-origin or gone */ } });
+    }
     f.src = __uv$config.prefix + __uv$config.encodeUrl(url);
   }
 
@@ -88,6 +155,15 @@ const DP = (() => {
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || 'Rammerhead is not available on this server. Pick another proxy in Settings.');
     try { localStorage.setItem('district.rh', j.id); } catch { /* storage blocked */ }
+    /* Rammerhead lives on two extra ports. If this browser cannot reach them (a firewall, or a host that only opens one port), say so plainly. */
+    const origin = j.base.replace(/\/+$/, ''), cross = new URL(origin); cross.port = String((status.engines.rammerhead && status.engines.rammerhead.cross) || (Number(j.port) + 1));
+    for (const o of [origin, cross.origin]) {
+      try { await within(fetch(o + '/needpassword', { mode: 'no-cors', cache: 'no-store' }), 6000, 'timeout'); }
+      catch { throw new Error('Your browser cannot reach Rammerhead at ' + o + '. Rammerhead needs ports ' + j.port + ' and ' + (Number(j.port) + 1) + ' to be open on this address. Use Scramjet instead.'); }
+    }
+    /* Rammerhead pages live on another port, so District cannot reach into them. A frame that is not allowed to open pop-ups
+       keeps every page inside this tab; links and Ctrl-click are handled by the script Rammerhead loads (server/rammerhead.cjs). */
+    f.setAttribute('sandbox', 'allow-same-origin allow-scripts allow-forms allow-modals allow-downloads allow-pointer-lock allow-presentation allow-orientation-lock allow-top-navigation-by-user-activation');
     f.src = j.base.replace(/\/+$/, '') + '/' + j.id + '/' + url;
   }
 
@@ -128,11 +204,14 @@ const DP = (() => {
     if (eng === 'scramjet') await scramjetLoad(f, url);
     else if (eng === 'ultraviolet') await uvLoad(f, url);
     else if (eng === 'rammerhead') {
-      if (!status.engines.rammerhead) throw new Error('Rammerhead is not running on this server. Pick another proxy in Settings.');
+      if (!status.engines.rammerhead) throw new Error((status.rammerheadWhy || 'Rammerhead is not running on this server.') + ' Pick another proxy in Settings.');
       await rammerheadLoad(f, url);
     } else throw new Error('Unknown proxy: ' + eng);
     return eng;
   }
 
-  return { detect, load, pick, fetch: pfetch, url: purl, src: psrc, ready: svcInit, external, sjPlugins, scramjet: scramjetInit, script: addScript, get status() { return status; }, get controller() { return controller; }, wispUrl };
+  /* Gets an engine ready in the background so the first page opens faster. Never throws. */
+  const warm = pref => detect().then(() => { if (!status.ok) return; const e = pick(pref); if (e === 'scramjet') return scramjetInit(); if (e === 'ultraviolet') return uvInit(); }).catch(() => {});
+
+  return { detect, load, pick, warm, onOpen: fn => { openHandler = fn; }, fetch: pfetch, url: purl, src: psrc, ready: svcInit, external, sjPlugins, scramjet: scramjetInit, script: addScript, get status() { return status; }, get controller() { return controller; }, wispUrl };
 })();

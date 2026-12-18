@@ -80,8 +80,27 @@ const NEEDLES = [
    'while (w !== w.top && (function() { try { return w.parent["%hammerhead"]; } catch (_) { return false; } })()) w = w.parent;']
 ];
 let patched = 0;
+/*
+  Keeps pages inside District. This is added to the end of Rammerhead's own script, which runs inside every proxied page and frame.
+    - a link or form that wants a new window opens in the same tab instead
+    - Ctrl/Cmd/middle-click and window.open() ask District (the page around this one) to open a new District tab
+*/
+const STAY = ';(function(){try{' +
+  'var doc=document;' +
+  'function want(el){var t=(el.getAttribute("target")||"").toLowerCase();if(!t){var b=doc.querySelector("base[target]");t=b?(b.getAttribute("target")||"").toLowerCase():""}' +
+  'if(!t||t==="_self"||t==="_parent"||t==="_top")return false;var fr=doc.querySelectorAll("iframe[name]");for(var i=0;i<fr.length;i++)if(String(fr[i].name).toLowerCase()===t)return false;return true}' +
+  'function stay(el){var o=el.getAttribute("target");el.setAttribute("target","_self");setTimeout(function(){try{o===null?el.removeAttribute("target"):el.setAttribute("target",o)}catch(e){}},0)}' +
+  'function tell(u){try{window.top.postMessage({district:"open",url:String(u)},"*")}catch(e){}}' +
+  'function click(ev){var a=ev.target&&ev.target.closest?ev.target.closest("a[href],area[href]"):null;if(!a||ev.defaultPrevented)return;' +
+  'if(ev.ctrlKey||ev.metaKey||ev.button===1){var u=a.href;if(/^https?:/i.test(u)){ev.preventDefault();ev.stopImmediatePropagation();tell(u)}return}' +
+  'if(ev.button===0&&want(a))stay(a)}' +
+  'doc.addEventListener("click",click,true);doc.addEventListener("auxclick",function(e){if(e.button===1)click(e)},true);' +
+  'doc.addEventListener("submit",function(e){var f=e.target;if(f&&f.getAttribute&&want(f))stay(f)},true);' +
+  'window.open=function(u){try{var a=new URL(String(u==null?"":u),location.href).href;if(/^https?:/i.test(a))tell(a)}catch(e){}return null};' +
+  '}catch(e){}})();';
 fs.readFileSync = function (file, ...rest) {
   const out = realReadFileSync.call(this, file, ...rest);
+  if (typeof file === 'string' && /[\\/]rammerhead[\\/]src[\\/]client[\\/]rammerhead(\.min)?\.js$/.test(file)) { patched++; return Buffer.from(out.toString('utf8') + '\n' + STAY, 'utf8'); }
   if (typeof file === 'string' && /[\\/]rammerhead[\\/]src[\\/]client[\\/]hammerhead(\.min)?\.js$/.test(file)) {
     let text = out.toString('utf8');
     for (const [from, to] of NEEDLES) if (text.includes(from)) { text = text.replace(from, to); patched++; }

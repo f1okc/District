@@ -161,8 +161,8 @@ function DOCS() {
         docH2('What you can type'),
         docP('Type a search term, a website address, or a `district://` address into the address bar and press Enter. The same box sits on the home page, and whatever you type there is mirrored into the address bar as you type it.'),
         docH2('Search engines'),
-        docP('The little engine icon on the left of the address bar switches between Google and Bing. Results open like any other page, through the proxy, so they load right inside District. The **AI Mode** button at the right of the home page’s search bar sends your search straight to Google’s AI Mode instead.'),
-        docCall('note', 'The address bar only knows about pages District itself navigates to. It can’t follow a link you click inside a proxied site (a Google or Bing results page included), because those run in their own frame. A link in one of District’s own pages, like the docs or the credits, opens in a new District tab through the proxy.')
+        docP('The little engine icon on the left of the address bar picks the search engine: Google (most results), DuckDuckGo (private, Bing-backed), Bing (Microsoft), Brave (independent index), Startpage (Google results, no tracking) or Ecosia (plants trees). The suggestions under the box come from the engine you picked. Results open like any other page, through the proxy, so they load right inside District. The **AI Mode** button at the right of the home page’s search bar sends your search straight to Google’s AI Mode instead.'),
+        docCall('note', 'Clicking a result stays in the same tab. A link that wants a new window (`target="_blank"`) loads in place, and `Ctrl` or middle-click opens it in a new District tab instead. The address bar only knows about pages District itself navigates to, so it doesn’t follow clicks inside a proxied page. Rammerhead blocks pop-ups quietly instead of opening a tab.')
       ] },
     { id: 'shortcuts', g: 'Get started', t: 'Shortcuts and quick links', icon: 's-bookmark',
       lede: 'The tiles on the home page, the icons in the sidebar, and the quick links row under the search bar.',
@@ -173,10 +173,10 @@ function DOCS() {
           'Click **Edit** (or the pencil) to enter edit mode.',
           'Drag a shortcut to a new spot, or focus it and use `Alt` plus an arrow key to move it.'
         ]),
-        docP('Each list holds up to ' + CONFIG.maxShortcuts + ' shortcuts. **Reset Shortcuts** in Settings → Advanced puts both lists back to the defaults (Games, Music, YouTube, AI, Chat) without touching anything else.'),
+        docP('Each list holds up to ' + CONFIG.maxShortcuts + ' shortcuts. **Reset Shortcuts** in Settings → Advanced puts both lists back to the defaults (Games, Music, YouTube, AI) without touching anything else.'),
         docH2('Quick links'),
-        docP('Under the home page’s search bar sits the quick links row: Web Store, Donations, Contact and Docs. It can be hidden with the **Quick Links Bar** toggle in Settings → Customize.'),
-        docCall('note', 'Web Store and Donations are placeholders for now, and say so when you open them.')
+        docP('Under the home page’s search bar sits the quick links row: Web Store, Extensions, Donations, Contact and Docs. It can be hidden with the **Quick Links Bar** toggle in Settings → Customize.'),
+        docCall('note', 'Donations is a placeholder for now, and says so when you open it.')
       ] },
     { id: 'games', g: 'Apps', t: 'Games', icon: 's-games',
       lede: 'A searchable library of games, with a link for every one.',
@@ -199,6 +199,9 @@ function DOCS() {
         docCall('warn', 'The shield toggle is off by default, so games normally run sandboxed. Turning it on lets a game keep its progress, in exchange for fuller access to this page’s storage.', 'About game saves'),
         docH2('Game links'),
         docP('Every game has its own address, such as `district://games/alpha/slope.html`, so a specific game can be bookmarked, shared, or typed straight into the address bar. The **Copy link** button in the player copies that address.'),
+        docH2('Scratch Views'),
+        docP('One of the sources is **Scratch Views**: about 1,400 Scratch games kept in a GitHub repository (`nineloavesstudios-hash/Scratch-Views-CDN`) and served from a CDN. District’s copy of the list is built in, so the games show up straight away. The game files themselves are big (10 to 20 MB each), so they are downloaded **through the proxy tunnel**, with a progress bar, and the cover pictures go through it too. If the first CDN doesn’t answer, District tries the next one.'),
+        docCall('note', 'District also checks the repository in the background (at most every 6 hours) for games added after this copy was built. To refresh the built-in list itself, run `npm run games:scratch` on the server. Scratch games need to run with their own storage, so this source skips the extra sandbox the other sources get.'),
         docH2('Game libraries'),
         docP('Settings → Games can refresh every library, and clear your recently-played or favorites lists. The Experiments section in Settings has a short list of extra sources that are off by default and can be switched on individually.')
       ] },
@@ -277,8 +280,8 @@ function DOCS() {
         docP('**Use Proxy for Sites** sends anything you open or type, Google and Bing searches included, through a proxy so more sites can load inside the frame. **Proxy Engine** picks which one:'),
         docTable(['Engine', 'Good to know'], [
           ['**Scramjet** (Automatic)', 'The newest engine and the best choice for modern sites. Needs the District server.'],
-          ['**Ultraviolet**', 'An older, widely used engine. Try it if a site breaks in Scramjet. Needs the District server.'],
-          ['**Rammerhead**', 'A different design that works on some sites the others can’t. Needs the District server, and its own port.']
+          ['**Ultraviolet (older)**', 'Its makers have retired it in favor of Scramjet, so it is slower and struggles with heavy sites. It is kept for the few pages that still prefer it. If a page fails in it, the error screen has a **Try Scramjet** button.'],
+          ['**Rammerhead**', 'A different design that works on some sites the others can’t. It needs the District server **and two open ports on the same address** (8080 and 8081). On hosts that give every port its own web address, such as Codespaces, Replit, Render, Railway and Fly, it is switched off and says why. Set `RAMMERHEAD_FORCE=1` to try anyway.']
         ]),
         docP('District’s own requests (music and video lookups, cover pictures, search suggestions and the hosted AI models) always go through the same tunnel, whichever engine you pick. Links in District’s own pages open in a new District tab through the proxy too.'),
         docP('If a page fails, the error screen offers **Try again**, **Open without proxy**, **Open in a new tab**, **Home**, and a one-click link to turn the proxy off.')
@@ -286,17 +289,17 @@ function DOCS() {
     { id: 'extensions', g: 'Customize and privacy', t: 'Extensions', icon: 's-puzzle',
       lede: 'Built-in extras, Chrome extensions, custom styles, and scripts that run inside the sites you open.',
       body: () => [
-        docP('A short list of built-in extras can be installed, then switched on or off without uninstalling them, from the ⋮ menu. Custom CSS extensions can be added as well.'),
+        docP('Everything about extensions lives on its own page, `district://extensions`, which is also in the quick links row under the home page’s search bar. It has four tabs: **Discover** (search the Chrome Web Store), **Installed**, **Built-in and styles**, and **Site add-ons**. Anything you switch on appears in the ⋮ menu, where it can be turned off again without uninstalling it.'),
         docH2('Built-in extensions'),
         docTable(['Extension', 'What it does'], EXT_CATALOG.map(x => ['**' + x.name + '**', x.desc])),
         docH2('Browser extensions'),
-        docP('In Settings → Extensions, **Browser extensions** installs real Chrome extensions. Paste a Chrome Web Store link or extension ID, or pick a `.crx` or `.zip` file. Installed extensions show up in the ⋮ menu, where the **Open** button shows an extension’s popup. They are run by Sapphire, which copies the parts of Chrome’s extension system that extensions use most: content scripts, background workers, storage, messaging, popups and options pages.'),
+        docP('On the **Discover** tab, search for a Chrome extension by name and press **Add**. District looks the search up through the proxy, so it can take a moment. If the live search doesn’t answer, the popular picks that match still show, and you can paste an extension’s link or ID on the **Installed** tab. That tab also takes a `.crx` or `.zip` file. Installed extensions show up in the ⋮ menu, where the **Open** button shows an extension’s popup. They are run by Sapphire, which copies the parts of Chrome’s extension system that extensions use most: content scripts, background workers, storage, messaging, popups and options pages.'),
         docCall('warn', 'An extension can read and change every page it runs on. Only install ones you trust.'),
         docCall('note', 'Extensions only work on pages opened with Scramjet. After the first install, open pages in a new tab to use them. Extensions that need things District doesn’t have, like a side panel, won’t fully work. Downloads from the Chrome Web Store go through the proxy.'),
         docH2('Site add-ons'),
-        docP('In Settings → Extensions, **Site add-ons** lets you add a script or a style that runs inside the websites you open. Paste it, pick a file, or load it from a link. A script can be a normal userscript with a `// ==UserScript==` header, and `@match` lines decide which sites it runs on. You can also type the sites yourself, using `*` as a wildcard.'),
+        docP('On the **Site add-ons** tab you can add a script or a style that runs inside the websites you open. Paste it, pick a file, or load it from a link. A script can be a normal userscript with a `// ==UserScript==` header, and `@match` lines decide which sites it runs on. You can also type the sites yourself, using `*` as a wildcard.'),
         docCall('warn', 'An add-on can read and change every page it runs on. Only add code you trust.'),
-        docCall('note', 'Add-ons run on pages opened with Scramjet or Ultraviolet. They can’t reach pages opened with Rammerhead, and they run once the page has finished loading. They are small scripts and styles, not Chrome extensions. For those, use **Browser extensions** above.')
+        docCall('note', 'Add-ons run on pages opened with Scramjet or Ultraviolet. They can’t reach pages opened with Rammerhead, and they run once the page has finished loading. They are small scripts and styles, not Chrome extensions. For those, use the **Discover** tab above.')
       ] },
     { id: 'data', g: 'Customize and privacy', t: 'Your data', icon: 's-folder',
       lede: 'Where District keeps things, and how to back up, move or clear them.',
@@ -350,9 +353,33 @@ function DOCS() {
           [docAddr('district://youtube'), 'YouTube'],
           [docAddr('district://docs'), 'These docs'],
           [docAddr('district://contact'), 'Contact'],
-          [docAddr('district://webstore'), 'Web Store (not open yet)'],
+          [docAddr('district://webstore'), 'Web Store'],
+          [docAddr('district://extensions'), 'Extensions'],
           [docAddr('district://donations'), 'Donations (not open yet)']
         ])
+      ] },
+    { id: 'webstore', g: 'Customize and privacy', t: 'Web Store', icon: 'i-store',
+      lede: 'Themes, skins, extensions and add-ons published by the District team.',
+      body: () => [
+        docP('`district://webstore` is a small store run by the people who run your District server. Browse by category (Extensions, Themes, Skins, Add-ons and More), search, open an item to read about it, and press **Install**.'),
+        docTable(['Kind', 'What installing does'], [
+          ['**Theme**', 'Changes District’s colors. One theme is on at a time, and it sits on top of the color settings. Remove it to go back.'],
+          ['**Skin**', 'Adds extra CSS that restyles District’s own screens. It can’t touch other websites.'],
+          ['**Extension**', 'Installs a real Chrome extension, the same way as on the Extensions page.'],
+          ['**Add-on**', 'Adds a script or style that runs inside the websites you open. It also shows up on the Site add-ons tab.'],
+          ['**More**', 'A plain file that downloads to your computer.']
+        ]),
+        docP('Installed items are remembered on this device. If staff publish a newer version, the card shows **Update**.'),
+        docH2('For staff'),
+        docP('Only staff can add, change or remove things. Staff accounts are made on the computer that runs the server:'),
+        docSteps([
+          'Run `npm run staff -- add yourname` and type a password of at least 12 characters.',
+          'Open the Web Store, press **Staff**, and sign in. Sessions end after 2 hours.',
+          'Press **New item**, pick what kind it is, fill in the details and press **Publish**. Extensions and downloads need a file; themes, skins and add-ons are typed or loaded in.'
+        ]),
+        docP('The server checks everything again. Themes can only change plain colors. Skins can’t use `@import` or outside links, and add-ons are limited to 200 KB. Extension files must be real `.crx` or `.zip` files, up to 40 MB. Downloads are always sent as attachments.'),
+        docCall('warn', 'Everything staff publish is trusted by the people who install it, and extensions and add-ons can read the pages they run on. Publish only things you have checked. Pages opened through the proxy share District’s address, so keep staff sessions short and sign out when you’re done. Hosting District’s proxy on a separate domain is the strongest fix.'),
+        docCall('note', 'Staff passwords are kept scrambled in `data/staff.json`, and uploads live in `data/store`. Neither is ever committed to git. Back that folder up if you care about what’s in it.')
       ] },
     { id: 'faq', g: 'Reference', t: 'Troubleshooting', icon: 'i-life-buoy',
       lede: 'Fixes for the most common problems.',

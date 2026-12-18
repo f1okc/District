@@ -25,10 +25,13 @@ Want AI chat with your own key? Copy `.env.example` to `.env`, fill in the keys 
 | --- | --- |
 | **Website** | The District page itself (`public/`): HTML, one CSS file, and a set of script files that load in order. |
 | **Scramjet** | The main proxy engine. Opens websites inside District's tabs. |
-| **Ultraviolet** | A second proxy engine. Try it when a site breaks in Scramjet. |
-| **Rammerhead** | A third proxy engine with a different design. Runs on its own port (8080). |
+| **Ultraviolet** | An older proxy engine. Its makers have retired it, so it is slower than Scramjet. It is kept for the few pages that still prefer it. |
+| **Rammerhead** | A third proxy engine with a different design. It needs two open ports on the same address (8080 and 8081), so it switches itself off, and says why, on hosts like Codespaces, Replit, Render, Railway and Fly. |
 | **Everything through the proxy** | Google and Bing results, the Music and YouTube pages (Piped, Invidious, iTunes, Deezer), search suggestions, the hosted AI models and links in District's own pages all go through the same tunnel. There is no Cloudflare proxy any more. |
-| **Browser extensions** | Install real Chrome extensions (.crx, .zip or a Web Store link). Run by [Sapphire](https://github.com/x8rr/sapphire), on pages opened with Scramjet. |
+| **Search engines** | Google, DuckDuckGo, Bing, Brave, Startpage and Ecosia, each with its own suggestions. Clicking a result stays in the same tab. |
+| **Extensions page** | `district://extensions`: search the Chrome Web Store and add real Chrome extensions (or use a .crx, .zip or link). Run by [Sapphire](https://github.com/x8rr/sapphire), on pages opened with Scramjet. |
+| **Web Store** | `district://webstore`: themes, skins, extensions and add-ons that your staff publish. Staff sign in and upload; everyone else just installs. |
+| **Scratch Views games** | About 1,400 Scratch games from `nineloavesstudios-hash/Scratch-Views-CDN`, downloaded through the proxy tunnel. |
 | **AI with your own key** | Chat through Groq, Google Gemini or OpenRouter. Your key stays on the server. |
 | **Site add-ons** | Paste or load a userscript or a CSS style, and it runs inside the sites you open. |
 
@@ -49,19 +52,24 @@ The site is split into folders so it is easy to work on:
 
 ```
 server.js            the web server
-server/              ai.js and the Rammerhead starter
+server/              ai.js, store.js (the Web Store and staff sign-in) and the Rammerhead starter
 public/
   index.html         the page
   css/style.css      all the styling
   js/                the app, in the order it loads (00-proxy.js first, 12-init.js last)
   js/addons.js       site add-ons (userscripts and styles)
   js/extensions.js   browser extensions (talks to Sapphire)
+  js/13-extensions-page.js   the Extensions page
+  js/14-store.js     the Web Store page and the staff tools
   vendor/            built by npm install, not stored in git: the Sapphire engine
   data/              big lists (icons, game catalogs)
   sw.js              the service worker (Scramjet, plus the extension files)
   uv/uv.config.js    Ultraviolet's settings
 scripts/check.mjs    "npm run check" health check
 scripts/build-sapphire.mjs   builds the extension engine from its npm package
+scripts/staff.mjs    "npm run staff": makes the staff accounts for the Web Store
+scripts/scratch-index.mjs   "npm run games:scratch": rebuilds the Scratch Views game list
+data/                made on first run, never committed: staff.json (scrambled passwords) and store/ (uploads)
 ```
 
 ## Things that are not here, and why
@@ -77,7 +85,10 @@ scripts/build-sapphire.mjs   builds the extension engine from its npm package
 - **Extensions and add-ons can read and change the pages they run on.** Only install ones you trust.
 - **This server is a proxy.** Anyone who can open your site can send web traffic through it. On your own computer that is only you. If you put it online, think about who can find it, and check that your host allows proxy sites. Some hosts do not, and they may suspend the site.
 - **Your AI keys use your free quota.** If the site is public, other people can use it. There is a small per-visitor limit (`AI_RATE_LIMIT` in `.env`), but keep the link to people you trust.
-- **Rammerhead needs its own port.** Hosts that give you one port (like Render) cannot run it. Set `RAMMERHEAD=off` there.
+- **Rammerhead needs two ports on one address** (8080 and 8081). Hosts that give every port its own web address cannot run it, and District turns it off there. `RAMMERHEAD=off` switches it off yourself, `RAMMERHEAD_FORCE=1` makes it try anyway.
+- **The Web Store is only as safe as your staff.** Make accounts with `npm run staff -- add <name>` (passwords of 12 or more characters, kept scrambled in `data/staff.json`). Sessions last 2 hours. The server checks every upload, but extensions and add-ons are code that runs for everyone who installs them, so publish only what you have checked.
+- **Pages opened through the proxy share District's address.** That is how the proxy works, and it means a hostile website could in theory talk to District's own server while a staff member is signed in. Keep staff sessions short and sign out when done. For a public site, put the proxy on a separate domain.
+- **Scratch games need their own storage.** They run in a frame that is allowed to use District's browser storage, because the Scratch player will not start without it.
 - The proxy files come from npm packages, so `npm update` gets newer versions. Scramjet and Ultraviolet change quickly, so after an update, test each engine.
 
 ## Licenses

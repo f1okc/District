@@ -34,17 +34,21 @@ function paintEngine() {
 }
 document.addEventListener('click', e => { if (!e.target.closest('.eng-wrap')) closeMenus(); });
 
-/* Recent searches + live suggestions (typed text goes to Google/Bing’s suggestion services through the proxy) */
+/* Recent searches + live suggestions. Typed text goes only to the chosen engine's own suggestion service (Startpage uses Google's), through the proxy. */
 let recent = store.get('district.history', []).filter(h => typeof h === 'string').slice(0, CONFIG.historyLimit);
 function addRecent(q) { if (prefs.incognito) return; recent = [q, ...recent.filter(h => h.toLowerCase() !== q.toLowerCase())].slice(0, CONFIG.historyLimit); store.set('district.history', recent); }
 let sid = 0; const sugCache = new Map();
-const list1 = d => { if (!d || !Array.isArray(d[1])) throw 0; return d[1]; };
+/* The engines reply in one of two shapes: ["query", ["a", "b"]] or [{"phrase": "a"}, ...] */
+const hintList = d => {
+  if (Array.isArray(d) && Array.isArray(d[1])) return d[1];
+  if (Array.isArray(d) && d.every(x => x && typeof x === 'object')) return d.map(x => x.phrase || x.value || x.q);
+  if (d && Array.isArray(d.suggestions)) return d.suggestions;
+  throw 0;
+};
 async function remote(q) {
-  const k = q.toLowerCase(); if (sugCache.has(k)) return sugCache.get(k);
-  const ask = u => { const ac = new AbortController(); setTimeout(() => ac.abort(), 6000); return DP.fetch(u, { signal: ac.signal }).then(r => r.json()).then(list1); };
-  const g = ask('https://suggestqueries.google.com/complete/search?client=firefox&q=' + enc(q));
-  const b = ask('https://api.bing.com/osjson.aspx?query=' + enc(q));
-  let l = []; try { l = await Promise.any([g, b]); } catch { /* offline: local history only */ }
+  const id = cur ? cur.engine : defEngine, k = id + '|' + q.toLowerCase(); if (sugCache.has(k)) return sugCache.get(k);
+  const ask = u => { const ac = new AbortController(); setTimeout(() => ac.abort(), 6000); return DP.fetch(u, { signal: ac.signal }).then(r => r.json()).then(hintList); };
+  let l = []; try { l = await ask(ENGINES[id].hint(q)); } catch { /* that engine's service is down or blocked: local history only */ }
   l = l.filter(s => typeof s === 'string'); if (sugCache.size > 100) sugCache.clear(); sugCache.set(k, l); return l;
 }
 function suggestBox(input, box, pick) {
@@ -134,6 +138,11 @@ if (store.get('district.sc.ver', 0) < 3) {
     if (have.join() === OLD.filter(n => have.includes(n)).join()) { const first = NEW.map(d => sc[k].find(x => x.name === d.name)).filter(Boolean); sc[k] = [...first, ...sc[k].filter(x => !first.includes(x))]; }
   });
   store.set('district.sc.ver', 3); store.set('district.sc.side', sc.side); store.set('district.sc.tiles', sc.tiles);
+}
+if (store.get('district.sc.ver', 0) < 4) {
+  /* the Chat shortcut was only a placeholder search; take it out of saved lists */
+  ['side', 'tiles'].forEach(k => { sc[k] = sc[k].filter(x => !(x.name === 'Chat' && /^https:\/\/www\.google\.com\/search\?q=Chat$/.test(x.url))); });
+  store.set('district.sc.ver', 4); store.set('district.sc.side', sc.side); store.set('district.sc.tiles', sc.tiles);
 }
 function saveSc() { store.set('district.sc.side', sc.side); store.set('district.sc.tiles', sc.tiles); }
 const editing = { side: false, tiles: false };

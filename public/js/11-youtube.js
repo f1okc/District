@@ -347,6 +347,14 @@ async function gmLoad() {
   let src = v.url;
   try {
     if (v.swf) { gmHtml = swfDoc(v.url, G.name); gmBlob = URL.createObjectURL(new Blob([gmHtml], { type: 'text/html' })); src = gmBlob; gmLoadUi(true, 'Starting Flash player…', 60); }
+    else if (v.px) {
+      const mb = n => (n / 1048576).toFixed(1) + ' MB';
+      let blob; try { blob = await scratchGet(v, (got, total) => { if (my === gmRun) gmLoadUi(true, 'Downloading the game… ' + mb(got) + (total ? ' of ' + mb(total) : ''), total ? 20 + Math.round(got / total * 50) : 40); }); }
+      catch (e) { if (my !== gmRun) return; gmLoadUi(true, 'The game couldn’t be downloaded through the tunnel' + (e && e.message ? ' (' + e.message + ')' : '') + '. Check that District is running with its server, then try again.'); return; }
+      if (my !== gmRun) return;
+      gmHtml = await blob.text(); if (my !== gmRun) return;
+      gmBlob = URL.createObjectURL(blob); src = gmBlob; gmLoadUi(true, 'Starting game…', 75);
+    }
     else if (v.direct) { gmLoadUi(true, 'Starting game…', 60); }
     else if (v.url.startsWith('lumin:')) { await luminInit(); const r = await Lumin.getGameUrl(v.url.slice(6)); src = (r && r.url) || r; if (my !== gmRun) return; gmLoadUi(true, 'Starting game…', 70); }
     else {
@@ -358,7 +366,7 @@ async function gmLoad() {
   } catch { if (my !== gmRun) return; gmLoadUi(true, 'That game couldn’t be started. Try another source, or open it in a cloaked window.'); return; }
   fr.setAttribute('allow', 'fullscreen; gamepad; autoplay; clipboard-write');
   if (prefs.gamesSaves || v.swf) fr.removeAttribute('sandbox');
-  else fr.setAttribute('sandbox', 'allow-scripts allow-pointer-lock allow-popups allow-forms allow-modals allow-downloads allow-orientation-lock allow-presentation');
+  else fr.setAttribute('sandbox', 'allow-scripts ' + (v.px ? 'allow-same-origin ' : '') + 'allow-pointer-lock allow-popups allow-forms allow-modals allow-downloads allow-orientation-lock allow-presentation');
   fr.onload = () => { if (my === gmRun && fr.src !== 'about:blank') { clearTimeout(gmTimer); gmLoadUi(false, '', 100); } };
   fr.src = src;
   gmTimer = setTimeout(() => { if (my === gmRun) gmLoadUi(true, 'Still loading… some games take a while. You can also open it in a cloaked window.'); }, 15000);
@@ -407,7 +415,8 @@ function watchLoad(t, e, url) {
 }
 function failLoad(t, e, kind, msg, url) {
   clearTimeout(t.wt); t.loading = false;
-  t.err = { url: e.url, kind, msg, proxied: url !== e.url };
+  const pm = /^px:([a-z]+):/.exec(url || '');
+  t.err = { url: e.url, kind, msg, proxied: url !== e.url, engine: pm ? (pm[1] === 'auto' ? 'scramjet' : pm[1]) : '' };
   paintErr(t, e); render();
 }
 function paintErr(t, e) {
@@ -418,6 +427,7 @@ function paintErr(t, e) {
   const b = (label, icon, fn, primary) => { const x = mk('button', primary ? 'cta' : 'btn'); x.type = 'button'; x.append(svg(icon), label); x.addEventListener('click', fn); return x; };
   const retry = () => { t.err = null; if (t.frame) delete t.frame.dataset.u; render(); };
   acts.append(b('Try again', 'i-refresh-cw', retry, true));
+  if (er.engine && er.engine !== 'scramjet') acts.append(b('Try Scramjet', 'i-zap', () => { e.px = 'scramjet'; retry(); }));
   if (er.proxied) acts.append(b('Open without proxy', 'i-unplug', () => { e.direct = true; retry(); }));
   const a = mk('a', 'btn'); a.href = er.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.dataset.direct = '1'; a.append(svg('i-external-link'), 'Open in a new tab'); acts.append(a);
   acts.append(b('Home', 'i-house', () => { t.err = null; if (t === cur) goHome(); else render(); }));

@@ -96,10 +96,12 @@ Go through these in order. Each one tests a different piece.
 | 3 | **Settings → Privacy → Proxy Engine → Ultraviolet.** Open a new tab and go to `wikipedia.org` again | It opens again, this time through Ultraviolet. |
 | 4 | Switch the engine to **Rammerhead** and try again | It opens through Rammerhead. (If it says Rammerhead isn't running, see Troubleshooting.) |
 | 5 | **Music**, search for a song and click it | The song plays. It is looked up and streamed through the proxy. |
-| 6 | **Settings → Extensions → Site add-ons.** Paste `h1{color:red!important}` into the box, type `*://example.com/*` into "Run on", press **Add add-on**. Open `example.com` | The page heading is red. |
+| 6 | Click **Extensions** in the quick links row, then the **Site add-ons** tab. Paste `h1{color:red!important}` into the box, type `*://example.com/*` into "Run on", press **Add add-on**. Open `example.com` | The page heading is red. |
 | 7 | Open the **Docs** page from the home screen and click a link in it | The docs open. The link opens in a new District tab, through the proxy. |
-| 8 | Type a search in the address bar and press Enter | Google's results show inside District. Switch the little engine icon to Bing and try again. |
-| 9 | **Settings → Extensions → Browser extensions**, paste a Chrome Web Store link (or pick a .crx/.zip file) and press Install | It installs. Open a website in a **new tab** to use it. Click ⋮ to see it and its popup. |
+| 8 | Type a search in the address bar and press Enter | Google's results show inside District. Click a result: it opens **in the same tab**. Switch the little engine icon to DuckDuckGo, Bing, Brave, Startpage or Ecosia and try again. |
+| 9 | **Extensions → Discover**, search for `dark reader` and press **Add** (or use the **Installed** tab to paste a link or pick a .crx/.zip file) | It installs. Open a website in a **new tab** to use it. Click ⋮ to see it and its popup. |
+| 10 | **Games**, open the **Source** dropdown and pick **Scratch Views**, then click a game | It shows a progress bar while the game downloads through the proxy, then it plays. Scratch games are 10 to 20 MB, so the first one can take a little while. |
+| 11 | In your terminal run `npm run staff -- add yourname` and type a password (12 or more characters). Then open **Web Store → Staff**, sign in, press **New item**, pick **Theme**, give it a name and an accent color, and press **Publish** | The theme shows up in the store. Press **Install** and District changes color. |
 
 If a site won't load in one engine, try another. Different engines work on different sites. That is the whole point of having three.
 
@@ -165,7 +167,7 @@ District needs a host that runs a Node.js server all the time. **GitHub Pages an
    - **Runtime:** Node
    - **Build command:** `npm install`
    - **Start command:** `npm start`
-4. Under **Environment**, add `RAMMERHEAD` = `off` (Render only opens one port, and Rammerhead needs its own). Add your AI keys here too, the same names as in `.env`.
+4. Under **Environment**, add your AI keys, the same names as in `.env`. (Rammerhead turns itself off on Render, because Render gives each port its own address. You don't need to do anything.) Also note that Render's disk is wiped on every deploy unless you add a Disk, so the Web Store's `data/` folder and its staff accounts would be lost. Add a Render Disk mounted at `/opt/render/project/src/data`, or run District on your own computer.
 5. Press **Create Web Service**. When it finishes, Render gives you a link.
 
 Before you do this, remember:
@@ -191,7 +193,7 @@ Codespaces gives you the same Terminal, in a browser tab.
    ```
 5. A pop-up says "Your application running on port 3000 is available". Click **Open in Browser**.
 
-Scramjet and Ultraviolet work this way. **Rammerhead does not work well in Codespaces**, because it needs a second port with the same address. Use the other two engines.
+Scramjet and Ultraviolet work this way. **Rammerhead does not work in Codespaces**, because it needs a second port with the same address, so District turns it off there and says why. Use Scramjet. (`RAMMERHEAD_FORCE=1` makes it try anyway.)
 
 ---
 
@@ -204,7 +206,10 @@ Scramjet and Ultraviolet work this way. **Rammerhead does not work well in Codes
 | `localhost:3000` doesn't open | In the Terminal press **Ctrl + C**, then run `HOST=0.0.0.0 npm start`. Open `http://localhost:3000` again. |
 | A site loads blank or broken | Try another **Proxy Engine** in Settings → Privacy. Some sites block proxies completely, and some work in only one engine. |
 | It says the proxy "needs the District server" | You opened the page without the server. Start it with `npm start` and open `http://localhost:3000`. |
-| Rammerhead says it isn't running | It may have failed to install. Run `npm install` again. If port 8080 is busy, put `RAMMERHEAD_PORT=8090` in `.env`. |
+| Rammerhead gives an error | Read the message: it now says what is wrong. Rammerhead needs ports **8080 and 8081** both free, and both reachable from your browser at the same address. If one is busy, put `RAMMERHEAD_PORT=8090` in `.env` (it then uses 8090 and 8091). On Codespaces, Replit, Render, Railway and Fly it can't work and switches itself off. Scramjet is the better choice there. |
+| Ultraviolet is slow or breaks on a site | Its makers have retired it. Use Scramjet. If a page fails in Ultraviolet, the error screen has a **Try Scramjet** button. |
+| The Web Store says "Staff sign-in needed" | Staff accounts are made on the server's computer: `npm run staff -- add yourname`. After 5 wrong passwords in a row the sign-in locks for 15 minutes. |
+| A Scratch Views game won't download | The game files are big. Check the server is running and try again. District tries three CDNs in turn. If your network blocks all of them, the game can't load. |
 | Music, videos or search hints say they can't load | They all go through the District server. Check that `npm start` is still running and that you opened `http://localhost:3000` (not a saved copy of the page). Piped and Invidious servers also go down sometimes, so try again later. |
 | "The extension engine is not installed" | Run `npm install` again, or `node scripts/build-sapphire.mjs`. |
 | An extension installs but does nothing | Extensions only work in pages opened with the **Scramjet** engine, and only in tabs opened after you installed it. Try a new tab. |
