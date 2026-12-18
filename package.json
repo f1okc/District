@@ -1,0 +1,33 @@
+{
+  "name": "district",
+  "version": "1.0.0",
+  "description": "District: a browser-style start page with games, music, YouTube, AI and web proxies, served by one small Node server.",
+  "type": "module",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node scripts/check.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@fastify/compress": "^9.4.2",
+    "@fastify/static": "^11.0.0",
+    "@mercuryworkshop/bare-mux": "^2.1.9",
+    "@mercuryworkshop/libcurl-transport": "^2.0.6",
+    "@mercuryworkshop/scramjet": "^2.1.0",
+    "@mercuryworkshop/scramjet-controller": "^0.1.0",
+    "@mercuryworkshop/wisp-js": "^0.5.4",
+    "@titaniumnetwork-dev/ultraviolet": "^3.2.10",
+    "dotenv": "^17.0.0",
+    "fastify": "^5.0.0",
+    "libcurl-transport-bare": "npm:@mercuryworkshop/libcurl-transport@^1.5.2"
+  },
+  "optionalDependencies": {
+    "dotenv-flow": "^4.1.0",
+    "rammerhead": "^1.2.64"
+  }
+}

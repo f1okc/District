@@ -1,0 +1,103 @@
+/*
+  AI chat through official, free-tier APIs: Groq, Google Gemini and OpenRouter.
+
+  You put your own API key in the .env file (see .env.example). The key stays on the server and is never sent to the browser.
+
+    GET  /api/ai/models   -> { models: [{ provider, id, name, owner }] }   (only providers that have a key)
+    POST /api/ai/chat     -> streams the answer back ({ provider, model, messages })
+
+  All three services speak the same "OpenAI-style" chat format, so one code path handles them.
+  Note: anyone who can open your site can use your key's free quota, so there is a small per-visitor limit below.
+*/
+import { Readable } from 'node:stream';
+
+const PROVIDERS = {
+  groq: { label: 'Groq', keyEnv: 'GROQ_API_KEY', urlEnv: 'GROQ_API_URL', base: 'https://api.groq.com/openai/v1' },
+  gemini: { label: 'Gemini', keyEnv: 'GEMINI_API_KEY', urlEnv: 'GEMINI_API_URL', base: 'https://generativelanguage.googleapis.com/v1beta/openai' },
+  openrouter: { label: 'OpenRouter', keyEnv: 'OPENROUTER_API_KEY', urlEnv: 'OPENROUTER_API_URL', base: 'https://openrouter.ai/api/v1' }
+};
+
+const NOT_CHAT = /whisper|tts|orpheus|playai|guard|safeguard|embed|moderation|rerank|stable-diffusion|flux|imagen|aqa|learnlm|veo|lyria/i;
+const MAX_MESSAGES = 60;
+const MAX_CHARS = 40_000;
+const LIMIT = { per: 10 * 60_000, max: Number(process.env.AI_RATE_LIMIT || 40) }; // chats per visitor per 10 minutes
+
+const baseOf = (p, env) => (env(p.urlEnv) || p.base).replace(/\/+$/, '');
+const hits = new Map();
+function limited(ip) {
+  const now = Date.now();
+  const list = (hits.get(ip) || []).filter((t) => now - t < LIMIT.per);
+  if (list.length >= LIMIT.max) { hits.set(ip, list); return true; }
+  list.push(now); hits.set(ip, list);
+  if (hits.size > 5000) hits.delete(hits.keys().next().value);
+  return false;
+}
+
+async function listModels(key, p, env) {
+  const r = await fetch(`${baseOf(p, env)}/models`, { headers: { authorization: `Bearer ${env(p.keyEnv)}` }, signal: AbortSignal.timeout(9000) });
+  if (!r.ok) throw new Error(`${p.label} answered ${r.status}`);
+  const j = await r.json();
+  const rows = Array.isArray(j.data) ? j.data : Array.isArray(j.models) ? j.models : [];
+  let out = rows.map((m) => ({ id: String(m.id || m.name || '').replace(/^models\//, ''), owner: m.owned_by || '', raw: m }))
+    .filter((m) => m.id && !NOT_CHAT.test(m.id));
+  if (key === 'groq') out = out.filter((m) => m.raw.active !== false);
+  if (key === 'gemini') out = out.filter((m) => /^gemini-[\d.]+-(flash|pro)/.test(m.id) && !/preview|exp|thinking|8b|live/.test(m.id));
+  if (key === 'openrouter') out = out.filter((m) => m.id.endsWith(':free') && (!m.raw.architecture || (m.raw.architecture.output_modalities || ['text']).includes('text'))).slice(0, 24);
+  return out.map((m) => ({ provider: key, id: m.id, name: (m.raw.name && key === 'openrouter' ? String(m.raw.name).replace(/\s*\(free\)\s*$/i, '') : ''), owner: key === 'gemini' ? 'Google' : m.owner }));
+}
+
+export function registerAI(app, { env }) {
+  let modelCache = { at: 0, list: null };
+
+  app.get('/api/ai/models', async () => {
+    if (modelCache.list && Date.now() - modelCache.at < 10 * 60_000) return { models: modelCache.list };
+    const on = Object.entries(PROVIDERS).filter(([, p]) => env(p.keyEnv));
+    const results = await Promise.allSettled(on.map(([k, p]) => listModels(k, p, env)));
+    const list = results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
+    if (list.length || !on.length) modelCache = { at: Date.now(), list };
+    return { models: list, providers: on.map(([k]) => k) };
+  });
+
+  app.post('/api/ai/chat', { bodyLimit: 512 * 1024 }, async (req, reply) => {
+    const { provider, model, messages } = req.body || {};
+    const p = PROVIDERS[provider];
+    if (!p || !env(p.keyEnv)) return reply.code(400).send({ error: { message: 'That AI service is not set up on this server.' } });
+    if (typeof model !== 'string' || !/^[\w./:@-]{1,120}$/.test(model)) return reply.code(400).send({ error: { message: 'Bad model name.' } });
+    if (!Array.isArray(messages) || !messages.length || messages.length > MAX_MESSAGES) return reply.code(400).send({ error: { message: 'Bad message list.' } });
+    let chars = 0;
+    for (const m of messages) {
+      if (!m || !['system', 'user', 'assistant'].includes(m.role) || typeof m.content !== 'string') return reply.code(400).send({ error: { message: 'Bad message.' } });
+      chars += m.content.length;
+    }
+    if (chars > MAX_CHARS) return reply.code(413).send({ error: { message: 'That chat is too long. Start a new one.' } });
+    if (limited(req.ip)) return reply.code(429).send({ error: { message: 'You are sending messages very quickly. Wait a few minutes.' } });
+
+    const ac = new AbortController();
+    // Stop asking the AI service if the visitor closes the page or presses Stop. (Watch the response, not the request:
+    // the request "closes" as soon as its body has been read.)
+    reply.raw.on('close', () => { if (!reply.raw.writableFinished) ac.abort(); });
+    let upstream;
+    try {
+      upstream = await fetch(`${baseOf(p, env)}/chat/completions`, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${env(p.keyEnv)}`, 'content-type': 'application/json', 'x-title': 'District' },
+        body: JSON.stringify({ model, messages: messages.map(({ role, content }) => ({ role, content })), stream: true, temperature: 0.7, max_tokens: 2048 }),
+        signal: AbortSignal.any([ac.signal, AbortSignal.timeout(120_000)])
+      });
+    } catch {
+      if (ac.signal.aborted) return reply.hijack();
+      return reply.code(502).send({ error: { message: `${p.label} did not answer. Try again in a moment.` } });
+    }
+    if (!upstream.ok || !upstream.body) {
+      let message = '';
+      try { const j = await upstream.json(); message = (j.error && j.error.message) || (Array.isArray(j) && j[0] && j[0].error && j[0].error.message) || ''; } catch { /* no body */ }
+      const status = upstream.status === 429 ? 429 : upstream.status === 404 ? 404 : 502;
+      return reply.code(status).send({ error: { message: message || `${p.label} said no (${upstream.status}).` } });
+    }
+    reply.hijack();
+    reply.raw.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache, no-transform', connection: 'keep-alive', 'x-accel-buffering': 'no' });
+    const body = Readable.fromWeb(upstream.body);
+    body.on('error', () => reply.raw.end());
+    body.pipe(reply.raw);
+  });
+}

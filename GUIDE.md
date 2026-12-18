@@ -1,0 +1,208 @@
+# District on a Chromebook: the simple guide
+
+This guide gets District running on your Chromebook, shows you how to test it, and shows how to put it online. Copy each command exactly. Lines that start with `#` are notes, not commands.
+
+**What you are doing:** District is now a real website made of many files, with a small server program that runs the proxies. You will start that server on your Chromebook and open it in Chrome.
+
+---
+
+## Part 1: Get it running
+
+### Step 1. Turn on Linux
+
+Your Chromebook can run a Linux "terminal" next to ChromeOS. This is where the server will run.
+
+1. Open **Settings**.
+2. In the search box at the top, type **Linux**.
+3. Open **Linux development environment** and press **Turn on**. Pick the default options. It takes a few minutes.
+4. A black **Terminal** window opens when it is done.
+
+> **If you don't see the Linux option:** school or work Chromebooks often have it switched off by the admin. Skip to **Plan B: GitHub Codespaces** at the bottom. It does the same thing in your browser.
+
+### Step 2. Update Linux
+
+In the Terminal, paste this and press Enter. If it asks `Do you want to continue?`, type `y`.
+
+```bash
+sudo apt update && sudo apt upgrade -y
+```
+
+### Step 3. Install Node.js and git
+
+Node.js runs the server. git downloads the code.
+
+```bash
+sudo apt install -y git curl
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt install -y nodejs
+```
+
+Check that it worked:
+
+```bash
+node --version
+```
+
+You should see `v22` or higher. Anything `v20` or higher is fine.
+
+### Step 4. Download District from GitHub
+
+```bash
+git clone https://github.com/nineloavesstudios-hash/District.git
+cd District
+```
+
+(`cd` means "go into that folder".)
+
+### Step 5. Install what District needs
+
+```bash
+npm install
+```
+
+This takes a minute or two. You will see some yellow `deprecated` warnings. They are normal. Ultraviolet and bare-mux are marked old by their authors but still work.
+
+### Step 6. Start it
+
+```bash
+npm start
+```
+
+You will see:
+
+```
+District is running.
+Open this in your browser:  http://localhost:3000
+```
+
+### Step 7. Open it
+
+Open **Chrome** (the normal browser, not the Terminal) and go to:
+
+**http://localhost:3000**
+
+Leave the Terminal window open while you use District. To stop the server, click the Terminal and press **Ctrl + C**. To start it again, type `npm start`.
+
+---
+
+## Part 2: Test that everything works
+
+Go through these in order. Each one tests a different piece.
+
+| # | Do this | You should see |
+| --- | --- | --- |
+| 1 | Open `http://localhost:3000` | The District home page. |
+| 2 | Click the address bar, type `wikipedia.org`, press Enter | Wikipedia opens **inside** District. This is Scramjet. |
+| 3 | **Settings → Privacy → Proxy Engine → Ultraviolet.** Open a new tab and go to `wikipedia.org` again | It opens again, this time through Ultraviolet. |
+| 4 | Switch the engine to **Rammerhead** and try again | It opens through Rammerhead. (If it says Rammerhead isn't running, see Troubleshooting.) |
+| 5 | **Music → Free music → Audius**, click a song | The song plays. |
+| 6 | **Settings → Extensions → Site add-ons.** Paste `h1{color:red!important}` into the box, type `*://example.com/*` into "Run on", press **Add add-on**. Open `example.com` | The page heading is red. |
+| 7 | Open the **Docs** page from the home screen | The docs open with no errors. |
+
+If a site won't load in one engine, try another. Different engines work on different sites. That is the whole point of having three.
+
+---
+
+## Part 3: Add your own AI key (optional)
+
+You can chat with AI using your own free key. Pick one (or all three):
+
+| Service | Get a key here |
+| --- | --- |
+| Groq | https://console.groq.com/keys |
+| Google Gemini | https://aistudio.google.com/apikey |
+| OpenRouter | https://openrouter.ai/keys |
+
+1. In the Terminal, in the District folder, make your settings file:
+   ```bash
+   cp .env.example .env
+   nano .env
+   ```
+2. Paste your key after the `=` sign, like `GROQ_API_KEY=your-key-here`.
+3. Press **Ctrl + O**, then **Enter** to save, then **Ctrl + X** to leave.
+4. Stop the server (**Ctrl + C**) and start it again (`npm start`).
+5. Open the **AI** page. Your models show up under the **My Groq**, **My Gemini** or **My OpenRouter** tab of the model picker.
+
+**Never put your keys on GitHub.** The `.env` file is already on the "do not upload" list (`.gitignore`), so `git` will skip it.
+
+For **Jamendo** music, do the same with `JAMENDO_CLIENT_ID`. Make a free app at https://devportal.jamendo.com and paste its Client ID.
+
+---
+
+## Part 4: Change things and save them to GitHub
+
+When you change a file, send it to GitHub like this:
+
+```bash
+git add .
+git commit -m "Describe what you changed"
+git push
+```
+
+The first `git push` asks you to sign in to GitHub. Use a **personal access token** as the password (GitHub → Settings → Developer settings → Personal access tokens), or sign in with the browser if it offers.
+
+To get updated proxy versions later:
+
+```bash
+npm update
+```
+
+Then test all three engines again (Part 2).
+
+---
+
+## Part 5: Put it online (optional)
+
+District needs a host that runs a Node.js server. **GitHub Pages, Netlify (static) and Vercel will not work**, because the proxies need the server.
+
+**Render** is the easiest place to start:
+
+1. Make an account at https://render.com and click **New → Web Service**.
+2. Connect your GitHub and pick this repository.
+3. Settings:
+   - **Runtime:** Node
+   - **Build command:** `npm install`
+   - **Start command:** `npm start`
+4. Under **Environment**, add `RAMMERHEAD` = `off` (Render only opens one port, and Rammerhead needs its own). Add your AI keys here too, the same names as in `.env`.
+5. Press **Create Web Service**. When it finishes, Render gives you a link.
+
+Before you do this, remember:
+- **Check the host's rules.** Some hosts do not allow proxy sites. They may stop your site.
+- **Free hosts go to sleep** when nobody visits, so the first load after a break is slow.
+- **Anyone with the link can use your proxy and your AI key's free quota.** Keep the link private.
+
+Scramjet and Ultraviolet need a secure connection (`https://`) or `localhost`. Hosts like Render give you `https://` automatically.
+
+---
+
+## Plan B: GitHub Codespaces (no Linux needed)
+
+Codespaces gives you the same Terminal, in a browser tab.
+
+1. Open your repository on github.com.
+2. Press the green **Code** button → **Codespaces** → **Create codespace on main**.
+3. Wait for the editor to load. Open its Terminal (**Terminal → New Terminal**).
+4. Type:
+   ```bash
+   npm install
+   npm start
+   ```
+5. A pop-up says "Your application running on port 3000 is available". Click **Open in Browser**.
+
+Scramjet and Ultraviolet work this way. **Rammerhead does not work well in Codespaces**, because it needs a second port with the same address. Use the other two engines.
+
+---
+
+## Troubleshooting
+
+| Problem | Try this |
+| --- | --- |
+| `npm: command not found` | Redo Step 3. |
+| `EADDRINUSE` or "port already in use" | Something is already using the port. Close the old Terminal, or start on another port: `PORT=3001 npm start`, then open `http://localhost:3001`. |
+| `localhost:3000` doesn't open | In the Terminal press **Ctrl + C**, then run `HOST=0.0.0.0 npm start`. Open `http://localhost:3000` again. |
+| A site loads blank or broken | Try another **Proxy Engine** in Settings → Privacy. Some sites block proxies completely, and some work in only one engine. |
+| It says the proxy "needs the District server" | You opened the page without the server. Start it with `npm start` and open `http://localhost:3000`. |
+| Rammerhead says it isn't running | It may have failed to install. Run `npm install` again. If port 8080 is busy, put `RAMMERHEAD_PORT=8090` in `.env`. |
+| Free music shows "isn't available" | Audius and the Internet Archive need nothing, so check your internet. Jamendo needs `JAMENDO_CLIENT_ID` in `.env`. |
+| After an update, a proxy stopped working | Proxy projects change fast. Try the other engines, and look for new versions with `npm update`. |
+| You want to check your setup | Run `npm run check`. It lists anything that needs fixing. |
