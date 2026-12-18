@@ -153,7 +153,9 @@ Then test all three engines again (Part 2).
 
 ## Part 5: Put it online (optional)
 
-District needs a host that runs a Node.js server. **GitHub Pages, Netlify (static) and Vercel will not work**, because the proxies need the server.
+District needs a host that runs a Node.js server all the time. **GitHub Pages and Netlify (static) will not work.**
+
+**Vercel is not supported.** Vercel runs your code in short bursts, one request at a time. Vercel added WebSocket support in beta in mid-2026, but each connection is cut off when the function's time limit is reached, and District's server (the tunnel plus Rammerhead) is built to run non-stop. It has not been tested on Vercel, so treat it as unsupported. Use your Chromebook, Codespaces or Render instead.
 
 **Render** is the easiest place to start:
 
