@@ -308,7 +308,6 @@
             <nav class="mu-nav" id="mu-nav" aria-label="Music sections">
               <button type="button" data-v="home"><svg class="i s"><use href="#s-home"/></svg>Home</button>
               <button type="button" data-v="search"><svg class="i s"><use href="#s-search"/></svg>Search</button>
-              <button type="button" data-v="free"><svg class="i s"><use href="#i-disc-3"/></svg>Free music</button>
               <button type="button" data-v="liked"><svg class="i s"><use href="#i-heart"/></svg>Liked songs</button>
               <button type="button" data-v="recent"><svg class="i s"><use href="#s-history"/></svg>Recently played</button>
             </nav>
@@ -376,7 +375,7 @@
                     </div>
                     <div class="yt-wbar">
                       <button class="btn" id="yt-w-close" type="button"><svg class="i s"><use href="#s-left"/></svg>Back</button>
-                      <div class="mu-eng" id="yt-via" role="group" aria-label="Player"><button class="mu-seg" type="button" data-v="yt" aria-pressed="true">YouTube</button><button class="mu-seg" type="button" data-v="direct" aria-pressed="false">Piped</button></div>
+                      <div class="mu-eng" id="yt-via" role="group" aria-label="Player"><button class="mu-seg" type="button" data-v="direct" aria-pressed="true">Piped</button><button class="mu-seg" type="button" data-v="yt" aria-pressed="false" title="YouTube’s own player, loaded straight from YouTube (not proxied)">YouTube (direct)</button></div>
                       <button class="btn tgl" id="yt-theater" type="button" aria-pressed="false">Theater</button>
                       <button class="btn tgl" id="yt-auto" type="button" aria-pressed="true">Autoplay next</button>
                     </div>
@@ -571,6 +570,7 @@
 <script src="/js/10-music-page.js"></script>
 <script src="/js/11-youtube.js"></script>
 <script src="/js/addons.js"></script>
+<script src="/js/extensions.js"></script>
 <script src="/js/12-init.js"></script>
 </body>
 </html>

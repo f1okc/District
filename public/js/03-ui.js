@@ -34,20 +34,16 @@ function paintEngine() {
 }
 document.addEventListener('click', e => { if (!e.target.closest('.eng-wrap')) closeMenus(); });
 
-/* Recent searches + live suggestions (typed text is sent to Google/Bing’s suggestion services) */
+/* Recent searches + live suggestions (typed text goes to Google/Bing’s suggestion services through the proxy) */
 let recent = store.get('district.history', []).filter(h => typeof h === 'string').slice(0, CONFIG.historyLimit);
 function addRecent(q) { if (prefs.incognito) return; recent = [q, ...recent.filter(h => h.toLowerCase() !== q.toLowerCase())].slice(0, CONFIG.historyLimit); store.set('district.history', recent); }
 let sid = 0; const sugCache = new Map();
-const jsonp = url => new Promise((res, rej) => {
-  const cb = '__sg' + (++sid), s = document.createElement('script');
-  const end = v => { clearTimeout(tm); delete window[cb]; s.remove(); v ? res(v) : rej(); };
-  const tm = setTimeout(end, 2500); window[cb] = end; s.onerror = () => end(); s.src = url + cb; document.head.append(s);
-});
 const list1 = d => { if (!d || !Array.isArray(d[1])) throw 0; return d[1]; };
 async function remote(q) {
   const k = q.toLowerCase(); if (sugCache.has(k)) return sugCache.get(k);
-  const g = fetch('https://suggestqueries.google.com/complete/search?client=firefox&q=' + enc(q)).then(r => r.json()).then(list1);
-  const b = jsonp('https://api.bing.com/osjson.aspx?JsonType=callback&query=' + enc(q) + '&JsonCallback=').then(list1);
+  const ask = u => { const ac = new AbortController(); setTimeout(() => ac.abort(), 6000); return DP.fetch(u, { signal: ac.signal }).then(r => r.json()).then(list1); };
+  const g = ask('https://suggestqueries.google.com/complete/search?client=firefox&q=' + enc(q));
+  const b = ask('https://api.bing.com/osjson.aspx?query=' + enc(q));
   let l = []; try { l = await Promise.any([g, b]); } catch { /* offline: local history only */ }
   l = l.filter(s => typeof s === 'string'); if (sugCache.size > 100) sugCache.clear(); sugCache.set(k, l); return l;
 }

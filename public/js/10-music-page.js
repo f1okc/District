@@ -3,7 +3,7 @@ let muSeeking = false, muFilter = 'all', muTok = 0, muMuted = 0;
 const muGreeting = () => { const h = new Date().getHours(), nm = (prefs.userName || '').trim(); return (h < 5 ? 'Late night listening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + (nm ? ', ' + nm : ''); };
 function muBuild() {
   muBuilt = true; ['heart', 'repeat', 'repeat-1', 'mic-vocal', 'list-music', 'volume-2', 'volume-1', 'volume-x', 'loader-circle', 'skip-forward', 'shuffle', 'list-plus', 'ellipsis', 'user', 'disc-3', 'pencil', 'trash-2'].forEach(luSym);
-  el.muNav.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (b.dataset.v === 'search') { muGo({ v: 'search', q: el.muQ.value.trim() }); el.muQ.focus(); } else if (b.dataset.v === 'free') { muGo({ v: 'free', src: muCur.v === 'free' ? muCur.src : 'audius', q: el.muQ.value.trim() }); el.muQ.focus(); } else muGo({ v: b.dataset.v }); }));
+  el.muNav.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (b.dataset.v === 'search') { muGo({ v: 'search', q: el.muQ.value.trim() }); el.muQ.focus(); } else muGo({ v: b.dataset.v }); }));
   let qt = 0;
   el.muQ.addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(muSearchGo, 320); });
   el.muQ.addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(qt); muSearchGo(); } });
@@ -24,10 +24,10 @@ function muBuild() {
   el.muArtist.addEventListener('click', () => { const t = mp.q[mp.i]; if (t) muOpenArtist(t.aid, t.artist); });
   muPaintLists(); muRender(); muPaintBar();
 }
-/* The search box searches iTunes, or the free sources while the Free music page is open */
+/* The search box searches iTunes */
 function muSearchGo() {
   const q = el.muQ.value.trim();
-  if (muCur.v === 'free') muGo({ v: 'free', src: muCur.src, q }, true); else muGo({ v: 'search', q }, muCur.v === 'search');
+  muGo({ v: 'search', q }, muCur.v === 'search');
 }
 function muGo(v, replace) { if (!replace) muStack.push(muCur); muCur = v; muRender(); }
 const muTintCache = new Map();
@@ -37,7 +37,7 @@ function muTintOf(url) {
   const p = new Promise(res => {
     const im = new Image(); im.crossOrigin = 'anonymous';
     im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 12; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, 12, 12); const d = x.getImageData(0, 0, 12, 12).data; let r = 0, g = 0, b = 0, n = 0; for (let i = 0; i < d.length; i += 4) { const w = 1 + (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2])) / 40; r += d[i] * w; g += d[i + 1] * w; b += d[i + 2] * w; n += w; } res([r / n | 0, g / n | 0, b / n | 0]); } catch { res(null); } };
-    im.onerror = () => res(null); im.src = url;
+    im.onerror = () => res(null); DP.src(im, url);
   });
   muTintCache.set(url, p); return p;
 }
@@ -51,7 +51,7 @@ async function muTintNow() {
 }
 function muFeature(list) {
   const t = list[0], d = mk('div', 'mu-feat'), cv = mk('div', 'mu-fcv'), tx = mk('div', 'mu-ftx'), k = mk('small'), h = mk('h2'), a = mk('p'), r = mk('div', 'mu-hact');
-  if (t.art) { const x = mk('img'); x.alt = ''; x.src = t.art; x.referrerPolicy = 'no-referrer'; cv.append(x); }
+  if (t.art) { const x = mk('img'); x.alt = ''; DP.src(x, t.art); x.referrerPolicy = 'no-referrer'; cv.append(x); }
   k.textContent = '#1 right now'; h.textContent = t.title; a.textContent = t.artist;
   const pb = mk('button', 'cta'); pb.type = 'button'; pb.append(svg('s-play'), 'Play'); pb.addEventListener('click', () => mpPlay(list, 0));
   const all = mk('button', 'btn'); all.type = 'button'; all.append(svg('i-list-music'), 'Play the top ' + list.length); all.addEventListener('click', () => { mp.shuffle = false; muSave('shuffle', false); mpPlay(list, 0); });
@@ -61,7 +61,7 @@ function muFeature(list) {
 }
 function muQuick(list) {
   const g = mk('div', 'mu-quick');
-  list.forEach((t, i) => { const b = mk('button', 'mu-qp'), n = mk('span'); b.type = 'button'; if (t.art) { const x = mk('img'); x.alt = ''; x.src = t.art; x.referrerPolicy = 'no-referrer'; b.append(x); } else b.append(mk('i', 'mu-qph')); n.textContent = t.title; b.append(n); b.addEventListener('click', () => mpPlay(list, i)); g.append(b); });
+  list.forEach((t, i) => { const b = mk('button', 'mu-qp'), n = mk('span'); b.type = 'button'; if (t.art) { const x = mk('img'); x.alt = ''; DP.src(x, t.art); x.referrerPolicy = 'no-referrer'; b.append(x); } else b.append(mk('i', 'mu-qph')); n.textContent = t.title; b.append(n); b.addEventListener('click', () => mpPlay(list, i)); g.append(b); });
   return g;
 }
 const MU_MOOD_ICONS = ['i-flame', 'i-mic-vocal', 'i-guitar', 'i-coffee', 'i-brain', 'i-dumbbell', 'i-moon', 'i-radio'];
@@ -76,7 +76,7 @@ function muCard(o) {
   const c = mk('button', 'mu-card' + (o.round ? ' round' : '')), im = mk('div', 'mu-cimg'), t = mk('b'), s = mk('small');
   c.type = 'button'; t.textContent = o.title; s.textContent = o.sub || ''; c.append(im, t, s);
   if (!o.round) { const pl = mk('span', 'mu-cplay'); pl.append(svg('s-play')); im.append(pl); }
-  if (o.name) artImg(im, o.name, o.img); else if (o.img) { im.dataset.i = (o.title || '?').slice(0, 2).toUpperCase(); im.style.setProperty('--h', gmHue(o.title.toLowerCase())); const x = mk('img'); x.alt = ''; x.loading = 'lazy'; x.referrerPolicy = 'no-referrer'; x.onerror = () => { x.remove(); im.classList.add('nothumb'); }; x.src = o.img; im.append(x); }
+  if (o.name) artImg(im, o.name, o.img); else if (o.img) { im.dataset.i = (o.title || '?').slice(0, 2).toUpperCase(); im.style.setProperty('--h', gmHue(o.title.toLowerCase())); const x = mk('img'); x.alt = ''; x.loading = 'lazy'; x.referrerPolicy = 'no-referrer'; x.onerror = () => { x.remove(); im.classList.add('nothumb'); }; DP.src(x, o.img); im.append(x); }
   c.addEventListener('click', o.go); return c;
 }
 const muShelf = items => { const d = mk('div', 'mu-shelf'); d.append(...items); return d; };
@@ -101,7 +101,7 @@ function muRows(list, ctx, limit) {
   list.forEach((t, i) => {
     const r = mk('div', 'mu-row'), m = mk('button', 'mu-rmain'), n = mk('span', 'mu-n'), im = mk('span', 'mu-rimg'), tx = mk('span', 'mu-rtx'), b = mk('b'), sm = mk('small'), al = mk('span', 'mu-ral'), du = mk('span', 'mu-rdu'), lk = mk('button', 'mu-rbtn lk'), mo = mk('button', 'mu-rbtn');
     r.dataset.k = tkey(t); m.type = 'button'; n.append(Object.assign(mk('em'), { textContent: i + 1 }), svg('s-play'), Object.assign(mk('i', 'eq'), { innerHTML: '<u></u><u></u><u></u>' }));
-    if (t.art) { const x = mk('img'); x.alt = ''; x.loading = 'lazy'; x.referrerPolicy = 'no-referrer'; x.src = t.art; im.append(x); }
+    if (t.art) { const x = mk('img'); x.alt = ''; x.loading = 'lazy'; x.referrerPolicy = 'no-referrer'; DP.src(x, t.art); im.append(x); }
     b.textContent = t.title; sm.textContent = t.artist; tx.append(b, sm); al.textContent = t.album || ''; du.textContent = t.dur ? mfmt(t.dur) : '';
     m.append(n, im, tx, al, du); m.addEventListener('click', () => mpPlay(list, i));
     lk.type = 'button'; lk.setAttribute('aria-label', 'Like'); lk.setAttribute('aria-pressed', muIsLiked(t)); lk.append(svg('i-heart')); lk.addEventListener('click', () => { muToggleLike(t); lk.setAttribute('aria-pressed', muIsLiked(t)); });
@@ -122,7 +122,7 @@ function muPaintRows() {
 function muPlayHero(title, sub, list, o = {}) {
   const h = mk('div', 'mu-hero'), im = mk('div', 'mu-himg' + (o.round ? ' round' : '')), tx = mk('div', 'mu-htx'), k = mk('small'), t = mk('h1'), s = mk('p'), a = mk('div', 'mu-hact');
   k.textContent = o.kind || ''; t.textContent = title; s.textContent = sub || '';
-  if (o.name) artImg(im, o.name, o.img); else if (o.img) { const x = mk('img'); x.alt = ''; x.src = o.img; x.referrerPolicy = 'no-referrer'; im.append(x); } else if (o.icon) { im.classList.add('ico'); im.append(svg(o.icon)); }
+  if (o.name) artImg(im, o.name, o.img); else if (o.img) { const x = mk('img'); x.alt = ''; DP.src(x, o.img); x.referrerPolicy = 'no-referrer'; im.append(x); } else if (o.icon) { im.classList.add('ico'); im.append(svg(o.icon)); }
   const pb = mk('button', 'mu-bigplay'); pb.type = 'button'; pb.setAttribute('aria-label', 'Play'); pb.append(svg('s-play')); pb.addEventListener('click', () => list.length && mpPlay(list, 0));
   const sb = mk('button', 'btn'); sb.type = 'button'; sb.append(svg('i-shuffle'), 'Shuffle'); sb.addEventListener('click', () => { if (!list.length) return; mp.shuffle = true; muSave('shuffle', true); mpPlay(list, Math.random() * list.length | 0); });
   a.append(pb, sb); (o.extra || []).forEach(x => a.append(x)); tx.append(k, t, s, a); h.append(im, tx); return h;
@@ -137,7 +137,7 @@ function muRender() {
   const tok = ++muTok, v = muCur, box = el.muView;
   el.muNav.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b.dataset.v === v.v || (v.v === 'search' && b.dataset.v === 'search') ? 'page' : 'false'));
   el.muBack.disabled = !muStack.length; muPaintLists();
-  el.muQ.placeholder = v.v === 'free' ? 'Search free music' : 'What do you want to listen to?';
+  el.muQ.placeholder = 'What do you want to listen to?';
   const fill = (...nodes) => { if (tok !== muTok) return; box.replaceChildren(...nodes); box.scrollTop = 0; box.classList.remove('in'); void box.offsetWidth; box.classList.add('in'); muPaintRows(); };
   if (v.v === 'home') {
     const parts = [muHead(muGreeting(), 'Search for any song, artist or album and play it right here.')], hero = mk('div', 'mu-feat sk'), chart = muSec('Top songs right now', muSkel(8));
@@ -167,13 +167,6 @@ function muRender() {
       if (parts.length < 3) parts.push(muEmpty('No results', 'Check the spelling or try another search.'));
       fill(...parts);
     });
-  } else if (v.v === 'free') {
-    const src = v.src || 'audius', q = v.q || '', head = [muHead('Free music', 'Songs you can stream for free from Audius, Jamendo and the Internet Archive. They play straight from each service.')], chips = mk('div', 'mu-chips');
-    MU_FREE.forEach(([k, n]) => { const c = mk('button', 'mu-chip'); c.type = 'button'; c.textContent = n; c.setAttribute('aria-pressed', src === k); c.addEventListener('click', () => muGo({ v: 'free', src: k, q }, true)); chips.append(c); });
-    head.push(chips); fill(...head, muSkel(6));
-    muFreeFetch(q ? 'search' : 'featured', src, q).then(list => {
-      fill(...head, list.length ? muSec(q ? 'Results for “' + q + '”' : 'Popular right now', muRows(list)) : muEmpty('Nothing found', q ? 'Try different words, or another source above.' : 'This source has nothing to show right now.'));
-    }).catch(e => fill(...head, muEmpty('This source isn’t available', e.message)));
   } else if (v.v === 'artist') {
     fill(muHead(v.name || 'Artist'), muSkel(6));
     Promise.all([fitunes('https://itunes.apple.com/lookup?id=' + v.id + '&entity=song&limit=200'), fitunes('https://itunes.apple.com/lookup?id=' + v.id + '&entity=album&limit=200')].map(p => p.catch(() => ({ results: [] })))).then(([s, l]) => {
@@ -208,18 +201,6 @@ function muRender() {
     fill(muPlayHero(title, list.length + (list.length === 1 ? ' song' : ' songs'), list, { kind: v.v === 'list' ? 'Playlist' : 'Library', icon: v.v === 'liked' ? 'i-heart' : v.v === 'recent' ? 's-history' : 'i-list-music', extra }), list.length ? muRows(list, pl ? { plId: pl.id } : null) : muEmpty(v.v === 'liked' ? 'No liked songs yet' : v.v === 'recent' ? 'Nothing played yet' : 'This playlist is empty', v.v === 'list' ? 'Use the ••• menu on any song to add it here.' : 'Tap the heart on a song to keep it here.'));
   }
 }
-/* Free music: Audius, Jamendo and the Internet Archive. These need the District server (it looks the songs up). */
-const MU_FREE = [['audius', 'Audius'], ['jamendo', 'Jamendo'], ['archive', 'Internet Archive']];
-async function muFreeCall(kind, params) {
-  let r;
-  try { r = await fetch('/api/music/' + kind + '?' + new URLSearchParams(params), { cache: 'no-store' }); } catch { throw new Error('Couldn’t reach the District server. Check your connection.'); }
-  const j = await r.json().catch(() => null);
-  if (!j) throw new Error('Free music needs the District server. Run the site with npm start (see the guide).');
-  if (!r.ok) throw new Error(j.error || 'That source did not answer.');
-  return j;
-}
-const muFreeFetch = async (kind, src, q) => (await muFreeCall(kind, q ? { src, q } : { src })).tracks || [];
-const muFreeUrl = async f => (await muFreeCall('resolve', { src: f.s, id: f.id })).url;
 const muTopCache = {};
 async function muTopSongs(name, known) {
   const k = name.toLowerCase(); let list = muTopCache[k];
@@ -252,7 +233,7 @@ function muAskName(title, initial, ok) {
 function muPaintBar() {
   const t = mp.q[mp.i];
   el.muTitle.textContent = t ? t.title : 'Nothing playing'; el.muArtist.textContent = t ? t.artist : 'Search for a song to start';
-  el.muCover.hidden = !(t && t.art); if (t && t.art) el.muCover.src = t.art;
+  el.muCover.hidden = !(t && t.art); if (t && t.art) DP.src(el.muCover, t.art);
   const use = el.muPlay.querySelector('use'); use.setAttribute('href', mp.loading && !mp.playing ? '#i-loader-circle' : mp.playing ? '#s-pause' : '#s-play'); el.muPlay.classList.toggle('spin', mp.loading && !mp.playing); el.muPlay.setAttribute('aria-label', mp.playing ? 'Pause' : 'Play');
   el.muLike.setAttribute('aria-pressed', !!t && muIsLiked(t)); el.muLike.disabled = !t;
   el.muShuf.setAttribute('aria-pressed', mp.shuffle); el.muRep.setAttribute('aria-pressed', mp.repeat > 0); el.muRep.querySelector('use').setAttribute('href', mp.repeat === 2 ? '#i-repeat-1' : '#i-repeat'); luSym('repeat-1');
@@ -270,10 +251,10 @@ function paintQueue() {
   if (muPanel !== 'queue') return;
   if (!mp.q.length) { el.muPbody.replaceChildren(muEmpty('Your queue is empty', 'Play something and the next songs will show up here.')); return; }
   const list = mk('div', 'mu-qlist'), np = mp.q[mp.i];
-  if (np) { const c = mk('div', 'mu-np'), im = mk('div', 'mu-npi'), tx = mk('div'), k = mk('small'), b = mk('b'), a = mk('span'); if (np.art) { const g = mk('img'); g.alt = ''; g.src = np.art; g.referrerPolicy = 'no-referrer'; im.append(g); } k.textContent = 'Now playing'; b.textContent = np.title; a.textContent = np.artist; tx.append(k, b, a); c.append(im, tx); list.append(c); const up = mk('small', 'mu-upl'); up.textContent = 'Queue · ' + mp.q.length + (mp.q.length === 1 ? ' song' : ' songs'); list.append(up); }
+  if (np) { const c = mk('div', 'mu-np'), im = mk('div', 'mu-npi'), tx = mk('div'), k = mk('small'), b = mk('b'), a = mk('span'); if (np.art) { const g = mk('img'); g.alt = ''; DP.src(g, np.art); g.referrerPolicy = 'no-referrer'; im.append(g); } k.textContent = 'Now playing'; b.textContent = np.title; a.textContent = np.artist; tx.append(k, b, a); c.append(im, tx); list.append(c); const up = mk('small', 'mu-upl'); up.textContent = 'Queue · ' + mp.q.length + (mp.q.length === 1 ? ' song' : ' songs'); list.append(up); }
   mp.q.forEach((t, i) => {
     const r = mk('div', 'mu-qrow' + (i === mp.i ? ' cur' : '')), m = mk('button', 'mu-qmain'), im = mk('span', 'mu-rimg'), tx = mk('span', 'mu-rtx'), b = mk('b'), sm = mk('small'), x = mk('button', 'mu-rbtn');
-    if (t.art) { const g = mk('img'); g.alt = ''; g.src = t.art; g.referrerPolicy = 'no-referrer'; im.append(g); } b.textContent = t.title; sm.textContent = t.artist; tx.append(b, sm); m.type = 'button'; m.append(im, tx); m.addEventListener('click', () => { mp.i = i; mpLoad(); });
+    if (t.art) { const g = mk('img'); g.alt = ''; DP.src(g, t.art); g.referrerPolicy = 'no-referrer'; im.append(g); } b.textContent = t.title; sm.textContent = t.artist; tx.append(b, sm); m.type = 'button'; m.append(im, tx); m.addEventListener('click', () => { mp.i = i; mpLoad(); });
     x.type = 'button'; x.setAttribute('aria-label', 'Remove from queue'); x.append(svg('s-x')); x.addEventListener('click', () => { if (i === mp.i) return; mp.q.splice(i, 1); if (i < mp.i) mp.i--; paintQueue(); });
     r.append(m); if (i !== mp.i) r.append(x); list.append(r);
   });

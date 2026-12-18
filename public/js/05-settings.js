@@ -21,11 +21,12 @@ function parseDistrict(v) {
 const THEMES = { gray: ['#c9ccd3', '#62666f', '#474a52'], indigo: ['#b9beff', '#4f5cec', '#7c4fe8'], sakura: ['#ffb4d2', '#d6336c', '#e0457f'], ocean: ['#9bdcff', '#0284c7', '#2563eb'], forest: ['#a7f3c0', '#15803d', '#0f766e'], sunset: ['#ffc59a', '#c2410c', '#be123c'], amber: ['#ffd98a', '#b45309', '#c2410c'] };
 const FONTS = { system: 'ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif', humanist: 'Optima,Candara,"Segoe UI",Seravek,"Gill Sans",sans-serif', geometric: '"Avenir Next",Avenir,Montserrat,"Century Gothic",Futura,sans-serif', rounded: 'ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",system-ui,sans-serif', serif: 'Georgia,"Times New Roman",serif', classic: 'Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif', mono: 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace', typewriter: '"Courier New",Courier,"Lucida Console",monospace', casual: '"Comic Sans MS","Chalkboard SE","Marker Felt","Segoe Print",cursive', condensed: '"Arial Narrow","Roboto Condensed","Helvetica Neue Condensed","Franklin Gothic Medium",sans-serif' };
 const SITE_TITLES = { classroom: 'Classroom', docs: 'Untitled document - Google Docs', drive: 'My Drive - Google Drive' };
-const PREF_DEFAULTS = { v: 2, theme: 'gray', font: 'system', bg: 'waves', navScale: '1', tabsBar: true, shortcuts: true, compact: false, incognito: false, siteTitle: 'default', startCloak: false, panic: false, panicKey: '', panicUrl: SAFE_URL, calm: false, noBm: false, aiAnim: true, aiSave: true, aiStats: true, aiEnter: true, closePrev: false, proxyOn: true, proxyEngine: 'auto', ytRegion: 'auto', accent: '', textSize: '1', corner: 'default', tileSize: 'md', searchW: 'md', wmStyle: 'gradient', crown: true, aiModeBtn: true, quickBar: true, tileLabels: true, userName: '', ytHistory: true, ytPlayer: 'yt', splashOn: true, loadAnim: true, musicRecent: true, exp: {}, cloakOn: false, cloakPct: 30, cloakMethod: 'blank', gamesSaves: false, gamesRecent: true, gamesAnim: true };
+const PREF_DEFAULTS = { v: 2, theme: 'gray', font: 'system', bg: 'waves', navScale: '1', tabsBar: true, shortcuts: true, compact: false, incognito: false, siteTitle: 'default', startCloak: false, panic: false, panicKey: '', panicUrl: SAFE_URL, calm: false, noBm: false, aiAnim: true, aiSave: true, aiStats: true, aiEnter: true, closePrev: false, proxyOn: true, proxyEngine: 'auto', ytRegion: 'auto', accent: '', textSize: '1', corner: 'default', tileSize: 'md', searchW: 'md', wmStyle: 'gradient', crown: true, aiModeBtn: true, quickBar: true, tileLabels: true, userName: '', ytHistory: true, ytPlayer: 'direct', splashOn: true, loadAnim: true, musicRecent: true, exp: {}, cloakOn: false, cloakPct: 30, cloakMethod: 'blank', gamesSaves: false, gamesRecent: true, gamesAnim: true };
 const saved0 = store.get('district.prefs', {});
 if (saved0 && typeof saved0 === 'object' && (!saved0.exp || typeof saved0.exp !== 'object')) saved0.exp = {};
 let prefs = { ...PREF_DEFAULTS, ...(saved0 && typeof saved0 === 'object' ? saved0 : {}) };
 if (prefs.v !== 2) { prefs.theme = 'gray'; prefs.v = 2; }
+if (prefs.proxyEngine === 'worker') prefs.proxyEngine = 'auto';   // the Cloudflare worker proxy is gone
 const SCHEMA = {
   customize: [
     { k: 'engine', t: 'Default Search Engine', d: 'Used when you type a search query into the address bar.', type: 'select', o: [['google', 'Google'], ['bing', 'Bing']] },
@@ -58,8 +59,8 @@ const SCHEMA = {
     { k: 'panic', t: 'Panic Key', d: 'Enable a keyboard shortcut that instantly redirects to a safe page.', type: 'toggle' },
     { k: 'panicKey', t: 'Panic Shortcut', d: 'Click the box, then press the key that triggers the redirect. It works while focus is on District itself, not inside a loaded page.', type: 'key' },
     { k: 'panicUrl', t: 'Safe Page', d: 'Where the panic key sends you.', type: 'text', ph: SAFE_URL },
-    { k: 'proxyOn', t: 'Use Proxy for Sites', d: 'Sites you open or type in load through a proxy so more of them can show inside District. Google and Bing results keep their own embeds. Turn this off if sites fail to load.', type: 'toggle' },
-    { k: 'proxyEngine', t: 'Proxy Engine', d: 'Which proxy opens sites. Automatic uses Scramjet when the District server is running. If a site won’t load, try another engine. The Cloudflare worker is the old proxy and works without a server.', type: 'select', o: [['auto', 'Automatic'], ['scramjet', 'Scramjet'], ['ultraviolet', 'Ultraviolet'], ['rammerhead', 'Rammerhead'], ['worker', 'Cloudflare worker (old)']] },
+    { k: 'proxyOn', t: 'Use Proxy for Sites', d: 'Sites you open or type in, and Google and Bing results, load through the proxy so more of them can show inside District. Turn this off only if you want pages to load directly.', type: 'toggle' },
+    { k: 'proxyEngine', t: 'Proxy Engine', d: 'Which proxy opens sites, search results and links. Automatic uses Scramjet. If a site won’t load, try another engine.', type: 'select', o: [['auto', 'Automatic'], ['scramjet', 'Scramjet'], ['ultraviolet', 'Ultraviolet'], ['rammerhead', 'Rammerhead']] },
     { k: 'closePrev', t: 'Close Prevention', d: 'Ask “Are you sure you would like to close this tab?” before this District tab is closed or reloaded. Your browser decides the exact wording of its prompt.', type: 'toggle' },
     { k: 'cloakOn', t: 'Text Cloaking', d: 'Swaps letters on District’s own screens for look-alike Unicode characters. The slider sets how many letters change, from some to all. It can’t reach inside websites that load in frames.', type: 'cloak' },
     { k: 'cloakMethod', t: 'Cloak Method', d: 'The window type used by the cloak button and the startup cloak setting.', type: 'select', o: [['blank', 'about:blank'], ['blob', 'Blob URL']] }
@@ -177,7 +178,7 @@ const saveExts = () => { store.set('district.exts', exts); extSync(); };
 const applyExts = () => extSync();
 const xrun = new Set(); let xstyle = null, extCardsEl = null, panelBusy = false;
 const isOn = id => extState.installed.includes(id) && !extState.off.includes(id);
-const extCount = () => EXT_CATALOG.filter(x => isOn(x.id)).length + exts.filter(x => x.on).length + (typeof addons !== 'undefined' ? addons.filter(x => x.on).length : 0);
+const extCount = () => EXT_CATALOG.filter(x => isOn(x.id)).length + exts.filter(x => x.on).length + (typeof addons !== 'undefined' ? addons.filter(x => x.on).length : 0) + (typeof BX !== 'undefined' ? BX.count() : 0);
 
 function toggleNode(checked, fn, label) {
   const l = mk('label', 'tg'), i = mk('input'), t = mk('span', 'trk');
@@ -257,7 +258,8 @@ function paintExtPanel() {
   const items = [
     ...EXT_CATALOG.filter(x => extState.installed.includes(x.id)).map(x => ({ name: x.name, icon: x.icon, desc: x.desc, on: isOn(x.id), set: v => toggleExt(x.id, v) })),
     ...exts.map(x => ({ name: x.name, icon: 's-code', desc: 'Custom CSS', on: x.on, set: v => { x.on = v; panelBusy = true; saveExts(); panelBusy = false; } })),
-    ...addons.map(x => ({ name: x.name, icon: 's-code', desc: x.kind === 'css' ? 'Site style' : 'Site script', on: x.on, set: v => { x.on = v; store.set('district.addons', addons); } }))
+    ...addons.map(x => ({ name: x.name, icon: 's-code', desc: x.kind === 'css' ? 'Site style' : 'Site script', on: x.on, set: v => { x.on = v; store.set('district.addons', addons); } })),
+    ...BX.list().map(x => ({ name: x.name, icon: 's-puzzle', img: BX.iconOf(x.iconUrl), desc: x.description || 'Browser extension', on: x.enabled, set: v => BX.setEnabled(x.id, v).then(paintExtPanel).catch(() => toast('That didn’t work.')), open: x.hasPopup || x.actionEnabled ? () => { closeExtPanel(); BX.click(x); } : null }))
   ];
   const h = mk('div', 'xp-h'), t = mk('b'), n = mk('span');
   t.textContent = 'Extensions'; n.textContent = items.filter(i => i.on).length + ' of ' + items.length + ' on'; h.append(t, n);
@@ -265,8 +267,9 @@ function paintExtPanel() {
   if (!items.length) { const e = mk('p', 'xp-e'); e.textContent = 'No extensions installed yet.'; list.append(e); }
   items.forEach(it => {
     const r = mk('div', 'xp-r'), ic = mk('div', 'xic'), tx = mk('div', 'xtx'), b = mk('b'), p = mk('p');
-    ic.append(svg(it.icon)); b.textContent = it.name; p.textContent = it.desc; tx.append(b, p);
-    r.append(ic, tx, toggleNode(it.on, it.set, it.name + ' on or off')); list.append(r);
+    if (it.img) { const im = mk('img'); im.alt = ''; im.src = it.img; im.onerror = () => { im.remove(); ic.append(svg(it.icon)); }; ic.append(im); } else ic.append(svg(it.icon));
+    b.textContent = it.name; p.textContent = it.desc; tx.append(b, p);
+    r.append(ic, tx); if (it.open && it.on) r.append(btn('Open', it.open)); r.append(toggleNode(it.on, it.set, it.name + ' on or off')); list.append(r);
   });
   const f = mk('button', 'btn'); f.type = 'button'; f.textContent = 'Manage extensions';
   f.addEventListener('click', () => { closeExtPanel(); openSettings(); setTimeout(() => { const s = document.getElementById('sec-extensions'); if (s) s.scrollIntoView(); }, 120); });
@@ -274,6 +277,7 @@ function paintExtPanel() {
 }
 function openExtPanel() {
   paintExtPanel();
+  if (BX.has()) BX.ready().then(() => { if (!el.xpanel.hidden) paintExtPanel(); }).catch(() => {});
   const r = el.menuBtn.getBoundingClientRect();
   Object.assign(el.xpanel.style, { top: r.bottom + 8 + 'px', right: Math.max(8, innerWidth - r.right) + 'px' });
   el.xpanel.hidden = false;
@@ -435,13 +439,13 @@ const CREDITS = [
     ['react-icons', 'Used to package the icon sets.', ['MIT'], 'b-react']
   ] },
   { t: 'Sites and search', i: 'i-globe', c: [
-    ['Google and Bing', 'Search results, suggestions and logos belong to Google and Microsoft.', ['Embedded'], 'b-google'],
+    ['Google and Bing', 'Search results, suggestions and logos belong to Google and Microsoft. Results open through the proxy.', ['Proxied'], 'b-google'],
     ['Scramjet', 'The main proxy engine that opens sites inside District, from Mercury Workshop.', ['AGPL-3.0'], 'b-github'],
     ['Ultraviolet', 'The second proxy engine, from Titanium Network.', ['AGPL-3.0'], 'b-github'],
     ['Rammerhead', 'The third proxy engine, built on testcafe-hammerhead.', ['MIT'], 'b-github'],
     ['Wisp, libcurl.js and bare-mux', 'The tunnel that carries proxied traffic from the District server to the sites.', ['Open source'], 'b-github'],
-    ['Fastify', 'The small web server that runs District.', ['MIT'], 'b-github'],
-    ['Cloudflare Workers', 'Runs the old site proxy (still available in Settings) and the original AI connections.', ['Proxy'], 'l-cloudflare']
+    ['Sapphire', 'Runs Chrome extensions inside proxied pages, by x8rr. Installed from npm. It has no license file yet.', ['No license'], 'b-github'],
+    ['Fastify', 'The small web server that runs District.', ['MIT'], 'b-github']
   ] },
   { t: 'Games', i: 'i-gamepad-2', c: [
     ['Alpha, NTH, Selenite, UGS', 'AlexDuyNguyen/gamesiteallprojects, NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor, BradleyLikesCoding/thingy, bubbls/ugs-singlefile.', ['GitHub'], 'b-github'],
@@ -456,7 +460,7 @@ const CREDITS = [
     ['Game creators', 'Every game belongs to its creators. District only loads them.', ['Not affiliated'], 'i-gamepad-2']
   ] },
   { t: 'AI', i: 'i-sparkles', c: [
-    ['Groq, Cloudflare Workers AI, NVIDIA', 'Host the models you chat with, through District’s own Workers.', ['Hosted'], 'l-groq'],
+    ['Groq, Cloudflare Workers AI, NVIDIA', 'Host the models you chat with, through District’s own Workers. Requests reach them through the proxy.', ['Hosted'], 'l-groq'],
     ['Groq, Google Gemini, OpenRouter', 'Chat through your own free API keys, kept on the District server.', ['Your keys'], 'l-groq'],
     ['Transformers.js', 'Runs the small on-device models in your browser.', ['Apache 2.0'], 'l-hf'],
     ['Open models', 'Llama (Meta), GPT-OSS (OpenAI), Qwen (Alibaba Cloud), Gemma (Google), SmolLM and others, each under its creator’s license.', ['Various'], 'l-meta']
@@ -468,10 +472,7 @@ const CREDITS = [
     ['YouTube Player API', 'The YT Music source plays through the YouTube player.', ['YouTube'], 'b-youtube'],
     ['Piped', 'Finds the right recording and streams audio for the Piped source.', ['Open source'], 'b-piped'],
     ['Invidious', 'A second place to look up songs, videos and streams.', ['Open source'], 'b-invidious'],
-    ['LRCLIB', 'Synced and plain lyrics.', ['Free API'], 'i-mic-vocal'],
-    ['Audius', 'Free music from independent artists, on the Free music page.', ['Free API'], 'i-music'],
-    ['Jamendo', 'Free music under Creative Commons licenses, on the Free music page.', ['Free API'], 'i-music'],
-    ['Internet Archive', 'Free live recordings and public-domain audio, on the Free music page.', ['Free API'], 'i-music']
+    ['LRCLIB', 'Synced and plain lyrics.', ['Free API'], 'i-mic-vocal']
   ] },
   { t: 'Videos', i: 'i-circle-play', c: [
     ['YouTube', 'Videos play in the YouTube player (youtube-nocookie). Thumbnails come from i.ytimg.com.', ['YouTube'], 'b-youtube'],

@@ -95,9 +95,11 @@ Go through these in order. Each one tests a different piece.
 | 2 | Click the address bar, type `wikipedia.org`, press Enter | Wikipedia opens **inside** District. This is Scramjet. |
 | 3 | **Settings → Privacy → Proxy Engine → Ultraviolet.** Open a new tab and go to `wikipedia.org` again | It opens again, this time through Ultraviolet. |
 | 4 | Switch the engine to **Rammerhead** and try again | It opens through Rammerhead. (If it says Rammerhead isn't running, see Troubleshooting.) |
-| 5 | **Music → Free music → Audius**, click a song | The song plays. |
+| 5 | **Music**, search for a song and click it | The song plays. It is looked up and streamed through the proxy. |
 | 6 | **Settings → Extensions → Site add-ons.** Paste `h1{color:red!important}` into the box, type `*://example.com/*` into "Run on", press **Add add-on**. Open `example.com` | The page heading is red. |
-| 7 | Open the **Docs** page from the home screen | The docs open with no errors. |
+| 7 | Open the **Docs** page from the home screen and click a link in it | The docs open. The link opens in a new District tab, through the proxy. |
+| 8 | Type a search in the address bar and press Enter | Google's results show inside District. Switch the little engine icon to Bing and try again. |
+| 9 | **Settings → Extensions → Browser extensions**, paste a Chrome Web Store link (or pick a .crx/.zip file) and press Install | It installs. Open a website in a **new tab** to use it. Click ⋮ to see it and its popup. |
 
 If a site won't load in one engine, try another. Different engines work on different sites. That is the whole point of having three.
 
@@ -124,8 +126,6 @@ You can chat with AI using your own free key. Pick one (or all three):
 5. Open the **AI** page. Your models show up under the **My Groq**, **My Gemini** or **My OpenRouter** tab of the model picker.
 
 **Never put your keys on GitHub.** The `.env` file is already on the "do not upload" list (`.gitignore`), so `git` will skip it.
-
-For **Jamendo** music, do the same with `JAMENDO_CLIENT_ID`. Make a free app at https://devportal.jamendo.com and paste its Client ID.
 
 ---
 
@@ -205,6 +205,8 @@ Scramjet and Ultraviolet work this way. **Rammerhead does not work well in Codes
 | A site loads blank or broken | Try another **Proxy Engine** in Settings → Privacy. Some sites block proxies completely, and some work in only one engine. |
 | It says the proxy "needs the District server" | You opened the page without the server. Start it with `npm start` and open `http://localhost:3000`. |
 | Rammerhead says it isn't running | It may have failed to install. Run `npm install` again. If port 8080 is busy, put `RAMMERHEAD_PORT=8090` in `.env`. |
-| Free music shows "isn't available" | Audius and the Internet Archive need nothing, so check your internet. Jamendo needs `JAMENDO_CLIENT_ID` in `.env`. |
+| Music, videos or search hints say they can't load | They all go through the District server. Check that `npm start` is still running and that you opened `http://localhost:3000` (not a saved copy of the page). Piped and Invidious servers also go down sometimes, so try again later. |
+| "The extension engine is not installed" | Run `npm install` again, or `node scripts/build-sapphire.mjs`. |
+| An extension installs but does nothing | Extensions only work in pages opened with the **Scramjet** engine, and only in tabs opened after you installed it. Try a new tab. |
 | After an update, a proxy stopped working | Proxy projects change fast. Try the other engines, and look for new versions with `npm update`. |
 | You want to check your setup | Run `npm run check`. It lists anything that needs fixing. |

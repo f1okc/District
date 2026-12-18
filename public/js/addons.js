@@ -111,7 +111,7 @@ function addonCard() {
   c.querySelector('[data-a=url]').addEventListener('click', async () => {
     const u = normUrl(prompt('Link to a script or style file (for example a raw.githubusercontent.com address):') || ''); if (!u) return;
     try {
-      const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status);
+      const r = await DP.fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status);
       const t = await r.text(); if (t.length > 500 * 1024) throw new Error('too big');
       if (/\.css(\?|$)/i.test(u) && kindSel.value === 'auto') kindSel.value = 'css';
       add(t, decodeURIComponent(u.split('/').pop().split('?')[0]).replace(/\.(user)?\.(js|css)$/i, ''));

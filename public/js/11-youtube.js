@@ -89,11 +89,11 @@ function ytToggleSave(v) {
 }
 const ytCard = (v, opts = {}) => {
   const c = mk('article', 'yt-card' + (opts.cls ? ' ' + opts.cls : '')), wrap = mk('div', 'yt-thw'), th = mk('button', 'yt-th'), im = mk('img'), tx = mk('div', 'yt-ct'), av = mk('span', 'yt-av'), b = mk('b'), ch = mk('small', 'yt-chn2'), mi = mk('small', 'yt-mi');
-  c.dataset.id = v.id; im.alt = ''; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; im.src = 'https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg'; im.onerror = () => { im.style.opacity = 0; };
+  c.dataset.id = v.id; im.alt = ''; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; DP.src(im, 'https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg'); im.onerror = () => { im.style.opacity = 0; };
   th.type = 'button'; th.setAttribute('aria-label', 'Watch ' + v.title); th.append(im);
   if (!v.live && v.dur) { const du = mk('span', 'yt-du'); du.textContent = ytDur(v.dur); th.append(du); }
   th.addEventListener('click', () => ytOpen(v));
-  av.dataset.i = (v.channel || '?').slice(0, 1).toUpperCase(); if (v.avatar) { const x = mk('img'); x.alt = ''; x.loading = 'lazy'; x.referrerPolicy = 'no-referrer'; x.src = v.avatar; x.onerror = () => x.remove(); av.append(x); }
+  av.dataset.i = (v.channel || '?').slice(0, 1).toUpperCase(); if (v.avatar) { const x = mk('img'); x.alt = ''; x.loading = 'lazy'; x.referrerPolicy = 'no-referrer'; DP.src(x, v.avatar); x.onerror = () => x.remove(); av.append(x); }
   wrap.append(th, av);
   b.textContent = v.title; ch.textContent = v.channel || ''; mi.textContent = ytMeta(v); tx.append(b, ch, mi);
   if (v.live) { const lv = mk('span', 'yt-live'); lv.textContent = 'LIVE NOW'; tx.append(lv); }
@@ -116,7 +116,7 @@ function ytError(retry) {
 }
 function ytFeature(v) {
   const d = mk('section', 'yt-feat'), th = mk('button', 'yt-fth'), im = mk('img'), tx = mk('div', 'yt-ftx'), k = mk('small'), h = mk('h1'), m = mk('p'), a = mk('div', 'yt-fact');
-  im.alt = ''; im.referrerPolicy = 'no-referrer'; im.src = 'https://i.ytimg.com/vi/' + v.id + '/maxresdefault.jpg'; im.onerror = () => { im.onerror = null; im.src = 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg'; };
+  im.alt = ''; im.referrerPolicy = 'no-referrer'; DP.src(im, 'https://i.ytimg.com/vi/' + v.id + '/maxresdefault.jpg'); im.onerror = () => { im.onerror = null; DP.src(im, 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg'); };
   th.type = 'button'; th.setAttribute('aria-label', 'Watch ' + v.title); th.append(im); if (v.dur) { const du = mk('span', 'yt-du'); du.textContent = ytDur(v.dur); th.append(du); } th.addEventListener('click', () => ytOpen(v));
   k.textContent = 'Trending in ' + ytRegionName(); h.textContent = v.title; m.dataset.id = v.id; m.textContent = [v.channel, ytMeta(v)].filter(Boolean).join(' · ');
   const pb = mk('button', 'cta'); pb.type = 'button'; pb.append(svg('s-play'), 'Watch'); pb.addEventListener('click', () => ytOpen(v));
@@ -237,7 +237,7 @@ async function ytOpen(v, fromBack) {
 }
 function ytPaintAvatar(u, name) {
   el.ytAv.replaceChildren(); el.ytAv.dataset.i = (name || '?').slice(0, 1).toUpperCase();
-  if (u) { const x = mk('img'); x.alt = ''; x.referrerPolicy = 'no-referrer'; x.src = u; x.onerror = () => x.remove(); el.ytAv.append(x); }
+  if (u) { const x = mk('img'); x.alt = ''; x.referrerPolicy = 'no-referrer'; DP.src(x, u); x.onerror = () => x.remove(); el.ytAv.append(x); }
 }
 function ytPaintWatchSave() {
   if (!yv.cur) return; const s = ytIsSaved(yv.cur.id);
@@ -248,7 +248,7 @@ async function ytSetVia(via, fresh) {
   yv.via = via; ytPaintWatchSave(); const v = yv.cur; if (!v) return;
   el.ytVideo.pause(); el.ytVideo.removeAttribute('src'); el.ytVideo.load();
   el.ytPlayerWrap.classList.toggle('direct', via === 'direct'); el.ytErr.hidden = true; clearTimeout(yv.pt);
-  if (via === 'direct') { if (yv.player && yv.player.pauseVideo) yv.player.pauseVideo(); const url = await ytStreamUrl(v.id); if (url && yv.cur === v) { el.ytVideo.src = url; el.ytVideo.play().catch(() => {}); if (mp.playing) engPause(); } else if (yv.cur === v) ytShowError(); return; }
+  if (via === 'direct') { if (yv.player && yv.player.pauseVideo) yv.player.pauseVideo(); const url = await ytStreamUrl(v.id); if (url && yv.cur === v) { DP.src(el.ytVideo, url); el.ytVideo.play().catch(() => {}); if (mp.playing) engPause(); } else if (yv.cur === v) ytShowError(); return; }
   try {
     await ytApi(); if (yv.cur !== v) return;
     if (!yv.player) {
@@ -294,7 +294,7 @@ async function ytComments(v) {
     const list = (d.comments || []).slice(0, 30); el.ytCHead.textContent = (d.commentCount ? Number(d.commentCount).toLocaleString() + ' comments' : 'Comments');
     el.ytComments.replaceChildren(...list.map(c => {
       const r = mk('div', 'yt-cm'), av = mk('span', 'yt-av'), bd = mk('div'), h = mk('b'), t = mk('p'), f = mk('small'); av.dataset.i = (c.author || '?').slice(0, 1).toUpperCase();
-      const u = ytAvatar(((c.authorThumbnails || []).slice(-1)[0] || {}).url); if (u) { const x = mk('img'); x.alt = ''; x.loading = 'lazy'; x.referrerPolicy = 'no-referrer'; x.src = u; x.onerror = () => x.remove(); av.append(x); }
+      const u = ytAvatar(((c.authorThumbnails || []).slice(-1)[0] || {}).url); if (u) { const x = mk('img'); x.alt = ''; x.loading = 'lazy'; x.referrerPolicy = 'no-referrer'; DP.src(x, u); x.onerror = () => x.remove(); av.append(x); }
       h.textContent = c.author || ''; t.innerHTML = ytText(String(c.content || '').replace(/<[^>]+>/g, '')); f.textContent = [c.publishedText, c.likeCount ? ytNum(c.likeCount) + ' likes' : '', c.replies && c.replies.replyCount ? c.replies.replyCount + ' replies' : ''].filter(Boolean).join(' · ');
       bd.append(h, t, f); r.append(av, bd); return r;
     }));
@@ -404,18 +404,6 @@ let watchId = 0;
 function watchLoad(t, e, url) {
   const id = t.wid = ++watchId; clearTimeout(t.wt); t.err = null;
   t.wt = setTimeout(() => { if (t.wid === id && t.loading) failLoad(t, e, 'timeout', 'The page took too long to respond.', url); }, 25000);
-  if (url !== e.url && url.startsWith(proxyBase())) probeProxy(url).then(r => { if (r && t.wid === id) failLoad(t, e, r.kind, r.msg, url); });
-}
-async function probeProxy(url) {
-  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 12000);
-  try {
-    const r = await fetch(url, { mode: 'cors', cache: 'no-store', signal: ac.signal }); ac.abort();
-    return r.status >= 500 ? { kind: 'status', msg: 'The proxy couldn’t get that site (error ' + r.status + ').' } : null;
-  } catch (e1) {
-    if (e1.name === 'AbortError') return null;
-    try { await fetch(url, { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(12000) }); return null; }
-    catch (e2) { return e2.name === 'TimeoutError' ? null : { kind: 'network', msg: 'District couldn’t reach the proxy. Check your connection, or turn the proxy off in Settings.' }; }
-  } finally { clearTimeout(tm); }
 }
 function failLoad(t, e, kind, msg, url) {
   clearTimeout(t.wt); t.loading = false;
@@ -431,7 +419,7 @@ function paintErr(t, e) {
   const retry = () => { t.err = null; if (t.frame) delete t.frame.dataset.u; render(); };
   acts.append(b('Try again', 'i-refresh-cw', retry, true));
   if (er.proxied) acts.append(b('Open without proxy', 'i-unplug', () => { e.direct = true; retry(); }));
-  const a = mk('a', 'btn'); a.href = er.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.append(svg('i-external-link'), 'Open in a new tab'); acts.append(a);
+  const a = mk('a', 'btn'); a.href = er.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.dataset.direct = '1'; a.append(svg('i-external-link'), 'Open in a new tab'); acts.append(a);
   acts.append(b('Home', 'i-house', () => { t.err = null; if (t === cur) goHome(); else render(); }));
   card.append(ic, h, p, u, acts);
   if (er.proxied) { const sm = mk('small'); sm.append('Sites load through the proxy. '); const l = mk('button', 'linkbtn'); l.type = 'button'; l.textContent = 'Turn the proxy off'; l.addEventListener('click', () => { setv('proxyOn', false); syncSettings(); toast('Proxy turned off. Sites now load directly.'); retry(); }); sm.append(l); card.append(sm); }

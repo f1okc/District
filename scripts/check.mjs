@@ -13,6 +13,7 @@ say(major >= 20, `Node.js ${process.versions.node}`, 'Install Node.js 20 or newe
 say(fs.existsSync(path.join(root, 'node_modules', 'fastify')), 'Packages are installed', 'Run:  npm install');
 say(fs.existsSync(path.join(root, 'public', 'index.html')), 'The website files are here', 'Run this from inside the district folder.');
 console.log(`  ${fs.existsSync(path.join(root, '.env')) ? 'OK  ' : 'INFO'}   ${fs.existsSync(path.join(root, '.env')) ? '.env found' : 'No .env file yet. That is fine. Copy .env.example to .env when you want AI keys.'}`);
+say(fs.existsSync(path.join(root, 'public', 'vendor', 'sapphire.js')), 'The browser-extension engine is built', 'Run:  npm install   (or: node scripts/build-sapphire.mjs)');
 say(fs.existsSync(path.join(root, 'node_modules', 'rammerhead')), 'Rammerhead is installed', 'Optional. If it failed to install, the other two proxies still work.');
 
 const free = (port) => new Promise((resolve) => {

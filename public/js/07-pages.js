@@ -55,14 +55,14 @@ function buildSettings() {
     sec('privacy', 'Privacy', 's-shield', rows(SCHEMA.privacy)),
     sec('ai', 'AI', 's-ai', [...rows(SCHEMA.ai), row('On-device models', 'Small models that run entirely in your browser. They download once, then work offline.'), localManager(), row('Test Connection', 'Check that District can reach the AI servers and see which are online.', btn('Test', aiTest))]),
     sec('music', 'Music', 's-music', [
-      row('Default Source', 'Piped plays audio streams directly and is the default. YT Music plays through the YouTube player. You can also switch on the Music page.', (() => { const w = dropdown({ k: 'muEngine', t: 'Default Source', o: MU_ENGINES, onPick: v => mpSwitch(v) }); w.paint(mp.pref); return w; })()),
+      row('Default Source', 'Piped plays audio through the proxy and is the default. YT Music uses YouTube’s own player, straight from YouTube and not proxied. You can also switch on the Music page.', (() => { const w = dropdown({ k: 'muEngine', t: 'Default Source', o: MU_ENGINES, onPick: v => mpSwitch(v) }); w.paint(mp.pref); return w; })()),
       row('Remember Recently Played', 'Keep a list of songs you played so you can jump back in.', toggleNode(prefs.musicRecent !== false, v => setv('musicRecent', v), 'Remember Recently Played')),
       row('Clear Recently Played', 'Forget the songs you played recently.', btn('Clear', () => { muRecent = []; muSave('recent', []); if (muBuilt) muRender(); toast('Recently played cleared.'); })),
       row('Clear Liked Songs', 'Remove every song from Liked songs.', btn('Clear', () => { muLiked = []; muSave('liked', []); if (muBuilt) { muRender(); muPaintBar(); } toast('Liked songs cleared.'); }, true)),
       row('Clear Playlists', 'Delete every playlist you made.', btn('Clear', () => { muPl = []; muSave('lists', []); if (muBuilt) { muPaintLists(); muRender(); } toast('Playlists cleared.'); }, true))
     ]),
     sec('youtube', 'YouTube', 's-youtube', [
-      row('Default Player', 'YouTube is the default. If a video won’t play there, Piped streams it from a public server instead. You can also switch on the video page.', (() => { const w = dropdown({ k: 'ytPlayerDd', t: 'Default Player', o: [['yt', 'YouTube'], ['direct', 'Piped']], onPick: v => setv('ytPlayer', v) }); w.paint(prefs.ytPlayer || 'yt'); return w; })()),
+      row('Default Player', 'Piped is the default: it streams the video through the proxy. YouTube loads YouTube’s own player straight from YouTube, which is not proxied. You can also switch on the video page.', (() => { const w = dropdown({ k: 'ytPlayerDd', t: 'Default Player', o: [['direct', 'Piped'], ['yt', 'YouTube (direct)']], onPick: v => setv('ytPlayer', v) }); w.paint(prefs.ytPlayer || 'yt'); return w; })()),
       row('Trending Region', 'Which country’s trending videos to show on the YouTube page.', (() => { const w = dropdown({ k: 'ytRegionDd', t: 'Trending Region', o: [['auto', 'Automatic'], ...YT_REGIONS], onPick: v => { setv('ytRegion', v); if (yv.built && yv.mode === 'home') ytRender(); } }); w.paint(prefs.ytRegion || 'auto'); return w; })()),
       row('Autoplay Next Video', 'When a video ends, play the first suggestion.', toggleNode(yv.auto, v => { yv.auto = v; store.set('district.yt.auto', v); }, 'Autoplay Next Video')),
       row('Remember Watch History', 'Keep a list of videos you watched on the History tab.', toggleNode(prefs.ytHistory !== false, v => setv('ytHistory', v), 'Remember Watch History')),
@@ -78,7 +78,7 @@ function buildSettings() {
       row('Dynamic Music Colors', 'Tints the Music page with colors taken from the album art that is playing.', toggleNode(!!(prefs.exp && prefs.exp.musicTint), v => { prefs.exp = { ...prefs.exp, musicTint: v }; store.set('district.prefs', prefs); if (typeof muTintNow === 'function') muTintNow(); }, 'Dynamic Music Colors'))
     ]),
     sec('history', 'History', 's-history', [row('Recent pages', 'Click any entry to reopen it. Stored on this device only and capped at 200 entries. Also clears recent search suggestions.', btn('Clear all', clearHistory)), hlistEl]),
-    sec('extensions', 'Extensions', 's-puzzle', [row('Built-in extensions', 'Install the ones you want. You can switch installed extensions on or off from the menu (⋮) without uninstalling them.', badge('s-puzzle', 'Curated')), extCardsEl = mk('div', 'xgrid'), extCard(), addonCard()]),
+    sec('extensions', 'Extensions', 's-puzzle', [row('Built-in extensions', 'Install the ones you want. You can switch installed extensions on or off from the menu (⋮) without uninstalling them.', badge('s-puzzle', 'Curated')), extCardsEl = mk('div', 'xgrid'), extCard(), bxCard(), addonCard()]),
     sec('credits', 'Credits', 's-heart', [
       para('District is built on these projects and services. Thanks to everyone who makes and shares them.'),
       ...CREDITS.flatMap(g => [crHead(g), crList(g.c)])

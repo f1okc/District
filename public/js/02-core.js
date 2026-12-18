@@ -24,8 +24,6 @@ function normUrl(v) {
   try { const u = new URL(v); return /^https?:$/.test(u.protocol) && u.hostname.includes('.') ? u.href : null; } catch { return null; }
 }
 const toUrl = q => !/\s/.test(q) && (/^(https?:\/\/|www\.)\S+/i.test(q) || /^([\w-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(q)) ? normUrl(q) : null;
-const isSearchEmbed = x => (/(^|\.)google\.[a-z.]+$/.test(x.hostname) || /(^|\.)bing\.com$/.test(x.hostname)) && x.pathname === '/search';
-const proxyBase = () => CONFIG.proxyUrl.replace(/\/+$/, '');
 /* A frame address is either a plain URL, or px:<engine>:<URL> meaning "open this through a proxy engine" (see 00-proxy.js). */
 function loadFrame(f, url, t, e) {
   const m = /^px:([a-z]+):([\s\S]*)$/.exec(url);
@@ -35,8 +33,7 @@ function loadFrame(f, url, t, e) {
 function frameUrl(u, direct) {
   try {
     const x = new URL(u);
-    if (isSearchEmbed(x)) { if (/google/.test(x.hostname) && !x.searchParams.has('igu')) x.searchParams.set('igu', '1'); return x.href; } // search keeps its own embed
-    if (!direct && prefs.proxyOn && /^https?:$/.test(x.protocol) && !x.href.startsWith(proxyBase())) return 'px:' + (prefs.proxyEngine || 'auto') + ':' + x.href; // loadFrame() turns this into the real address
+    if (!direct && prefs.proxyOn && /^https?:$/.test(x.protocol)) return 'px:' + (prefs.proxyEngine || 'auto') + ':' + x.href; // loadFrame() turns this into the real address
   } catch { /* keep as is */ }
   return u;
 }
@@ -53,7 +50,7 @@ function tabFavicon(t, te) {
   const u = favSite(te), key = u ? new URL(u).hostname : '';
   if (t.favKey === key) return; t.favKey = key;
   if (!key) { t.fav.hidden = true; t.fav.removeAttribute('src'); t.main.firstChild.style.display = ''; return; }
-  t.favList = favUrls(u); t.favI = 0; t.fav.hidden = true; t.fav.src = t.favList[0];
+  t.favList = favUrls(u); t.favI = 0; t.fav.hidden = true; DP.src(t.fav, t.favList[0]);
 }
 const tabIcon = e => !e.url ? 's-home' : e.q && e.engine ? ENGINES[e.engine].logo : e.icon || 's-ext';
 
@@ -68,7 +65,7 @@ function newTab(activate = true) {
   x.addEventListener('click', e => { e.stopPropagation(); closeTab(t); });
   n.addEventListener('auxclick', e => { if (e.button === 1) { e.preventDefault(); closeTab(t); } });
   t.fav = fav; fav.addEventListener('load', () => { fav.hidden = false; m.firstChild.style.display = 'none'; });
-  fav.addEventListener('error', () => { const nx = t.favList && t.favList[++t.favI]; if (nx) fav.src = nx; else { fav.hidden = true; m.firstChild.style.display = ''; } });
+  fav.addEventListener('error', () => { const nx = t.favList && t.favList[++t.favI]; if (nx) DP.src(fav, nx); else { fav.hidden = true; m.firstChild.style.display = ''; } });
   n.append(m, x); t.node = n; t.main = m; tabs.push(t); el.tabs.insertBefore(n, el.tabNew);
   if (activate) select(t);
   return t;
@@ -129,7 +126,7 @@ const ldWant = () => !!cur && cur.loading && prefs.loadAnim && !cur.err && !!ent
 function syncLoader() {
   if (ldWant()) {
     const u = entry().url, h = hostOf(u); el.ldHost.textContent = h;
-    if (el.ldFav.dataset.h !== h) { el.ldFav.dataset.h = h; el.ldFav.hidden = true; el.ldFav.onload = () => { el.ldFav.hidden = false; }; el.ldFav.onerror = () => { el.ldFav.hidden = true; }; el.ldFav.src = favUrls(u)[0] || ''; }
+    if (el.ldFav.dataset.h !== h) { el.ldFav.dataset.h = h; el.ldFav.hidden = true; el.ldFav.onload = () => { el.ldFav.hidden = false; }; el.ldFav.onerror = () => { el.ldFav.hidden = true; }; DP.src(el.ldFav, favUrls(u)[0] || ''); }
     if (!ldOn && !ldT) ldT = setTimeout(() => { ldT = 0; if (ldWant()) { ldOn = true; ldSince = Date.now(); el.loadscreen.classList.add('on'); } }, 180);
   } else {
     clearTimeout(ldT); ldT = 0;

@@ -3,9 +3,9 @@ const DISTRICT_SRC = () => '<!doctype html>\n<html><head><meta charset="utf-8"><
 const IN_CLOAK = window.name === 'district-cloaked' || window.self !== window.top;
 
 /* 5. SEARCH-ENGINE CONFIGURATION
-   name: product name (change it here only). Google’s igu=1 asks Google for a framable page; Bing is framed as-is.
+   name: product name (change it here only). Google and Bing results open through the proxy like any other site.
    Both are controlled by the providers and can change or show consent/CAPTCHA pages. */
-const CONFIG = { name: 'District', historyLimit: 8, maxTabs: 20, maxShortcuts: 10, proxyUrl: 'https://district-search-proxy.nineloavesstudios.workers.dev/' };
+const CONFIG = { name: 'District', historyLimit: 8, maxTabs: 20, maxShortcuts: 10 };
 const enc = encodeURIComponent;
 const ENGINES = {
   google: { label: 'Google', sub: 'Google Search', logo: 'l-google', web: q => 'https://www.google.com/search?q=' + enc(q) },

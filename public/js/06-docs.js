@@ -161,8 +161,8 @@ function DOCS() {
         docH2('What you can type'),
         docP('Type a search term, a website address, or a `district://` address into the address bar and press Enter. The same box sits on the home page, and whatever you type there is mirrored into the address bar as you type it.'),
         docH2('Search engines'),
-        docP('The little engine icon on the left of the address bar switches between Google and Bing. The **AI Mode** button at the right of the home page’s search bar sends your search straight to Google’s AI Mode instead.'),
-        docCall('note', 'The address bar only knows about pages District itself navigates to. It can’t follow a link you click inside a proxied site, or inside a Google or Bing results page, because those run in their own frame.')
+        docP('The little engine icon on the left of the address bar switches between Google and Bing. Results open like any other page, through the proxy, so they load right inside District. The **AI Mode** button at the right of the home page’s search bar sends your search straight to Google’s AI Mode instead.'),
+        docCall('note', 'The address bar only knows about pages District itself navigates to. It can’t follow a link you click inside a proxied site (a Google or Bing results page included), because those run in their own frame. A link in one of District’s own pages, like the docs or the credits, opens in a new District tab through the proxy.')
       ] },
     { id: 'shortcuts', g: 'Get started', t: 'Shortcuts and quick links', icon: 's-bookmark',
       lede: 'The tiles on the home page, the icons in the sidebar, and the quick links row under the search bar.',
@@ -206,32 +206,24 @@ function DOCS() {
       lede: 'A streaming-style app for songs and artists.',
       body: () => [
         docH2('Browsing'),
-        docP('`district://music` looks and works like a modern streaming app: a featured hero, quick picks, mood tiles, artist pages and search, all built from iTunes’ catalog for songs and Deezer for artist pictures and each artist’s own top songs.'),
+        docP('`district://music` looks and works like a modern streaming app: a featured hero, quick picks, mood tiles, artist pages and search, all built from iTunes’ catalog for songs and Deezer for artist pictures and each artist’s own top songs. Every lookup, cover picture and audio stream goes through the proxy, so nothing is fetched straight from those services by your browser.'),
         docP('An artist page shows **Popular**, **Albums**, **Singles & EPs** and **All songs**. Search returns up to 20 songs per query.'),
         docH2('Playback sources'),
         docTable(['Source', 'How it plays'], [
-          ['**Piped** (default)', 'Streams the audio directly.'],
-          ['**YT Music**', 'Plays through the YouTube embed. It’s used automatically, with a toast saying so, if Piped can’t play a particular song.']
+          ['**Piped** (default)', 'Streams the audio through the proxy.'],
+          ['**YT Music (direct)**', 'Plays through YouTube’s own player, which loads straight from YouTube and is **not** proxied. It is only used if you pick it yourself.']
         ]),
         docP('The default can be changed in Settings → Music, or on the Music page.'),
-        docH2('Free music'),
-        docP('**Free music** in the Music sidebar searches three services that let people stream music for free, with no YouTube lookup involved. Pick a source, then search or browse what’s popular.'),
-        docTable(['Source', 'What you’ll find'], [
-          ['**Audius**', 'Independent artists, from hip-hop to electronic.'],
-          ['**Jamendo**', 'Music released under Creative Commons licenses. Needs a free key in the server’s `.env` file.'],
-          ['**Internet Archive**', 'Live recordings, netlabel releases and public-domain audio.']
-        ]),
-        docCall('note', 'Free music is looked up by the District server, so it needs the site to be running with `npm start`. On plain web hosting it shows a message instead.'),
         docCall('tip', 'Music keeps playing even if you close the Music tab. The toolbar’s now-playing controls stay live, and reopening Music drops you right back into the same queue.')
       ] },
     { id: 'youtube', g: 'Apps', t: 'YouTube', icon: 's-youtube',
       lede: 'Trending, category shelves, search, watch history and saved videos.',
       body: () => [
         docH2('Browsing'),
-        docP('Trending reads YouTube’s real chart (through Piped, falling back to Invidious or a most-viewed-this-week search), and the region it reads can be changed in Settings → YouTube.'),
+        docP('Trending reads YouTube’s real chart (through Piped, falling back to Invidious or a most-viewed-this-week search, all through the proxy), and the region it reads can be changed in Settings → YouTube.'),
         docP('Category shelves leave out live streams, upcoming premieres, Shorts, and (outside of Study Music) anything longer than two hours, so what you see is meant to actually be watchable.'),
         docH2('Watching'),
-        docP('Videos play through YouTube’s own embed by default. Piped streams instead when a video won’t embed, and either can be set as the default in Settings → YouTube or switched per video on the watch page.'),
+        docP('Videos are streamed by Piped through the proxy by default. You can switch a video to **YouTube (direct)**, YouTube’s own player, on the watch page or in Settings → YouTube. That player loads straight from YouTube and is not proxied.'),
         docP('The watch page also shows up-next suggestions, comments, and a description with clickable timestamps.')
       ] },
     { id: 'ai', g: 'Apps', t: 'AI', icon: 's-ai',
@@ -242,7 +234,7 @@ function DOCS() {
         docUL(['Normal', 'Tutor', 'Explain simply', 'Concise', 'Code helper', 'Creative']),
         docP('The composer also has a **Quiz me** button, file attachments and voice input. Each reply shows response stats (model, token count and speed) underneath.'),
         docH2('Models'),
-        docP('It can answer from three hosted providers (Groq, Cloudflare and NVIDIA) or from a small model running entirely on your own device through transformers.js. The on-device option is slower to start and smaller in scope, but it needs no server once it’s downloaded.'),
+        docP('It can answer from three hosted providers (Groq, Cloudflare and NVIDIA, reached through the proxy) or from a small model running entirely on your own device through transformers.js. The on-device option is slower to start and smaller in scope, but it needs no server once it’s downloaded.'),
         docP('If you run your own District server and put a free API key for **Groq**, **Google Gemini** or **OpenRouter** in its `.env` file, those models show up under the **My Groq**, **My Gemini** and **My OpenRouter** tabs of the model picker and are chosen first. The key stays on the server.'),
         docH2('Chat history'),
         docP('Chats are saved on this device by default. Turning off **Save AI Chats** in Settings → AI keeps a conversation only for as long as the tab stays open.')
@@ -282,25 +274,29 @@ function DOCS() {
         docP('The Panic Key sets a keyboard shortcut (you choose it) that instantly jumps to a safe page. It’s useful if someone walks up while District is open.'),
         docCall('note', 'The Panic Key works while focus is on District itself, not inside a page loaded in a frame.'),
         docH2('Proxy'),
-        docP('**Use Proxy for Sites** sends anything you open or type (other than Google and Bing searches, which keep their normal embeds) through a proxy so more sites can load inside the frame. **Proxy Engine** picks which one:'),
+        docP('**Use Proxy for Sites** sends anything you open or type, Google and Bing searches included, through a proxy so more sites can load inside the frame. **Proxy Engine** picks which one:'),
         docTable(['Engine', 'Good to know'], [
           ['**Scramjet** (Automatic)', 'The newest engine and the best choice for modern sites. Needs the District server.'],
           ['**Ultraviolet**', 'An older, widely used engine. Try it if a site breaks in Scramjet. Needs the District server.'],
-          ['**Rammerhead**', 'A different design that works on some sites the others can’t. Needs the District server, and its own port.'],
-          ['**Cloudflare worker (old)**', 'The proxy from the single-file version. It works without a server, but on fewer sites.']
+          ['**Rammerhead**', 'A different design that works on some sites the others can’t. Needs the District server, and its own port.']
         ]),
+        docP('District’s own requests (music and video lookups, cover pictures, search suggestions and the hosted AI models) always go through the same tunnel, whichever engine you pick. Links in District’s own pages open in a new District tab through the proxy too.'),
         docP('If a page fails, the error screen offers **Try again**, **Open without proxy**, **Open in a new tab**, **Home**, and a one-click link to turn the proxy off.')
       ] },
     { id: 'extensions', g: 'Customize and privacy', t: 'Extensions', icon: 's-puzzle',
-      lede: 'Built-in extras, custom styles, and scripts that run inside the sites you open.',
+      lede: 'Built-in extras, Chrome extensions, custom styles, and scripts that run inside the sites you open.',
       body: () => [
         docP('A short list of built-in extras can be installed, then switched on or off without uninstalling them, from the ⋮ menu. Custom CSS extensions can be added as well.'),
         docH2('Built-in extensions'),
         docTable(['Extension', 'What it does'], EXT_CATALOG.map(x => ['**' + x.name + '**', x.desc])),
+        docH2('Browser extensions'),
+        docP('In Settings → Extensions, **Browser extensions** installs real Chrome extensions. Paste a Chrome Web Store link or extension ID, or pick a `.crx` or `.zip` file. Installed extensions show up in the ⋮ menu, where the **Open** button shows an extension’s popup. They are run by Sapphire, which copies the parts of Chrome’s extension system that extensions use most: content scripts, background workers, storage, messaging, popups and options pages.'),
+        docCall('warn', 'An extension can read and change every page it runs on. Only install ones you trust.'),
+        docCall('note', 'Extensions only work on pages opened with Scramjet. After the first install, open pages in a new tab to use them. Extensions that need things District doesn’t have, like a side panel, won’t fully work. Downloads from the Chrome Web Store go through the proxy.'),
         docH2('Site add-ons'),
         docP('In Settings → Extensions, **Site add-ons** lets you add a script or a style that runs inside the websites you open. Paste it, pick a file, or load it from a link. A script can be a normal userscript with a `// ==UserScript==` header, and `@match` lines decide which sites it runs on. You can also type the sites yourself, using `*` as a wildcard.'),
         docCall('warn', 'An add-on can read and change every page it runs on. Only add code you trust.'),
-        docCall('note', 'Add-ons run on pages opened with Scramjet or Ultraviolet. They can’t reach pages opened with Rammerhead or the old Cloudflare proxy, and they run once the page has finished loading. They are not Chrome extensions, so extensions from the Chrome Web Store won’t install.')
+        docCall('note', 'Add-ons run on pages opened with Scramjet or Ultraviolet. They can’t reach pages opened with Rammerhead, and they run once the page has finished loading. They are small scripts and styles, not Chrome extensions. For those, use **Browser extensions** above.')
       ] },
     { id: 'data', g: 'Customize and privacy', t: 'Your data', icon: 's-folder',
       lede: 'Where District keeps things, and how to back up, move or clear them.',
@@ -362,9 +358,9 @@ function DOCS() {
       lede: 'Fixes for the most common problems.',
       body: () => [
         docFaq([
-          ['A video or song won’t play', 'Switch the source (Piped or YouTube for video, Piped or YT Music for audio) from the watch page, the Music player, or Settings.'],
+          ['A video or song won’t play', 'Switch the source (Piped or YouTube (direct) for video, Piped or YT Music (direct) for audio) from the watch page, the Music player, or Settings. If everything fails, check that the District server is running.'],
           ['A site won’t load through the proxy', 'Try another **Proxy Engine** in Settings → Privacy (Scramjet, Ultraviolet or Rammerhead). If none of them work, use **Open without proxy** on the error screen, or turn **Use Proxy for Sites** off.'],
-          ['Free music says it needs the server', 'Free music, the AI keys and the Scramjet, Ultraviolet and Rammerhead proxies all come from the District server. Start it with `npm start`, then open the address it prints.'],
+          ['Music, videos or sites say they need the server', 'Everything that goes through a proxy, plus the AI keys, comes from the District server. Start it with `npm start`, then open the address it prints.'],
           ['The games library looks smaller than it should', 'A few sources are read straight from GitHub, which can briefly rate-limit requests. **Refresh Game Libraries** in Settings → Games after a minute usually brings the rest back.'],
           ['My shortcuts changed order on their own', 'A one-time update to District’s defaults re-sorted lists that were still in the old default order. A custom order you’d already made is left alone.']
         ])

@@ -33,10 +33,29 @@ document.addEventListener('keydown', e => {
   $$('.eng-wrap').forEach(buildEngine);
   if (prefs.calm) { if (!extState.installed.includes('calm')) extState.installed.push('calm'); prefs.calm = false; store.set('district.prefs', prefs); store.set('district.ext.state', extState); }
   buildSettings(); buildDocs(); buildContact(); applyPrefs(); applyExts();
-  DP.detect(); renderShortcuts(); renderBms(); newTab(true);
+  DP.detect(); BX.boot(); renderShortcuts(); renderBms(); newTab(true);
   if (prefs.startCloak && !IN_CLOAK) {
     const first = () => { document.removeEventListener('pointerdown', first); document.removeEventListener('keydown', first); cloak(); };
     document.addEventListener('pointerdown', first); document.addEventListener('keydown', first);
   }
   if (finePointer()) el.q.focus({ preventScroll: true }); // never auto-open the mobile keyboard
 })();
+
+/* 10. LINKS
+   A link inside one of District's own pages (docs, credits, contact, AI replies, video descriptions) opens in a new District
+   tab through the proxy, instead of leaving to a new browser tab. Mark a link data-direct to opt out. */
+function openLinkInTab(href) {
+  if (!prefs.tabsBar) { goTo({ url: href, label: hostOf(href) }); return; }
+  const before = cur, t = newTab(true);
+  if (t === before) return;   // too many tabs: newTab already showed a message
+  goTo({ url: href, label: hostOf(href) });
+}
+function linkClick(e) {
+  if (e.defaultPrevented || e.button > 1) return;
+  const a = e.target && e.target.closest ? e.target.closest('a[href]') : null; if (!a) return;
+  let u; try { u = new URL(a.getAttribute('href'), location.href); } catch { return; }
+  if (!/^https?:$/.test(u.protocol) || u.origin === location.origin || a.hasAttribute('download') || a.dataset.direct != null) return;
+  e.preventDefault(); openLinkInTab(u.href);
+}
+document.addEventListener('click', linkClick);
+document.addEventListener('auxclick', e => { if (e.button === 1) linkClick(e); });

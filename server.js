@@ -6,7 +6,7 @@
     2. Serves the Scramjet, Ultraviolet and bare-mux files straight from node_modules.
     3. Runs the Wisp tunnel at /wisp/. Scramjet and Ultraviolet send all page traffic through it.
     4. Starts Rammerhead (the third proxy) on its own port.
-    5. Answers /api/* (status, music search, AI chat).
+    5. Answers /api/* (status, AI chat).
 
   License: AGPL-3.0-only (Scramjet and its transports are AGPL, so this site is too).
 */
@@ -54,6 +54,11 @@ const BAREMUX_DIR = NM('@mercuryworkshop', 'bare-mux', 'dist');
 const LIBCURL_DIR = NM('@mercuryworkshop', 'libcurl-transport', 'dist');
 // Ultraviolet talks to its tunnel through bare-mux, which needs the older 1.x edition of the same library.
 const LIBCURL_BARE_DIR = NM('libcurl-transport-bare', 'dist');
+
+// The browser-extension engine (Sapphire) is built from its npm package. `npm install` does this; this covers a missing build.
+if (!fs.existsSync(path.join(PUBLIC, 'vendor', 'sapphire.js'))) {
+  try { await (await import('./scripts/build-sapphire.mjs')).buildSapphire(); } catch (e) { console.warn('  Browser extensions are off: ' + e.message); }
+}
 
 const app = Fastify({ logger: flag(process.env.LOG_REQUESTS, false) ? { level: 'info' } : false, trustProxy: true });
 
@@ -110,8 +115,7 @@ app.get('/api/status', async () => ({
     ultraviolet: true,
     rammerhead: RH_ON && rhUp ? { port: RH_PORT } : false
   },
-  ai: { groq: !!env('GROQ_API_KEY'), gemini: !!env('GEMINI_API_KEY'), openrouter: !!env('OPENROUTER_API_KEY') },
-  music: { audius: true, archive: true, jamendo: !!env('JAMENDO_CLIENT_ID') }
+  ai: { groq: !!env('GROQ_API_KEY'), gemini: !!env('GEMINI_API_KEY'), openrouter: !!env('OPENROUTER_API_KEY') }
 }));
 
 // Gives the page a Rammerhead session and tells it where to open it. The Rammerhead password never leaves the server.
@@ -135,9 +139,7 @@ app.get('/api/rammerhead/session', async (req, reply) => {
   }
 });
 
-const { registerMusic } = await import('./server/music.js');
 const { registerAI } = await import('./server/ai.js');
-registerMusic(app, { env });
 registerAI(app, { env });
 
 app.setNotFoundHandler((req, reply) => {

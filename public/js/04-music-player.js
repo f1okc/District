@@ -1,7 +1,7 @@
 /* ================= Music (district://music) ================= */
 const MU_IV = ['https://invidious.nerdvpn.de', 'https://inv.nadeko.net', 'https://invidious.drgns.space', 'https://vid.puffyan.us', 'https://invidious.privacyredirect.com'];
 const MU_PIPED = ['https://pipedapi.kavin.rocks', 'https://api.piped.privacydev.net', 'https://pipedapi.adminforge.de'];
-const MU_ENGINES = [['piped', 'Piped'], ['ytm', 'YT Music']];
+const MU_ENGINES = [['piped', 'Piped'], ['ytm', 'YT Music (direct)']];
 const MU_STARTERS = ['Taylor Swift', 'Drake', 'Billie Eilish', 'The Weeknd', 'Dua Lipa', 'Kendrick Lamar', 'Ed Sheeran', 'Olivia Rodrigo', 'Bruno Mars', 'Ariana Grande'];
 const MU_MOODS = ['Pop hits', 'Hip-hop', 'Rock classics', 'Lo-fi beats', 'Study focus', 'Workout', 'Chill', 'Throwbacks'];
 const mp = { q: [], i: -1, playing: false, loading: false, pos: 0, dur: 0, run: 0, vol: +store.get('district.music.vol', .8), shuffle: !!store.get('district.music.shuffle', false), repeat: +store.get('district.music.repeat', 0), engine: (store.get('district.music.engineV2', false) ? store.get('district.music.engine', 'piped') : 'piped') === 'ytm' ? 'ytm' : 'piped', pref: '' };
@@ -15,15 +15,11 @@ const art600 = u => u ? u.replace(/\/\d+x\d+(bb)?(-\d+)?\./, '/600x600bb.') : ''
 const muSave = (k, v) => store.set('district.music.' + k, v);
 async function fjson(url, ms = 9000) {
   const ac = new AbortController(), tm = setTimeout(() => ac.abort(), ms);
-  try { const r = await fetch(url, { signal: ac.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(tm); }
+  try { const r = await DP.fetch(url, { signal: ac.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(tm); }
 }
-let jpId = 0;
-const fjsonp = (url, ms = 9000) => new Promise((res, rej) => {
-  const cb = '__mj' + (++jpId), sc = document.createElement('script'); let tm = 0;
-  const end = v => { clearTimeout(tm); delete window[cb]; sc.remove(); v ? res(v) : rej(new Error('jsonp')); };
-  tm = setTimeout(() => end(null), ms); window[cb] = end; sc.onerror = () => end(null); sc.src = url + cb; document.head.append(sc);
-});
-const fitunes = async url => { try { return await fjson(url); } catch { return fjsonp(url + '&callback='); } };
+/* The tunnel has no CORS rules, so the old script-tag (JSONP) trick isn't needed. This just asks for plain JSON. */
+const fjsonp = (url, ms) => fjson(url.replace(/&?output=jsonp/, '').replace(/[?&]callback=$/, ''), ms);
+const fitunes = url => fjson(url);
 const fromItunes = x => ({ title: x.trackName, artist: x.artistName, album: x.collectionName || '', art: art600(x.artworkUrl100), dur: (x.trackTimeMillis || 0) / 1000, aid: x.artistId, cid: x.collectionId });
 
 /* artist pictures: Deezer first, then Wikipedia, so searches always get a face */
@@ -36,7 +32,7 @@ async function artistImg(name) {
 }
 function artImg(box, name, fallback) {
   box.dataset.i = name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?'; box.style.setProperty('--h', gmHue(name.toLowerCase()));
-  const put = u => { const im = mk('img'); im.alt = ''; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; im.onerror = () => { im.remove(); box.classList.add('nothumb'); }; im.src = u; box.classList.remove('nothumb'); box.append(im); };
+  const put = u => { const im = mk('img'); im.alt = ''; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; im.onerror = () => { im.remove(); box.classList.add('nothumb'); }; DP.src(im, u); box.classList.remove('nothumb'); box.append(im); };
   box.classList.add('nothumb');
   artistImg(name).then(u => { if (u) put(u); else if (fallback) put(fallback); });
 }
@@ -45,7 +41,7 @@ function artImg(box, name, fallback) {
 async function muNodes() {
   if (ivLive) return ivLive;
   ivLive = MU_IV.slice();
-  fjson('https://api.invidious.io/instances.json?sort_by=type,health', 6000).then(d => { const h = d.filter(x => x[1] && x[1].type === 'https' && x[1].cors && x[1].api).map(x => x[1].uri); if (h.length) ivLive = h; }).catch(() => {});
+  fjson('https://api.invidious.io/instances.json?sort_by=type,health', 6000).then(d => { const h = d.filter(x => x[1] && x[1].type === 'https' && x[1].api).map(x => x[1].uri); if (h.length) ivLive = h; }).catch(() => {});
   return ivLive;
 }
 function muRank(list, t) {
@@ -97,7 +93,7 @@ async function engPlay(id) {
     await new Promise((res, rej) => { ytWait = { res, rej, tm: setTimeout(() => { ytWait = null; rej(new Error('timeout')); }, 9000) }; p.loadVideoById(id); });
   } else {
     if (ytP && ytP.pauseVideo) ytP.pauseVideo();
-    muAudio.src = await pipedStream(id); muAudio.volume = mp.vol; await muAudio.play(); mp.playing = true; mp.loading = false;
+    DP.src(muAudio, await pipedStream(id)); muAudio.volume = mp.vol; await muAudio.play(); mp.playing = true; mp.loading = false;
   }
 }
 const engPause = () => { if (mp.engine === 'ytm') { if (ytP && ytP.pauseVideo) ytP.pauseVideo(); } else muAudio.pause(); mp.playing = false; mpEmit(); };
@@ -118,16 +114,9 @@ async function mpLoad(startAt) {
   mp.engine = mp.pref; const my = ++mp.run; mp.loading = true; mp.playing = false; mp.pos = 0; mp.dur = t.dur || 0; mpEmit(); muLyr = null; muLyrKey = '';
   if (prefs.musicRecent !== false) { muRecent = [t, ...muRecent.filter(x => tkey(x) !== tkey(t))].slice(0, 40); muSave('recent', muRecent); }
   try {
-    if (t.free) { /* a track from Audius, Jamendo or the Internet Archive: plain audio, no YouTube lookup */
-      const url = await muFreeUrl(t.free); if (my !== mp.run) return;
-      mp.engine = 'piped'; if (ytP && ytP.pauseVideo) ytP.pauseVideo();
-      muAudio.src = url; muAudio.volume = mp.vol; await muAudio.play(); if (my !== mp.run) return;
-      mp.playing = true; mp.loading = false; if (startAt) engSeek(startAt); mpEmit(); return;
-    }
     const vids = await muFind(t); if (my !== mp.run) return;
     let ok = false;
     for (const id of vids) { try { await engPlay(id); ok = true; break; } catch { if (my !== mp.run) return; } }
-    if (!ok && mp.engine === 'piped') { mp.engine = 'ytm'; for (const id of vids) { try { await engPlay(id); ok = true; toast('Piped was busy, so this song is playing through YT Music.'); break; } catch { if (my !== mp.run) return; } } }
     if (!ok) throw new Error('unplayable');
     if (startAt) engSeek(startAt);
   } catch { if (my === mp.run) { mp.loading = false; toast('Couldn’t play “' + t.title + '”. Skipping.'); mpNext(true); } }
@@ -160,11 +149,11 @@ function muToggleLike(t) {
 function mpEmit() {
   const t = mp.q[mp.i];
   el.nowPlaying.textContent = t ? t.title + ' · ' + t.artist : 'Nothing playing'; el.nowPlaying.title = t ? 'Open Music' : '';
-  el.npArt.hidden = !(t && t.art); if (t && t.art) el.npArt.src = t.art;
+  el.npArt.hidden = !(t && t.art); if (t && t.art) DP.src(el.npArt, t.art);
   el.mPlay.querySelector('use').setAttribute('href', mp.loading && !mp.playing ? '#i-loader-circle' : mp.playing ? '#s-pause' : '#s-play'); luSym('loader-circle');
   el.mPlay.setAttribute('aria-label', mp.playing ? 'Pause' : 'Play'); el.mPlay.classList.toggle('spin', mp.loading && !mp.playing);
   if ('mediaSession' in navigator && t) {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, album: t.album, artwork: t.art ? [{ src: t.art, sizes: '600x600' }] : [] });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, album: t.album, artwork: (au => au && !DP.external(au) ? [{ src: au, sizes: '600x600' }] : [])(t.art ? DP.url(t.art) : '') });
     navigator.mediaSession.playbackState = mp.playing ? 'playing' : 'paused';
   }
   if (muBuilt) muPaintBar();

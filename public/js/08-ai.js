@@ -92,7 +92,7 @@ function normModel(x, provider) {
   return { id: provider + '::' + raw, raw, provider, name: label || prettyModel(raw), owner: ownerOf(raw, x && x.owned_by) };
 }
 async function fetchProvider(p) {
-  const r = await fetch(AI_WORKERS[p].base + '/models', { cache: 'no-store' });
+  const r = await DP.fetch(AI_WORKERS[p].base + '/models', { cache: 'no-store' });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const j = await r.json(), arr = Array.isArray(j) ? j : j.models || j.data || j.result || [];
   return arr.map(x => normModel(x, p)).filter(Boolean);
@@ -390,11 +390,11 @@ function reveal(text, add, sig) {
   });
 }
 async function plainRun(M, messages, add, sig) {
-  const r = await fetch(AI_WORKERS[M.provider].base + (M.provider === 'groq' ? '/chat' : '/'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: M.raw, messages }), signal: sig });
+  const r = await DP.fetch(AI_WORKERS[M.provider].base + (M.provider === 'groq' ? '/chat' : '/'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: M.raw, messages }), signal: sig });
   await reveal(replyText(await workerJson(r)), add, sig);
 }
 async function nvidiaRun(M, messages, add, sig, am) {
-  const r = await fetch(AI_WORKERS.nvidia.base + '/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: M.raw, messages, stream: true, temperature: 0.7, max_tokens: 2048 }), signal: sig });
+  const r = await DP.fetch(AI_WORKERS.nvidia.base + '/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: M.raw, messages, stream: true, temperature: 0.7, max_tokens: 2048 }), signal: sig });
   if (!r.ok) { await workerJson(r); return; }
   if (!r.body || (r.headers.get('content-type') || '').includes('json')) { await reveal(replyText(await workerJson(r)), add, sig); return; }
   await readStream(r, add, d => { am.reasoning = (am.reasoning || '') + d; patchLater(); }, u => { am.usage = u; });
