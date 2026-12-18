@@ -157,8 +157,6 @@ app.get('/api/rammerhead/session', async (req, reply) => {
 const { registerAI } = await import('./server/ai.js');
 registerAI(app, { env });
 
-const { registerStore } = await import('./server/store.js');
-registerStore(app, { dataDir: DATA_DIR });
 
 app.setNotFoundHandler((req, reply) => {
   if (req.url.startsWith('/api/')) return reply.code(404).send({ error: 'Not found' });

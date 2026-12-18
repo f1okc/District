@@ -99,9 +99,12 @@ Go through these in order. Each one tests a different piece.
 | 6 | Click **Extensions** in the quick links row, then the **Site add-ons** tab. Paste `h1{color:red!important}` into the box, type `*://example.com/*` into "Run on", press **Add add-on**. Open `example.com` | The page heading is red. |
 | 7 | Open the **Docs** page from the home screen and click a link in it | The docs open. The link opens in a new District tab, through the proxy. |
 | 8 | Type a search in the address bar and press Enter | Google's results show inside District. Click a result: it opens **in the same tab**. Switch the little engine icon to DuckDuckGo, Bing, Brave, Startpage or Ecosia and try again. |
-| 9 | **Extensions → Discover**, search for `dark reader` and press **Add** (or use the **Installed** tab to paste a link or pick a .crx/.zip file) | It installs. Open a website in a **new tab** to use it. Click ⋮ to see it and its popup. |
+| 9 | **Extensions → Discover**, search for `dark reader` and press **Add** (or use the **Installed** tab to paste a link or pick a .crx/.zip file) | It installs, and its icon appears on the toolbar. Open a website in a **new tab** to use it, and click the toolbar button to open its popup. |
 | 10 | **Games**, open the **Source** dropdown and pick **Scratch Views**, then click a game | It shows a progress bar while the game downloads through the proxy, then it plays. Scratch games are 10 to 20 MB, so the first one can take a little while. |
-| 11 | In your terminal run `npm run staff -- add yourname` and type a password (12 or more characters). Then open **Web Store → Staff**, sign in, press **New item**, pick **Theme**, give it a name and an accent color, and press **Publish** | The theme shows up in the store. Press **Install** and District changes color. |
+| 11 | **Settings → Toolbar.** Switch on **Page zoom**, then press **Add a button** to make one that opens a website | The new buttons appear on the toolbar. |
+| 12 | **Settings → Games → Choose game files**, pick any single `.html` file, then open **Games** and choose **My games** in the Source menu | Your file is listed and plays. |
+| 13 | **Settings → Advanced → Welcome Tour** | The start-up screen opens, where you can change the look and the features. |
+| 14 | Open the **Contact** page, then **Status and team** | Each check shows a green tick. A red one means something District needs is not working. |
 
 If a site won't load in one engine, try another. Different engines work on different sites. That is the whole point of having three.
 
@@ -167,7 +170,7 @@ District needs a host that runs a Node.js server all the time. **GitHub Pages an
    - **Runtime:** Node
    - **Build command:** `npm install`
    - **Start command:** `npm start`
-4. Under **Environment**, add your AI keys, the same names as in `.env`. (Rammerhead turns itself off on Render, because Render gives each port its own address. You don't need to do anything.) Also note that Render's disk is wiped on every deploy unless you add a Disk, so the Web Store's `data/` folder and its staff accounts would be lost. Add a Render Disk mounted at `/opt/render/project/src/data`, or run District on your own computer.
+4. Under **Environment**, add your AI keys, the same names as in `.env`. (Rammerhead turns itself off on Render, because Render gives each port its own address. You don't need to do anything.)
 5. Press **Create Web Service**. When it finishes, Render gives you a link.
 
 Before you do this, remember:
@@ -208,7 +211,6 @@ Scramjet and Ultraviolet work this way. **Rammerhead does not work in Codespaces
 | It says the proxy "needs the District server" | You opened the page without the server. Start it with `npm start` and open `http://localhost:3000`. |
 | Rammerhead gives an error | Read the message: it now says what is wrong. Rammerhead needs ports **8080 and 8081** both free, and both reachable from your browser at the same address. If one is busy, put `RAMMERHEAD_PORT=8090` in `.env` (it then uses 8090 and 8091). On Codespaces, Replit, Render, Railway and Fly it can't work and switches itself off. Scramjet is the better choice there. |
 | Ultraviolet is slow or breaks on a site | Its makers have retired it. Use Scramjet. If a page fails in Ultraviolet, the error screen has a **Try Scramjet** button. |
-| The Web Store says "Staff sign-in needed" | Staff accounts are made on the server's computer: `npm run staff -- add yourname`. After 5 wrong passwords in a row the sign-in locks for 15 minutes. |
 | A Scratch Views game won't download | The game files are big. Check the server is running and try again. District tries three CDNs in turn. If your network blocks all of them, the game can't load. |
 | Music, videos or search hints say they can't load | They all go through the District server. Check that `npm start` is still running and that you opened `http://localhost:3000` (not a saved copy of the page). Piped and Invidious servers also go down sometimes, so try again later. |
 | "The extension engine is not installed" | Run `npm install` again, or `node scripts/build-sapphire.mjs`. |

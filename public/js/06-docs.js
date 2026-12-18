@@ -130,6 +130,8 @@ function DOCS() {
         ]),
         docH2('Now-playing controls'),
         docP('When a song is playing on the Music page, small now-playing controls appear in the toolbar so you can pause or skip without switching tabs.'),
+        docH2('Extension buttons'),
+        docP('Browser extensions you install put their own buttons on the toolbar, next to the star, just like in Chrome. A button shows the extension’s icon and, when the extension sets one, a small badge. Click it to open the extension’s popup. Right-click it for **Options**, **Unpin**, **Reload**, **Turn off** and **Remove**. The puzzle-piece button lists every installed extension, so you can pin or unpin each one. See [[extensions|Extensions]].'),
         docH2('Bookmark, cloak and full screen'),
         docTable(['Control', 'What it does'], [
           ['**Star**', 'Bookmarks the current page. It’s disabled on `district://` pages.'],
@@ -138,7 +140,16 @@ function DOCS() {
           ['**⋮ menu**', 'Opens the menu described below.']
         ]),
         docH2('The ⋮ menu'),
-        docUL(['New Tab, Duplicate Tab, Reopen Closed Tab, Clear All Tabs', 'Extensions', 'History', 'Bookmarks Bar (show or hide it)', 'Copy Page Link', 'Full Screen', 'Settings', 'About'])
+        docUL(['New Tab, Duplicate Tab, Reopen Closed Tab, Clear All Tabs', 'Extensions', 'History', 'Bookmarks Bar (show or hide it)', 'Copy Page Link', 'Full Screen', 'Settings', 'About']),
+        docH2('Make the toolbar your own'),
+        docP('**Settings → Toolbar** has three cards:'),
+        docTable(['Card', 'What it does'], [
+          ['**Buttons that are already there**', 'Switch off the ones you never use. Back, Forward and the ⋮ menu always stay.'],
+          ['**More buttons you can add**', 'Ready-made extras that start off: New Tab, Duplicate Tab, Reopen Closed Tab, Copy Link, Page Zoom, Dark Page, Panic Button and a button for each District page.'],
+          ['**Your own buttons**', 'Make a button that opens a website, opens a District page, or runs a short script. Pick an icon, name it, then reorder it with Up and Down.']
+        ]),
+        docCall('warn', 'A script button runs on District’s own page, so it can read everything District stores. Only paste scripts you wrote or fully trust.'),
+        docCall('tip', '**Start Over** at the bottom of that section brings back every built-in button and removes the extras and your own buttons.')
       ] },
     { id: 'tabs', g: 'Get started', t: 'Tabs and split view', icon: 'i-columns-2',
       lede: 'Keep up to ' + tabs + ' tabs open, or put any two pages side by side.',
@@ -161,7 +172,8 @@ function DOCS() {
         docH2('What you can type'),
         docP('Type a search term, a website address, or a `district://` address into the address bar and press Enter. The same box sits on the home page, and whatever you type there is mirrored into the address bar as you type it.'),
         docH2('Search engines'),
-        docP('The little engine icon on the left of the address bar picks the search engine: Google (most results), DuckDuckGo (private, Bing-backed), Bing (Microsoft), Brave (independent index), Startpage (Google results, no tracking) or Ecosia (plants trees). The suggestions under the box come from the engine you picked. Results open like any other page, through the proxy, so they load right inside District. The **AI Mode** button at the right of the home page’s search bar sends your search straight to Google’s AI Mode instead.'),
+        docP('The little engine icon on the left of the address bar picks the search engine: Google (most results), DuckDuckGo (private, Bing-backed), Bing (Microsoft), Brave (independent index), Startpage (Google results, no tracking) or Ecosia (plants trees). The suggestions under the box come from the engine you picked. Results open like any other page, through the proxy, so they load right inside District. The **AI** button at the right of the home page’s search bar opens the AI of the engine you picked: Google AI Mode, Bing Copilot, Duck.ai, Ask Brave, Vanish (Startpage) or Ecosia AI. Its name changes with the engine. **Settings → Customize → AI Button Opens** can point it at one engine, at District’s own AI page, or at an address of your own, where `{q}` stands for your search words.'),
+        docCall('note', 'Each engine decides what its AI page does with your search words. Some open with your question already filled in, others open an empty chat. Startpage and Ecosia don’t publish an AI address that takes a question.'),
         docCall('note', 'Clicking a result stays in the same tab. A link that wants a new window (`target="_blank"`) loads in place, and `Ctrl` or middle-click opens it in a new District tab instead. The address bar only knows about pages District itself navigates to, so it doesn’t follow clicks inside a proxied page. Rammerhead blocks pop-ups quietly instead of opening a tab.')
       ] },
     { id: 'shortcuts', g: 'Get started', t: 'Shortcuts and quick links', icon: 's-bookmark',
@@ -175,8 +187,8 @@ function DOCS() {
         ]),
         docP('Each list holds up to ' + CONFIG.maxShortcuts + ' shortcuts. **Reset Shortcuts** in Settings → Advanced puts both lists back to the defaults (Games, Music, YouTube, AI) without touching anything else.'),
         docH2('Quick links'),
-        docP('Under the home page’s search bar sits the quick links row: Web Store, Extensions, Donations, Contact and Docs. It can be hidden with the **Quick Links Bar** toggle in Settings → Customize.'),
-        docCall('note', 'Donations is a placeholder for now, and says so when you open it.')
+        docP('Under the home page’s search bar sits the quick links row: Extensions, Soundboard, Donations, Contact and Docs. It can be hidden with the **Quick Links Bar** toggle in Settings → Customize.'),
+        docCall('note', 'Soundboard and Donations are coming-soon pages for now, and say so when you open them. The Soundboard page shows a preview of the pads it will have.')
       ] },
     { id: 'games', g: 'Apps', t: 'Games', icon: 's-games',
       lede: 'A searchable library of games, with a link for every one.',
@@ -204,6 +216,14 @@ function DOCS() {
         docCall('note', 'District also checks the repository in the background (at most every 6 hours) for games added after this copy was built. To refresh the built-in list itself, run `npm run games:scratch` on the server. Scratch games need to run with their own storage, so this source skips the extra sandbox the other sources get.'),
         docH2('Game libraries'),
         docP('Settings → Games can refresh every library, and clear your recently-played or favorites lists. The Experiments section in Settings has a short list of extra sources that are off by default and can be switched on individually.')
+        ,docH2('Your own games and sources'),
+        docP('**Settings → Games** lets you add your own games. They stay in this browser.'),
+        docTable(['What', 'How it works'], [
+          ['**A game file**', 'Choose or drop a single `.html` file or a Flash `.swf` file. It is stored in this browser and shows up on the Games page under **My games**. Flash files play with Ruffle.'],
+          ['**A game by link**', 'Paste the address of a game page and give it a name. District fetches it through the tunnel when you play it.'],
+          ['**A game source**', 'A whole library. Give a link to a JSON list of games (each with a `name` and a `url`, and optionally a `thumb`), or a GitHub repository such as `owner/repo` that holds game folders. District tests it before adding it. It then appears in the **Source** menu, can be switched off, and can be removed.']
+        ]),
+        docCall('note', 'A single uploaded file can’t bring along images or sounds that sit next to it. For games like that, put them in a GitHub repository and add the repository as a source. Games from your own sources run in the same sandbox as the built-in ones.')
       ] },
     { id: 'music', g: 'Apps', t: 'Music', icon: 's-music',
       lede: 'A streaming-style app for songs and artists.',
@@ -239,6 +259,13 @@ function DOCS() {
         docH2('Models'),
         docP('It can answer from three hosted providers (Groq, Cloudflare and NVIDIA, reached through the proxy) or from a small model running entirely on your own device through transformers.js. The on-device option is slower to start and smaller in scope, but it needs no server once it’s downloaded.'),
         docP('If you run your own District server and put a free API key for **Groq**, **Google Gemini** or **OpenRouter** in its `.env` file, those models show up under the **My Groq**, **My Gemini** and **My OpenRouter** tabs of the model picker and are chosen first. The key stays on the server.'),
+        docH2('Your own AI sources'),
+        docP('**Settings → AI → Your own AI sources** adds any service that speaks the same language as OpenAI: OpenAI itself, Ollama, LM Studio, OpenRouter, Together, Mistral and many others. Give it a name and the address (for example `https://api.openai.com/v1`), and an API key if it needs one. District asks the service for its models, or you can type the model names. They then get their own tab in the model picker.'),
+        docP('A service on the internet is reached **through District’s tunnel**. A service on your own computer or network (such as Ollama at `http://localhost:11434/v1`) is reached **straight from your browser**, and it has to allow that. For Ollama, start it with `OLLAMA_ORIGINS` set to this site’s address.'),
+        docCall('warn', 'The key is saved in this browser in plain text, like the rest of District’s settings, and is only sent to the service it belongs to. Use a key made for this, with a spending limit, and don’t add keys on a computer you share.'),
+        docH2('Your own on-device models'),
+        docP('Under **Add an on-device model**, paste the name of a Hugging Face model, such as `onnx-community/Qwen2.5-0.5B-Instruct`. District asks Hugging Face about it, tells you if it can’t run in a browser, and adds it to the on-device list. Press **Download** there. It downloads once, then works offline. **Forget** takes a model you added back out of the list.'),
+        docCall('note', 'Only chat models with ONNX files work, and District asks for the 4-bit version (`model_q4.onnx`). Most `onnx-community` models have it. Bigger models need a lot of memory, and a phone or an older computer may not manage them.'),
         docH2('Chat history'),
         docP('Chats are saved on this device by default. Turning off **Save AI Chats** in Settings → AI keeps a conversation only for as long as the tab stays open.')
       ] },
@@ -249,16 +276,16 @@ function DOCS() {
         docH2('Sections'),
         docTable(['Section', 'What’s in it'], [
           ['**Customize**', 'The look of District itself: the accent color, font, background, text size, corner roundness, the District name’s style, shortcut sizing, and toggles for the rotating tagline, the loading animation and more.'],
-          ['**Privacy**', 'Incognito, Site Title, Text Cloaking, Cloak Method, Startup Cloak, the Panic Key and the proxy. See [[privacy|Privacy and cloaking]].'],
-          ['**AI**', 'Whether chats are saved, plus the small on-device models that download once and then work offline.'],
+          ['**Toolbar**', 'Which buttons the toolbar shows, extra buttons you can add, and buttons you make yourself. See [[toolbar|The toolbar]].'],
+          ['**Privacy**', 'Incognito, Site Title, Text Cloaking, Cloak Method, Startup Cloak, the Panic Key, the proxy and Server Checks. See [[privacy|Privacy and cloaking]] and [[checks|Start-up and server checks]].'],
+          ['**AI**', 'Whether chats are saved, the on-device models that download once and then work offline, models you add from Hugging Face, and your own AI sources.'],
           ['**Music**', 'The default playback source.'],
           ['**YouTube**', 'The trending region and the default video source.'],
-          ['**Games**', 'Refresh the game libraries and clear your recently-played or favorites lists.'],
+          ['**Games**', 'Add your own game files and game sources, refresh the game libraries, and clear your recently-played or favorites lists.'],
           ['**Experiments**', 'Extra game sources that are off by default.'],
           ['**History**', 'Recent pages, stored on this device only and capped at 200 entries.'],
-          ['**Extensions**', 'Install built-in extras. See [[extensions|Extensions]].'],
           ['**Credits**', 'Who and what District is built from.'],
-          ['**Advanced**', 'Device-wide actions such as export, import and reset. See [[data|Your data]].']
+          ['**Advanced**', 'The Welcome Tour, Check Now, and device-wide actions such as export, import and reset. See [[data|Your data]].']
         ])
       ] },
     { id: 'privacy', g: 'Customize and privacy', t: 'Privacy and cloaking', icon: 's-shield',
@@ -286,6 +313,27 @@ function DOCS() {
         docP('District’s own requests (music and video lookups, cover pictures, search suggestions and the hosted AI models) always go through the same tunnel, whichever engine you pick. Links in District’s own pages open in a new District tab through the proxy too.'),
         docP('If a page fails, the error screen offers **Try again**, **Open without proxy**, **Open in a new tab**, **Home**, and a one-click link to turn the proxy off.')
       ] },
+    { id: 'checks', g: 'Customize and privacy', t: 'Start-up and server checks', icon: 'i-activity',
+      lede: 'The first-run setup screen, and the checks District runs each time it opens.',
+      body: () => [
+        docH2('The start-up screen'),
+        docP('The first time you open District, a setup screen lets you choose how it looks and which features are on before you start: the theme, background, font, corner roundness and text size; the search engine and which parts of the page show; which extra toolbar buttons to add; and the privacy options. It ends with a short tour of the apps.'),
+        docP('You can skip it at any time, and everything it sets can be changed later in Settings. To see it again, use **Settings → Advanced → Welcome Tour**.'),
+        docH2('Server checks'),
+        docP('Each time District opens, it quietly checks in the background that everything it needs was fetched correctly:'),
+        docTable(['Check', 'What it looks at'], [
+          ['**District server**', 'That the server answers, and which proxy engines it has.'],
+          ['**Page files**', 'That District’s own styles and scripts loaded.'],
+          ['**Game library**', 'That the game lists are there.'],
+          ['**Proxy engines**', 'That the engine files are available.'],
+          ['**Private tunnel**', 'That the connection that carries proxied traffic opens.'],
+          ['**Internet through the tunnel**', 'That a request can reach the web through that tunnel.'],
+          ['**Saved settings**', 'That this browser lets District save your settings.'],
+          ['Chrome extensions engine, Rammerhead, AI servers', 'Optional parts. If one is missing it shows as a warning on the Contact page, without a pop-up.']
+        ]),
+        docP('If something that matters isn’t working, a pop-up says what it is, what it affects, and that a fix is in progress. **Check again** runs the checks again, and **Close** hides that pop-up for an hour. Smaller warnings, such as an optional extra being unavailable, don’t pop up, but they show on **Contact → Status and team**.'),
+        docCall('note', 'The checks only look at what your browser can see. They can’t tell whether someone is already fixing a problem on the server, so the pop-up’s wording is the same every time. Turn them off with **Server Checks** in Settings → Privacy.')
+      ] },
     { id: 'extensions', g: 'Customize and privacy', t: 'Extensions', icon: 's-puzzle',
       lede: 'Built-in extras, Chrome extensions, custom styles, and scripts that run inside the sites you open.',
       body: () => [
@@ -293,9 +341,9 @@ function DOCS() {
         docH2('Built-in extensions'),
         docTable(['Extension', 'What it does'], EXT_CATALOG.map(x => ['**' + x.name + '**', x.desc])),
         docH2('Browser extensions'),
-        docP('On the **Discover** tab, search for a Chrome extension by name and press **Add**. District looks the search up through the proxy, so it can take a moment. If the live search doesn’t answer, the popular picks that match still show, and you can paste an extension’s link or ID on the **Installed** tab. That tab also takes a `.crx` or `.zip` file. Installed extensions show up in the ⋮ menu, where the **Open** button shows an extension’s popup. They are run by Sapphire, which copies the parts of Chrome’s extension system that extensions use most: content scripts, background workers, storage, messaging, popups and options pages.'),
+        docP('On the **Discover** tab, search for a Chrome extension by name and press **Add**. District looks the search up through the proxy, so it can take a moment. If the live search doesn’t answer, the popular picks that match still show, and you can paste an extension’s link or ID on the **Installed** tab. That tab also takes a `.crx` or `.zip` file. Installed extensions get their own button on the toolbar, with the extension’s icon and badge. Click it to open the popup, and right-click it for Options, Unpin, Reload, Turn off or Remove. The puzzle-piece button lists them all and lets you pin or unpin each one. They are run by Sapphire, which copies the parts of Chrome’s extension system that extensions use most: content scripts, background workers, storage, messaging, popups, side panels, badges, context menus and options pages.'),
         docCall('warn', 'An extension can read and change every page it runs on. Only install ones you trust.'),
-        docCall('note', 'Extensions only work on pages opened with Scramjet. After the first install, open pages in a new tab to use them. Extensions that need things District doesn’t have, like a side panel, won’t fully work. Downloads from the Chrome Web Store go through the proxy.'),
+        docCall('note', 'Extensions only work on pages opened with Scramjet. After the first install, open pages in a new tab to use them. Many extensions work, but not all: ones that block or rewrite network requests (most ad blockers) and ones that need parts of Chrome that Sapphire doesn’t copy won’t fully work. Downloads from the Chrome Web Store go through the proxy.'),
         docH2('Site add-ons'),
         docP('On the **Site add-ons** tab you can add a script or a style that runs inside the websites you open. Paste it, pick a file, or load it from a link. A script can be a normal userscript with a `// ==UserScript==` header, and `@match` lines decide which sites it runs on. You can also type the sites yourself, using `*` as a wildcard.'),
         docCall('warn', 'An add-on can read and change every page it runs on. Only add code you trust.'),
@@ -353,33 +401,10 @@ function DOCS() {
           [docAddr('district://youtube'), 'YouTube'],
           [docAddr('district://docs'), 'These docs'],
           [docAddr('district://contact'), 'Contact'],
-          [docAddr('district://webstore'), 'Web Store'],
+          [docAddr('district://soundboard'), 'Soundboard (coming soon)'],
           [docAddr('district://extensions'), 'Extensions'],
-          [docAddr('district://donations'), 'Donations (not open yet)']
+          [docAddr('district://donations'), 'Donations (coming soon)']
         ])
-      ] },
-    { id: 'webstore', g: 'Customize and privacy', t: 'Web Store', icon: 'i-store',
-      lede: 'Themes, skins, extensions and add-ons published by the District team.',
-      body: () => [
-        docP('`district://webstore` is a small store run by the people who run your District server. Browse by category (Extensions, Themes, Skins, Add-ons and More), search, open an item to read about it, and press **Install**.'),
-        docTable(['Kind', 'What installing does'], [
-          ['**Theme**', 'Changes District’s colors. One theme is on at a time, and it sits on top of the color settings. Remove it to go back.'],
-          ['**Skin**', 'Adds extra CSS that restyles District’s own screens. It can’t touch other websites.'],
-          ['**Extension**', 'Installs a real Chrome extension, the same way as on the Extensions page.'],
-          ['**Add-on**', 'Adds a script or style that runs inside the websites you open. It also shows up on the Site add-ons tab.'],
-          ['**More**', 'A plain file that downloads to your computer.']
-        ]),
-        docP('Installed items are remembered on this device. If staff publish a newer version, the card shows **Update**.'),
-        docH2('For staff'),
-        docP('Only staff can add, change or remove things. Staff accounts are made on the computer that runs the server:'),
-        docSteps([
-          'Run `npm run staff -- add yourname` and type a password of at least 12 characters.',
-          'Open the Web Store, press **Staff**, and sign in. Sessions end after 2 hours.',
-          'Press **New item**, pick what kind it is, fill in the details and press **Publish**. Extensions and downloads need a file; themes, skins and add-ons are typed or loaded in.'
-        ]),
-        docP('The server checks everything again. Themes can only change plain colors. Skins can’t use `@import` or outside links, and add-ons are limited to 200 KB. Extension files must be real `.crx` or `.zip` files, up to 40 MB. Downloads are always sent as attachments.'),
-        docCall('warn', 'Everything staff publish is trusted by the people who install it, and extensions and add-ons can read the pages they run on. Publish only things you have checked. Pages opened through the proxy share District’s address, so keep staff sessions short and sign out when you’re done. Hosting District’s proxy on a separate domain is the strongest fix.'),
-        docCall('note', 'Staff passwords are kept scrambled in `data/staff.json`, and uploads live in `data/store`. Neither is ever committed to git. Back that folder up if you care about what’s in it.')
       ] },
     { id: 'faq', g: 'Reference', t: 'Troubleshooting', icon: 'i-life-buoy',
       lede: 'Fixes for the most common problems.',
@@ -389,6 +414,9 @@ function DOCS() {
           ['A site won’t load through the proxy', 'Try another **Proxy Engine** in Settings → Privacy (Scramjet, Ultraviolet or Rammerhead). If none of them work, use **Open without proxy** on the error screen, or turn **Use Proxy for Sites** off.'],
           ['Music, videos or sites say they need the server', 'Everything that goes through a proxy, plus the AI keys, comes from the District server. Start it with `npm start`, then open the address it prints.'],
           ['The games library looks smaller than it should', 'A few sources are read straight from GitHub, which can briefly rate-limit requests. **Refresh Game Libraries** in Settings → Games after a minute usually brings the rest back.'],
+          ['A pop-up says something isn’t working', 'That is Server Checks. It lists what failed and what it affects. Press **Check again** after a minute, or look at **Contact → Status and team**. If “Internet through the tunnel” fails, the server can’t reach the web, which usually means the host is blocking outgoing connections.'],
+          ['An extension’s button does nothing', 'Reload the extension from its right-click menu, then open a page in a **new tab**, since extensions only run on pages opened with Scramjet. Some extensions need parts of Chrome that Sapphire doesn’t have, and won’t work at all.'],
+          ['My own AI source says it can’t be reached', 'For a service on your own computer (Ollama, LM Studio), choose **Straight from this browser** and make sure it allows this site’s address (for Ollama, set `OLLAMA_ORIGINS`). For a service on the internet, choose **Through District’s tunnel** and check the address ends the way the service says, often in `/v1`.'],
           ['My shortcuts changed order on their own', 'A one-time update to District’s defaults re-sorted lists that were still in the old default order. A custom order you’d already made is left alone.']
         ])
       ] }
@@ -415,7 +443,7 @@ function buildDocs() {
     });
     el.docLinks.append(sec);
   });
-  el.docMenu.replaceChildren(svg('i-list'));
+  el.docMenu.replaceChildren(svg('i-list')); ['thumbs-up', 'thumbs-down', 'pencil', 'message-circle', 'check'].forEach(luSym);
 
   /* navigation */
   function go(id, find) {
@@ -429,7 +457,7 @@ function buildDocs() {
     el.docTitle.textContent = p.t; el.docLede.replaceChildren(docInline(p.lede));
     el.docInner.replaceChildren(p.root);
     el.docInner.querySelectorAll('details[open]').forEach(d => { d.open = false; });
-    pager(p); toc(p);
+    pager(p); toc(p); vote(p);
     el.docArticle.style.animation = 'none'; void el.docArticle.offsetWidth; el.docArticle.style.animation = '';
     el.docMain.scrollTop = 0; lockUntil = 0; spy();
     el.docNav.classList.remove('open'); el.docMenu.setAttribute('aria-expanded', 'false');
@@ -445,6 +473,13 @@ function buildDocs() {
       b.addEventListener('click', () => go(q.id)); return b;
     };
     el.docPager.replaceChildren(...[pages[i - 1] && mkPg(pages[i - 1], 'prev'), pages[i + 1] && mkPg(pages[i + 1], 'next')].filter(Boolean));
+  }
+  function vote(p) {
+    const q = mk('span'), yes = mk('button', 'btn sm'), no = mk('button', 'btn sm');
+    q.textContent = 'Was this page helpful?'; yes.type = no.type = 'button'; yes.append(svg('i-thumbs-up'), 'Yes'); no.append(svg('i-thumbs-down'), 'No');
+    yes.addEventListener('click', () => { const t = mk('span', 'dx-thanks'); t.append(svg('i-check'), 'Thanks for letting us know.'); el.docVote.replaceChildren(t); });
+    no.addEventListener('click', () => { ctPrefill = { kind: 'idea', text: 'About the docs page “' + p.t + '”: ' }; openInternal(CONTACT_URL); });
+    el.docVote.replaceChildren(q, yes, no);
   }
   function toc(p) {
     const hs = [...p.root.querySelectorAll('h2,h3')]; tocItems = [];
@@ -468,7 +503,8 @@ function buildDocs() {
     if (m.scrollTop + m.clientHeight >= m.scrollHeight - 4) on = tocItems[tocItems.length - 1];
     tocItems.forEach(x => { if (x === on) x.b.setAttribute('aria-current', 'true'); else x.b.removeAttribute('aria-current'); });
   }
-  el.docMain.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(spy); });
+  const prog = () => { const m = el.docMain; el.docProg.style.transform = 'scaleX(' + (m.scrollTop / Math.max(1, m.scrollHeight - m.clientHeight)).toFixed(3) + ')'; };
+  el.docMain.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { spy(); prog(); }); });
   if (window.ResizeObserver) new ResizeObserver(() => spy()).observe(el.docMain);
 
   /* search */
@@ -550,6 +586,9 @@ function buildDocs() {
   el.docClear.addEventListener('click', () => { clearSearch(); el.docFilter.focus(); });
   el.docMenu.addEventListener('click', () => { const on = el.docNav.classList.toggle('open'); el.docMenu.setAttribute('aria-expanded', on); });
   el.docContact.addEventListener('click', () => openInternal(CONTACT_URL));
+  el.docAsk.addEventListener('click', () => { ctPrefill = { kind: 'question', text: cur ? 'About the docs page “' + cur.t + '”: ' : '' }; openInternal(CONTACT_URL); });
+  el.docEdit.prepend(svg('i-pencil')); el.docEdit.addEventListener('click', () => openLinkInTab('https://github.com/nineloavesstudios-hash/District/blob/main/public/js/06-docs.js'));
+  el.docAsk.prepend(svg('i-message-circle'));
 
   go('overview');
 }

@@ -344,9 +344,14 @@ async function gmLoad() {
   const G = gmCur, vs = gmVs(G), v = vs[gmVer] || vs[0], my = ++gmRun, fr = el.gmFrame;
   clearTimeout(gmTimer); gmLoadUi(true, 'Fetching game…', 20);
   if (gmBlob) { URL.revokeObjectURL(gmBlob); gmBlob = ''; } gmHtml = '';
-  let src = v.url;
+  let src = v.url, loose = !!v.swf;
   try {
-    if (v.swf) { gmHtml = swfDoc(v.url, G.name); gmBlob = URL.createObjectURL(new Blob([gmHtml], { type: 'text/html' })); src = gmBlob; gmLoadUi(true, 'Starting Flash player…', 60); }
+    if (v.url.startsWith('mine:')) {
+      const o = await cgOpen(v.url.slice(5).split('/')[0], G.name); if (my !== gmRun) return;
+      if (o.html) { loose = /ruffle-player/.test(o.html); gmHtml = o.html; gmBlob = URL.createObjectURL(new Blob([o.html], { type: 'text/html' })); src = gmBlob; gmLoadUi(true, 'Starting game…', 70); }
+      else { src = o.url; try { const r = await DP.fetch(o.url); if (!r.ok) throw new Error('HTTP ' + r.status); const html = injectBase(await r.text(), o.url, false); if (my !== gmRun) return; gmHtml = html; gmBlob = URL.createObjectURL(new Blob([html], { type: 'text/html' })); src = gmBlob; gmLoadUi(true, 'Starting game…', 70); } catch { if (my !== gmRun) return; gmLoadUi(true, 'Opening the game directly…', 60); } }
+    }
+    else if (v.swf) { gmHtml = swfDoc(v.url, G.name); gmBlob = URL.createObjectURL(new Blob([gmHtml], { type: 'text/html' })); src = gmBlob; gmLoadUi(true, 'Starting Flash player…', 60); }
     else if (v.px) {
       const mb = n => (n / 1048576).toFixed(1) + ' MB';
       let blob; try { blob = await scratchGet(v, (got, total) => { if (my === gmRun) gmLoadUi(true, 'Downloading the game… ' + mb(got) + (total ? ' of ' + mb(total) : ''), total ? 20 + Math.round(got / total * 50) : 40); }); }
@@ -365,7 +370,7 @@ async function gmLoad() {
     }
   } catch { if (my !== gmRun) return; gmLoadUi(true, 'That game couldn’t be started. Try another source, or open it in a cloaked window.'); return; }
   fr.setAttribute('allow', 'fullscreen; gamepad; autoplay; clipboard-write');
-  if (prefs.gamesSaves || v.swf) fr.removeAttribute('sandbox');
+  if (prefs.gamesSaves || loose) fr.removeAttribute('sandbox');
   else fr.setAttribute('sandbox', 'allow-scripts ' + (v.px ? 'allow-same-origin ' : '') + 'allow-pointer-lock allow-popups allow-forms allow-modals allow-downloads allow-orientation-lock allow-presentation');
   fr.onload = () => { if (my === gmRun && fr.src !== 'about:blank') { clearTimeout(gmTimer); gmLoadUi(false, '', 100); } };
   fr.src = src;

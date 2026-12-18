@@ -16,11 +16,6 @@ console.log(`  ${fs.existsSync(path.join(root, '.env')) ? 'OK  ' : 'INFO'}   ${f
 say(fs.existsSync(path.join(root, 'public', 'vendor', 'sapphire.js')), 'The browser-extension engine is built', 'Run:  npm install   (or: node scripts/build-sapphire.mjs)');
 say(fs.existsSync(path.join(root, 'node_modules', 'rammerhead')), 'Rammerhead is installed', 'Optional. If it failed to install, the other two proxies still work.');
 
-{
-  let staff = 0; try { staff = (JSON.parse(fs.readFileSync(path.join(process.env.DISTRICT_DATA_DIR || path.join(root, 'data'), 'staff.json'), 'utf8')).users || []).length; } catch { /* none yet */ }
-  console.log(`  INFO   ${staff ? staff + ' Web Store staff account(s)' : 'No Web Store staff accounts yet. To let someone upload to the Web Store, run:  npm run staff -- add <name>'}`);
-}
-
 const free = (port) => new Promise((resolve) => {
   const s = net.createServer().once('error', () => resolve(false)).once('listening', () => s.close(() => resolve(true)));
   s.listen(port, '127.0.0.1');

@@ -107,24 +107,24 @@ async function fetchServerModels() {
 const localInstalled = new Set(store.get('district.ai.local', []));
 function setModels(hosted) {
   aiRaw = hosted;
-  const rank = m => { const k = AI_RANK.findIndex(re => re.test(m.raw)); return k < 0 ? 99 : k; }, po = ['srv-groq', 'srv-gemini', 'srv-openrouter', 'groq', 'cloudflare', 'nvidia'];
+  const rank = m => { const k = AI_RANK.findIndex(re => re.test(m.raw)); return k < 0 ? 99 : k; }, po = ['srv-groq', 'srv-gemini', 'srv-openrouter', ...cusList.map(cusProv), 'groq', 'cloudflare', 'nvidia'];
   const seen = new Set();
-  aiModels = [...hosted.filter(m => !seen.has(m.id) && seen.add(m.id)).sort((a, b) => po.indexOf(a.provider) - po.indexOf(b.provider) || rank(a) - rank(b) || a.name.localeCompare(b.name)), ...LOCAL_MODELS]
+  aiModels = [...hosted.filter(m => !seen.has(m.id) && seen.add(m.id) && (!/^cus-/.test(m.provider) || cusGet(m.provider))).sort((a, b) => po.indexOf(a.provider) - po.indexOf(b.provider) || rank(a) - rank(b) || a.name.localeCompare(b.name)), ...LOCAL_MODELS]
     .map(m => ({ ...m, logo: logoFor(m.raw, m.owner) || (m.local ? 'hf' : '') }));
-  if (aiReady) { aiModelMenu.paint(); paintTools(); const n = aiModels.filter(m => !m.local).length; el.aiSub.textContent = n ? n + ' models ready. Pick one below.' : 'On-device models are ready. Hosted models are loading.'; }
+  if (aiReady) { aiModelMenu.paint(); paintTools(); const n = aiModels.filter(m => !m.local).length; el.aiSub.textContent = n ? n + (n === 1 ? ' model' : ' models') + ' ready. Pick one below.' : 'On-device models are ready. Hosted models are loading.'; }
 }
 function setStatus(st, text, tip) { el.aiStatus.dataset.s = st; el.aiStatus.lastChild.textContent = text; el.aiStatus.title = tip || 'Check connection'; }
 async function loadModels() {
   const c = store.get('district.ai.models2', null);
   setModels(c && Array.isArray(c.list) ? c.list : []);
   setStatus('wait', 'Connecting…');
-  const res = await Promise.allSettled([...Object.keys(AI_WORKERS).map(fetchProvider), fetchServerModels()]), list = res.flatMap(r => r.status === 'fulfilled' ? r.value : []);
+  const res = await Promise.allSettled([...Object.keys(AI_WORKERS).map(fetchProvider), fetchServerModels(), fetchCustomModels()]), list = res.flatMap(r => r.status === 'fulfilled' ? r.value : []);
   if (list.length) { store.set('district.ai.models2', { t: Date.now(), list }); setModels(list); setStatus('ok', 'Connected', list.length + ' models available. Click to refresh.'); }
   else setStatus('bad', 'Can’t reach the AI servers', 'Check your connection. Click to retry.');
 }
 async function aiTest() {
   toast('Testing the connection…');
-  const keys = [...Object.keys(AI_WORKERS), 'server'], res = await Promise.allSettled([...Object.keys(AI_WORKERS).map(fetchProvider), fetchServerModels()]);
+  const own = cusList.filter(s => !s.off), keys = [...Object.keys(AI_WORKERS), 'server', ...own.map(cusProv)], res = await Promise.allSettled([...Object.keys(AI_WORKERS).map(fetchProvider), fetchServerModels(), ...own.map(cusModels)]);
   const ok = keys.filter((k, i) => res[i].status === 'fulfilled' && res[i].value.length).map(k => k === 'server' ? 'the District server' : AI_PROV[k]);
   toast(ok.length ? 'Connected to ' + ok.join(', ') + '.' : 'Couldn’t reach any of the AI servers.');
 }
@@ -156,7 +156,7 @@ function aiModelPicker(wrap) {
     }) : [Object.assign(mk('p', 'pk-none'), { textContent: 'No models match that.' })]));
   };
   const paintTabs = () => {
-    const have = ['all', ...['srv-groq', 'srv-gemini', 'srv-openrouter', 'groq', 'cloudflare', 'nvidia', 'local'].filter(p => aiModels.some(x => x.provider === p))];
+    const have = ['all', ...['srv-groq', 'srv-gemini', 'srv-openrouter', ...cusList.map(cusProv), 'groq', 'cloudflare', 'nvidia', 'local'].filter(p => aiModels.some(x => x.provider === p))];
     tabs.replaceChildren(...have.map(p => { const t = mk('button', 'pk-tab'); t.type = 'button'; t.textContent = p === 'all' ? 'All' : /^srv-/.test(p) ? 'My ' + AI_PROV[p].split(' ')[0] : AI_PROV[p]; t.setAttribute('aria-pressed', p === tab); t.addEventListener('click', () => { tab = p; paintTabs(); paintList(); }); return t; }));
   };
   const paint = () => {
@@ -445,6 +445,7 @@ async function aiRun(chat, back = 2) {
   try {
     if (M.provider === 'local') await localRun(M, msgs, add, sig, am);
     else if (isSrv(M)) await serverRun(M, msgs, add, sig, am);
+    else if (/^cus-/.test(M.provider)) await customRun(M, msgs, add, sig, am);
     else if (M.provider === 'nvidia') await nvidiaRun(M, msgs, add, sig, am);
     else await plainRun(M, msgs, add, sig);
     if (!am.content.trim() && !sig.aborted) am.content = '(The model returned an empty reply.)';

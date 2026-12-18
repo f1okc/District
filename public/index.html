@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>District</title>
 <link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
 <svg class="sprite" id="sprite" aria-hidden="true">
@@ -128,7 +129,7 @@
     </div>
   </div>
 
-  <header class="top">
+  <header class="top" id="topbar">
     <button class="icon-btn" id="back" type="button" aria-label="Back" disabled><svg class="i s"><use href="#s-left"/></svg></button>
     <button class="icon-btn opt" id="fwd" type="button" aria-label="Forward" disabled><svg class="i s"><use href="#s-right"/></svg></button>
     <button class="icon-btn opt" id="reload" type="button" aria-label="Reload" disabled><svg class="i s"><use href="#s-reload"/></svg></button>
@@ -138,8 +139,11 @@
       <input id="omni" type="search" aria-label="Search or enter a URL" autocapitalize="off" spellcheck="false">
       <ul class="sugg" id="omni-sugg" role="listbox" hidden></ul>
     </form>
+    <div class="xbtns" id="xbtns" role="group" aria-label="Extension buttons"></div>
+    <button class="icon-btn" id="ext-btn" type="button" aria-label="Extensions" title="Extensions" aria-haspopup="dialog"><svg class="i s"><use href="#i-puzzle"/></svg></button>
     <div class="xslot" id="xslot"></div>
-    <div class="media" role="group" aria-label="Music player">
+    <div class="tslot" id="tslot" role="group" aria-label="Your toolbar buttons"></div>
+    <div class="media" id="media-bar" role="group" aria-label="Music player">
       <svg class="i s"><use href="#s-music"/></svg><img class="np-art" id="np-art" alt="" hidden><span id="now-playing">Nothing playing</span>
       <button class="icon-btn" id="m-prev" type="button" aria-label="Previous track"><svg class="i s"><use href="#s-prev"/></svg></button>
       <button class="icon-btn" id="m-play" type="button" aria-label="Play"><svg class="i s"><use href="#s-play"/></svg></button>
@@ -223,13 +227,18 @@
           </div>
         </aside>
         <div class="dx-main" id="doc-main">
+          <div class="dx-bar" id="doc-bar">
+            <nav class="dx-crumbs" id="doc-crumbs" aria-label="Breadcrumb"></nav>
+            <div class="dx-bar-r"><button class="btn sm" id="doc-ask" type="button">Ask a question</button><button class="btn sm" id="doc-edit" type="button">Edit on GitHub</button></div>
+            <i class="dx-prog" id="doc-prog" aria-hidden="true"></i>
+          </div>
           <div class="dx-wrap">
             <article class="dx-article" id="doc-article">
-              <nav class="dx-crumbs" id="doc-crumbs" aria-label="Breadcrumb"></nav>
               <h1 class="dx-title" id="doc-title"></h1>
               <p class="dx-lede" id="doc-lede"></p>
               <div class="doc-body" id="doc-inner"></div>
               <footer class="dx-foot">
+                <div class="dx-vote" id="doc-vote" role="group" aria-label="Was this page helpful?"></div>
                 <div class="dx-pager" id="doc-pager"></div>
                 <p class="dx-help">Can’t find what you need? <button type="button" id="doc-contact">Get in touch</button></p>
               </footer>
@@ -239,25 +248,7 @@
         </div>
       </div></div>
 
-      <div class="pane" id="contact-page" aria-label="Contact">
-        <div class="ab-main" id="ct-main"><div class="ct-inner">
-          <header class="ct-hero">
-            <span class="ct-eyebrow"><svg class="i s"><use href="#s-mail"/></svg>Contact</span>
-            <h1>Get in touch</h1>
-            <p>Questions, feedback or a bug to report? Here’s who makes District and the quickest ways to reach them.</p>
-            <div class="ct-cta">
-              <a class="cta" id="ct-mail" href="mailto:"><svg class="i s"><use href="#s-mail"/></svg>Email us</a>
-              <button class="btn" id="ct-copy" type="button"></button>
-            </div>
-          </header>
-          <h2 class="ct-h2">Find us online</h2>
-          <div class="ct-ways" id="ct-ways"></div>
-          <div class="ct-two">
-            <section class="ct-card"><h2>The team</h2><div class="ct-team" id="ct-team"></div></section>
-            <section class="ct-card"><h2>Need help using District?</h2><p>The docs cover tabs, games, music, privacy and more.</p><button class="btn" id="ct-docs" type="button"></button></section>
-          </div>
-        </div></div>
-      </div>
+      <div class="pane" id="contact-page" aria-label="Contact"><div class="exa" id="ct-app"></div></div>
 
       <div class="pane" id="settings-page" aria-label="Settings"><div class="sp-shell">
         <aside class="sp-nav">
@@ -288,7 +279,7 @@
           <div class="ab-two">
             <section class="ab-card"><h2>What’s new</h2>
               <ol class="ab-time">
-                <li><b>Quick links.</b> A new bar under the search with Web Store, Donations, Contact and Docs pages.</li>
+                <li><b>Quick links.</b> A new bar under the search with Extensions, Soundboard, Donations, Contact and Docs pages.</li>
                 <li><b>Game links.</b> Every game has its own address, like district://games/x8rr/fnaf.html.</li>
                 <li><b>Music.</b> Up to 20 song results, plus full artist pages with every song and album and each artist’s top songs.</li>
                 <li><b>YouTube.</b> Trending and categories skip live streams and stream replays.</li>
@@ -577,7 +568,10 @@
 <script src="/js/addons.js"></script>
 <script src="/js/extensions.js"></script>
 <script src="/js/13-extensions-page.js"></script>
-<script src="/js/14-store.js"></script>
+<script src="/js/15-toolbar.js"></script>
+<script src="/js/16-checks.js"></script>
+<script src="/js/17-welcome.js"></script>
+<script src="/js/18-custom.js"></script>
 <script src="/js/12-init.js"></script>
 </body>
 </html>

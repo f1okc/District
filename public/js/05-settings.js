@@ -3,12 +3,18 @@ const INTERNAL = 'district:settings', ABOUT = 'district:about', AI_URL = 'distri
 /* pages that aren't open yet, and the links to individual games */
 const GAMES_PFX = 'district:games/';
 const SOON = {
+  soundboard: ['Soundboard', 'i-audio-lines', 'Play sound effects and your own clips with one tap. This page isn’t open yet.', [
+    ['i-mouse-pointer-click', 'One tap', 'Tap a pad and the sound plays at once.'],
+    ['i-upload', 'Your own clips', 'Add sounds from your device. They stay on this device.'],
+    ['i-keyboard', 'Keyboard keys', 'Give every pad a key so you can play with both hands.'],
+    ['i-share-2', 'Share a board', 'Send a whole board to a friend with one link.']
+  ]],
   donations: ['Donations', 'i-hand-coins', 'Ways to support District will be listed here. This page isn’t open yet.']
 };
-/* pages District builds itself in JavaScript (see 13-extensions-page.js and 14-store.js) */
-const APP = { extensions: ['Extensions', 'i-puzzle'], webstore: ['Web Store', 'i-store'] };
+/* pages District builds itself in JavaScript (see 13-extensions-page.js) */
+const APP = { extensions: ['Extensions', 'i-puzzle'] };
 const APP_PAGES = {};
-const QUICK_META = { webstore: 'Web Store', extensions: 'Extensions', donations: 'Donations', contact: 'Contact', docs: 'Docs' };
+const QUICK_META = { extensions: 'Extensions', soundboard: 'Soundboard', donations: 'Donations', contact: 'Contact', docs: 'Docs' };
 const DOCS_URL = 'district:docs', CONTACT_URL = 'district:contact';
 const DISTRICT_PAGES = ['settings', 'about', 'ai', 'games', 'music', 'youtube', 'docs', 'contact', ...Object.keys(APP), ...Object.keys(SOON)];
 const isGameUrl = u => typeof u === 'string' && u.startsWith(GAMES_PFX);
@@ -24,7 +30,7 @@ function parseDistrict(v) {
 const THEMES = { gray: ['#c9ccd3', '#62666f', '#474a52'], indigo: ['#b9beff', '#4f5cec', '#7c4fe8'], sakura: ['#ffb4d2', '#d6336c', '#e0457f'], ocean: ['#9bdcff', '#0284c7', '#2563eb'], forest: ['#a7f3c0', '#15803d', '#0f766e'], sunset: ['#ffc59a', '#c2410c', '#be123c'], amber: ['#ffd98a', '#b45309', '#c2410c'] };
 const FONTS = { system: 'ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif', humanist: 'Optima,Candara,"Segoe UI",Seravek,"Gill Sans",sans-serif', geometric: '"Avenir Next",Avenir,Montserrat,"Century Gothic",Futura,sans-serif', rounded: 'ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",system-ui,sans-serif', serif: 'Georgia,"Times New Roman",serif', classic: 'Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif', mono: 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace', typewriter: '"Courier New",Courier,"Lucida Console",monospace', casual: '"Comic Sans MS","Chalkboard SE","Marker Felt","Segoe Print",cursive', condensed: '"Arial Narrow","Roboto Condensed","Helvetica Neue Condensed","Franklin Gothic Medium",sans-serif' };
 const SITE_TITLES = { classroom: 'Classroom', docs: 'Untitled document - Google Docs', drive: 'My Drive - Google Drive' };
-const PREF_DEFAULTS = { v: 2, theme: 'gray', font: 'system', bg: 'waves', navScale: '1', tabsBar: true, shortcuts: true, compact: false, incognito: false, siteTitle: 'default', startCloak: false, panic: false, panicKey: '', panicUrl: SAFE_URL, calm: false, noBm: false, aiAnim: true, aiSave: true, aiStats: true, aiEnter: true, closePrev: false, proxyOn: true, proxyEngine: 'auto', ytRegion: 'auto', accent: '', textSize: '1', corner: 'default', tileSize: 'md', searchW: 'md', wmStyle: 'gradient', crown: true, aiModeBtn: true, quickBar: true, tileLabels: true, userName: '', ytHistory: true, ytPlayer: 'direct', splashOn: true, loadAnim: true, musicRecent: true, exp: {}, cloakOn: false, cloakPct: 30, cloakMethod: 'blank', gamesSaves: false, gamesRecent: true, gamesAnim: true };
+const PREF_DEFAULTS = { v: 2, serverChecks: true, aiBtn: 'auto', aiBtnUrl: '', theme: 'gray', font: 'system', bg: 'waves', navScale: '1', tabsBar: true, shortcuts: true, compact: false, incognito: false, siteTitle: 'default', startCloak: false, panic: false, panicKey: '', panicUrl: SAFE_URL, calm: false, noBm: false, aiAnim: true, aiSave: true, aiStats: true, aiEnter: true, closePrev: false, proxyOn: true, proxyEngine: 'auto', ytRegion: 'auto', accent: '', textSize: '1', corner: 'default', tileSize: 'md', searchW: 'md', wmStyle: 'gradient', crown: true, aiModeBtn: true, quickBar: true, tileLabels: true, userName: '', ytHistory: true, ytPlayer: 'direct', splashOn: true, loadAnim: true, musicRecent: true, exp: {}, cloakOn: false, cloakPct: 30, cloakMethod: 'blank', gamesSaves: false, gamesRecent: true, gamesAnim: true };
 const saved0 = store.get('district.prefs', {});
 if (saved0 && typeof saved0 === 'object' && (!saved0.exp || typeof saved0.exp !== 'object')) saved0.exp = {};
 let prefs = { ...PREF_DEFAULTS, ...(saved0 && typeof saved0 === 'object' ? saved0 : {}) };
@@ -44,8 +50,10 @@ const SCHEMA = {
     { k: 'tileSize', t: 'Shortcut Size', d: 'The size of the shortcut tiles on the home page.', type: 'select', o: [['sm', 'Small'], ['md', 'Default'], ['lg', 'Large']] },
     { k: 'tileLabels', t: 'Shortcut Labels', d: 'Show names under the shortcut tiles.', type: 'toggle' },
     { k: 'searchW', t: 'Search Bar Width', d: 'How wide the home page search bar is.', type: 'select', o: [['sm', 'Narrow'], ['md', 'Default'], ['lg', 'Wide']] },
-    { k: 'aiModeBtn', t: 'AI Mode Button', d: 'Show the Google AI Mode button in the home page search bar.', type: 'toggle' },
-    { k: 'quickBar', t: 'Quick Links Bar', d: 'Show the Web Store, Extensions, Donations, Contact and Docs links under the home page search bar.', type: 'toggle' },
+    { k: 'aiModeBtn', t: 'AI Button', d: 'Show an AI button in the home page search bar. It opens the AI of your selected search engine: Google AI Mode, Bing Copilot, Duck.ai, Ask Brave, Vanish or Ecosia AI.', type: 'toggle' },
+    { k: 'aiBtn', t: 'AI Button Opens', d: 'Automatic follows your search engine. You can also pick one engine’s AI, District’s own AI page, or your own address.', type: 'select', o: [['auto', 'Automatic (selected engine)'], ...Object.entries(ENGINES).map(([k, g]) => [k, g.ai.label + ' (' + g.label + ')']), ['district', 'District AI page'], ['custom', 'My own address']] },
+    { k: 'aiBtnUrl', t: 'AI Button Address', d: 'Used when the button opens “My own address”. Put {q} where the search words should go, for example https://example.com/ask?q={q}.', type: 'text', ph: 'https://example.com/ask?q={q}' },
+    { k: 'quickBar', t: 'Quick Links Bar', d: 'Show the Extensions, Soundboard, Donations, Contact and Docs links under the home page search bar.', type: 'toggle' },
     { k: 'userName', t: 'Your Name', d: 'Used in greetings, like on the Music page, and in some home page lines.', type: 'name', ph: 'Optional' },
     { k: 'navScale', t: 'Navigation Scale', d: 'Scale the tabs and toolbar size globally.', type: 'select', o: [['0.9', '90%'], ['1', '100%'], ['1.1', '110%'], ['1.25', '125%']] },
     { k: 'tabsBar', t: 'Tabs Bar', d: 'Show the tabs bar, allowing you to open multiple pages when browsing.', type: 'toggle' },
@@ -62,6 +70,7 @@ const SCHEMA = {
     { k: 'panic', t: 'Panic Key', d: 'Enable a keyboard shortcut that instantly redirects to a safe page.', type: 'toggle' },
     { k: 'panicKey', t: 'Panic Shortcut', d: 'Click the box, then press the key that triggers the redirect. It works while focus is on District itself, not inside a loaded page.', type: 'key' },
     { k: 'panicUrl', t: 'Safe Page', d: 'Where the panic key sends you.', type: 'text', ph: SAFE_URL },
+    { k: 'serverChecks', t: 'Server Checks', d: 'When District opens, it checks in the background that everything it needs has loaded. If something is wrong, a pop-up tells you what and says a fix is in progress. See the results on the Contact page.', type: 'toggle' },
     { k: 'proxyOn', t: 'Use Proxy for Sites', d: 'Sites you open or type in, and Google and Bing results, load through the proxy so more of them can show inside District. Turn this off only if you want pages to load directly.', type: 'toggle' },
     { k: 'proxyEngine', t: 'Proxy Engine', d: 'Which proxy opens sites, search results and links. Automatic uses Scramjet, which is the best on modern sites. Ultraviolet is older and its makers have retired it, so some big sites load slowly or break there. Rammerhead needs two extra ports. If a site won’t load, try another engine.', type: 'select', o: [['auto', 'Automatic'], ['scramjet', 'Scramjet'], ['ultraviolet', 'Ultraviolet (older)'], ['rammerhead', 'Rammerhead']] },
     { k: 'closePrev', t: 'Close Prevention', d: 'Ask “Are you sure you would like to close this tab?” before this District tab is closed or reloaded. Your browser decides the exact wording of its prompt.', type: 'toggle' },
@@ -111,8 +120,7 @@ function applyPrefs() {
   r.style.fontSize = (Number(prefs.textSize) || 1) * 100 + '%'; r.dataset.corner = prefs.corner || 'default'; r.dataset.tile = prefs.tileSize || 'md'; r.dataset.sw = prefs.searchW || 'md'; r.dataset.wm = prefs.wmStyle || 'gradient';
   c.toggle('no-crown', prefs.crown === false); c.toggle('no-aimode', prefs.aiModeBtn === false); c.toggle('no-quick', prefs.quickBar === false); c.toggle('no-tilelabels', prefs.tileLabels === false);
   c.toggle('no-tabs', !prefs.tabsBar); c.toggle('no-tiles', !prefs.shortcuts); c.toggle('compact', !!prefs.compact); c.toggle('calm', !!prefs.calm); c.toggle('no-bm', !!prefs.noBm);
-  if (typeof stApplyTheme === 'function') stApplyTheme();   // a theme from the Web Store sits on top of the settings
-  refreshTitle();
+  refreshTitle(); if (typeof paintAiBtn === 'function') paintAiBtn();
 }
 
 /* text cloaking: look-alike Unicode swaps on District's own screens */
@@ -250,44 +258,49 @@ function toggleExt(id, on) { extState.off = on ? extState.off.filter(x => x !== 
 function renderExtCards() {
   if (!extCardsEl) return;
   extCardsEl.replaceChildren(...EXT_CATALOG.map(x => {
-    const inst = extState.installed.includes(x.id), c = mk('div', 'xcard' + (inst ? ' on' : '')), ic = mk('div', 'xic'), tx = mk('div', 'xtx'), b = mk('b'), p = mk('p'), act = mk('div', 'xact'), bt = mk('button', inst ? 'btn' : 'cta sm');
-    ic.append(svg(x.icon)); b.textContent = x.name; p.textContent = x.desc; tx.append(b, p);
+    const inst = extState.installed.includes(x.id), c = mk('article', 'exa-card' + (inst ? ' on' : '')), ic = mk('div', 'exa-ic glyph'), tx = mk('div', 'exa-tx'), b = mk('b'), p = mk('p'), foot = mk('div', 'exa-foot'), tag = mk('span', 'exa-tag'), bt = mk('button', inst ? 'btn' : 'cta sm'), end = mk('div', 'exa-end');
+    ic.append(svg(x.icon)); b.textContent = x.name; p.textContent = x.desc; tx.append(b, p); tag.textContent = x.js ? 'Toolbar' : 'Changes how District looks';
     bt.type = 'button'; bt.textContent = inst ? 'Uninstall' : 'Install'; bt.addEventListener('click', () => inst ? uninstallExt(x.id) : installExt(x.id));
-    if (inst) act.append(toggleNode(isOn(x.id), v => toggleExt(x.id, v), x.name + ' on or off'));
-    act.append(bt); c.append(ic, tx, act); c.dataset.s = (x.name + ' ' + x.desc).toLowerCase(); return c;
+    if (inst) end.append(toggleNode(isOn(x.id), v => toggleExt(x.id, v), x.name + ' on or off'));
+    end.append(bt); foot.append(tag, end); c.append(ic, tx, foot); c.dataset.s = (x.name + ' ' + x.desc).toLowerCase(); return c;
   }));
 }
-/* extensions panel (opened from the three-dot menu) */
+/* extensions menu (the puzzle button, or Extensions in the three-dot menu) */
 function paintExtPanel() {
-  const items = [
+  const h = mk('div', 'xp-h'), t = mk('b'), mg = mk('button', 'icon-btn'); t.textContent = 'Extensions';
+  mg.type = 'button'; mg.title = 'Manage extensions'; mg.setAttribute('aria-label', 'Manage extensions'); mg.append(svg('s-gear')); mg.addEventListener('click', () => { closeExtPanel(); openInternal('district:extensions'); }); h.append(t, mg);
+  const list = mk('div', 'xp-l'), group = (title, nodes) => { if (!nodes.length) return; const g = mk('div', 'xp-g'); g.textContent = title; list.append(g, ...nodes); };
+  const icon = (img, name, sym) => { const ic = mk('div', 'xic'); if (img) { const im = mk('img'); im.alt = ''; im.draggable = false; im.onerror = () => { im.remove(); ic.append(svg(sym)); }; im.src = img; ic.append(im); } else ic.append(svg(sym)); return ic; };
+  const bx = BX.list().map(x => {
+    const r = mk('div', 'xp-r' + (x.enabled ? '' : ' off')), main = mk('button', 'xp-main'), tx = mk('div', 'xtx'), b = mk('b'), p = mk('p'), pin = mk('button', 'icon-btn xp-pin'), on = BX.pinned(x);
+    b.textContent = x.name; p.textContent = x.enabled ? (x.title && x.title !== x.name ? x.title : x.description || 'Browser extension') : 'Turned off'; tx.append(b, p);
+    main.type = 'button'; main.disabled = !x.enabled; main.append(icon(BX.iconOf(x.iconUrl), x.name, 's-puzzle'), tx);
+    if (x.badgeText) { const bd = mk('span', 'xb-badge in'); bd.textContent = String(x.badgeText).slice(0, 4); if (x.badgeColor) bd.style.background = x.badgeColor; main.append(bd); }
+    main.addEventListener('click', () => { closeExtPanel(); BX.click(x, el.extBtn.hidden ? el.menuBtn : el.extBtn); });
+    pin.type = 'button'; pin.title = on ? 'Unpin from the toolbar' : 'Pin to the toolbar'; pin.setAttribute('aria-label', pin.title); pin.setAttribute('aria-pressed', on); pin.disabled = !x.enabled; luSym('pin'); pin.append(svg('i-pin'));
+    pin.addEventListener('click', () => BX.setPinned(x.id, !on));
+    r.append(main, pin, toggleNode(x.enabled, v => BX.setEnabled(x.id, v).catch(() => toast('That didn’t work.')), x.name + ' on or off')); return r;
+  });
+  const own = [
     ...EXT_CATALOG.filter(x => extState.installed.includes(x.id)).map(x => ({ name: x.name, icon: x.icon, desc: x.desc, on: isOn(x.id), set: v => toggleExt(x.id, v) })),
     ...exts.map(x => ({ name: x.name, icon: 's-code', desc: 'Custom CSS', on: x.on, set: v => { x.on = v; panelBusy = true; saveExts(); panelBusy = false; } })),
-    ...addons.map(x => ({ name: x.name, icon: 's-code', desc: x.kind === 'css' ? 'Site style' : 'Site script', on: x.on, set: v => { x.on = v; store.set('district.addons', addons); } })),
-    ...BX.list().map(x => ({ name: x.name, icon: 's-puzzle', img: BX.iconOf(x.iconUrl), desc: x.description || 'Browser extension', on: x.enabled, set: v => BX.setEnabled(x.id, v).then(paintExtPanel).catch(() => toast('That didn’t work.')), open: x.hasPopup || x.actionEnabled ? () => { closeExtPanel(); BX.click(x); } : null }))
-  ];
-  const h = mk('div', 'xp-h'), t = mk('b'), n = mk('span');
-  t.textContent = 'Extensions'; n.textContent = items.filter(i => i.on).length + ' of ' + items.length + ' on'; h.append(t, n);
-  const list = mk('div', 'xp-l');
-  if (!items.length) { const e = mk('p', 'xp-e'); e.textContent = 'No extensions installed yet.'; list.append(e); }
-  items.forEach(it => {
-    const r = mk('div', 'xp-r'), ic = mk('div', 'xic'), tx = mk('div', 'xtx'), b = mk('b'), p = mk('p');
-    if (it.img) { const im = mk('img'); im.alt = ''; im.src = it.img; im.onerror = () => { im.remove(); ic.append(svg(it.icon)); }; ic.append(im); } else ic.append(svg(it.icon));
-    b.textContent = it.name; p.textContent = it.desc; tx.append(b, p);
-    r.append(ic, tx); if (it.open && it.on) r.append(btn('Open', it.open)); r.append(toggleNode(it.on, it.set, it.name + ' on or off')); list.append(r);
-  });
-  const f = mk('button', 'btn'); f.type = 'button'; f.textContent = 'Manage extensions';
+    ...addons.map(x => ({ name: x.name, icon: 's-code', desc: x.kind === 'css' ? 'Site style' : 'Site script', on: x.on, set: v => { x.on = v; store.set('district.addons', addons); } }))
+  ].map(it => { const r = mk('div', 'xp-r'), main = mk('div', 'xp-main'), tx = mk('div', 'xtx'), b = mk('b'), p = mk('p'); b.textContent = it.name; p.textContent = it.desc; tx.append(b, p); main.append(icon(null, it.name, it.icon), tx); r.append(main, toggleNode(it.on, it.set, it.name + ' on or off')); return r; });
+  group('Browser extensions', bx); group('District extras', own);
+  if (!bx.length && !own.length) { const e = mk('div', 'xp-e'), p = mk('p'); p.textContent = 'No extensions yet. Find some on the Extensions page.'; e.append(p); list.append(e); }
+  const f = mk('button', 'btn'); f.type = 'button'; f.append(svg('s-search'), 'Find extensions');
   f.addEventListener('click', () => { closeExtPanel(); openInternal('district:extensions'); });
   el.xpanel.replaceChildren(h, list, f);
 }
 function openExtPanel() {
   paintExtPanel();
   if (BX.has()) BX.ready().then(() => { if (!el.xpanel.hidden) paintExtPanel(); }).catch(() => {});
-  const r = el.menuBtn.getBoundingClientRect();
-  Object.assign(el.xpanel.style, { top: r.bottom + 8 + 'px', right: Math.max(8, innerWidth - r.right) + 'px' });
+  const at = el.extBtn && !el.extBtn.hidden ? el.extBtn : el.menuBtn, r = at.getBoundingClientRect();
+  Object.assign(el.xpanel.style, { top: r.bottom + 8 + 'px', right: Math.max(8, innerWidth - r.right - 8) + 'px' });
   el.xpanel.hidden = false;
 }
 function closeExtPanel() { el.xpanel.hidden = true; }
-document.addEventListener('pointerdown', e => { if (!el.xpanel.hidden && !e.target.closest('#xpanel,#app-menu,#menu-btn')) closeExtPanel(); });
+document.addEventListener('pointerdown', e => { if (!el.xpanel.hidden && !e.target.closest('#xpanel,#app-menu,#menu-btn,#ext-btn')) closeExtPanel(); });
 
 /* settings page builder */
 const mk = (tag, cls) => { const n = document.createElement(tag); if (cls) n.className = cls; return n; };
@@ -432,9 +445,11 @@ function localManager() {
       try { await localLoad(M, pct => { bt.textContent = pct + '%'; }); toast(M.name + ' is ready.'); } catch (e) { toast('Couldn’t download ' + M.name + '. ' + (e.message || '')); }
       paint(); aiReady && aiModelMenu.paint();
     });
-    r.append(ic, tx, bt); return r;
+    r.append(ic, tx, bt);
+    if (M.custom && !inst) { const fg = mk('button', 'btn'); fg.type = 'button'; fg.textContent = 'Forget'; fg.addEventListener('click', () => { LOCAL_MODELS.splice(LOCAL_MODELS.indexOf(M), 1); clmSave(); paint(); if (typeof setModels === 'function') setModels(aiRaw || []); toast(M.name + ' removed from the list.'); }); r.append(fg); }
+    return r;
   }));
-  paint(); return box;
+  box._paint = paint; paint(); return box;
 }
 const CREDITS = [
   { t: 'Design', i: 'i-palette', c: [

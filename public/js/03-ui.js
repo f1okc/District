@@ -25,14 +25,71 @@ function setEngine(id) {
   defEngine = cur.engine = id; store.set('district.engine', id);
   const e = entry(); if (e.q) search(e.q); else paintEngine();
 }
+/* The AI button opens the AI that belongs to the selected search engine (Google AI Mode, Bing Copilot, Duck.ai, Ask Brave, ...).
+   Settings can point it at another engine, at District's own AI page, or at an address of your own ({q} is replaced by what you typed). */
+function aiTarget(q) {
+  const src = prefs.aiBtn || 'auto', id = ENGINES[src] ? src : (cur ? cur.engine : defEngine), g = ENGINES[id];
+  if (src === 'district') return { internal: AI_URL };
+  if (src === 'custom') {
+    const t = String(prefs.aiBtnUrl || '').trim(), u = t && normUrl(t.replace('{q}', q ? enc(q) : ''));
+    if (u) return { url: u, label: hostOf(u) + (q ? ': ' + q : '') };
+  }
+  return { url: g.ai.url(q), engine: id, q: q || g.ai.label, label: g.ai.label + (q ? ': ' + q : '') };
+}
+function aiBtnName() {
+  const src = prefs.aiBtn || 'auto';
+  if (src === 'district') return 'AI';
+  if (src === 'custom' && String(prefs.aiBtnUrl || '').trim()) return 'AI';
+  return ENGINES[ENGINES[src] ? src : (cur ? cur.engine : defEngine)].ai.label;
+}
+function paintAiBtn() {
+  const n = aiBtnName(), t = n === 'AI' ? (prefs.aiBtn === 'district' ? 'Ask District’s AI' : 'Ask the AI') : 'Ask ' + n + ' (the AI of the selected search engine)';
+  const sp = el.aiMode.querySelector('span'); if (sp) sp.textContent = n; el.aiMode.title = t; el.aiMode.setAttribute('aria-label', t);
+}
 function paintEngine() {
-  const id = cur ? cur.engine : defEngine, g = ENGINES[id];
+  const id = cur ? cur.engine : defEngine, g = ENGINES[id]; paintAiBtn();
   $$('.engbtn .cur use').forEach(u => u.setAttribute('href', '#' + g.logo));
   $$('.engbtn').forEach(b => b.setAttribute('aria-label', 'Search engine: ' + g.label + '. Change'));
   $$('.engopt').forEach(o => o.setAttribute('aria-checked', o.dataset.engine === id));
   el.q.placeholder = 'Search ' + g.label + ' or type URL…';
 }
 document.addEventListener('click', e => { if (!e.target.closest('.eng-wrap')) closeMenus(); });
+
+/* The engines' own icons. Each one is fetched once through the tunnel, kept as a small PNG in this browser, and swapped into the
+   sprite, so every place that shows the engine (menu, address bar, tabs) updates at once. Until then a letter badge stands in. */
+const engineIcons = (() => {
+  const KEY = 'district.engineIcons', saved = store.get(KEY, {}) || {};
+  const ids = () => Object.keys(ENGINES).filter(id => { const sy = document.getElementById(ENGINES[id].logo); return sy && (sy.querySelector('text') || sy.dataset.real); });
+  const put = (id, data) => { const sy = document.getElementById(ENGINES[id].logo); if (!sy || !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(data)) return false; sy.innerHTML = '<image href="' + data + '" width="64" height="64"/>'; sy.dataset.real = '1'; return true; };
+  const sources = host => ['https://icons.duckduckgo.com/ip3/' + host + '.ico', 'https://www.google.com/s2/favicons?domain=' + host + '&sz=128', 'https://' + host + '/favicon.ico'];
+  async function png(blob) {
+    const bmp = await createImageBitmap(blob); if (bmp.width < 12 || bmp.height < 12) throw new Error('too small');
+    const c = document.createElement('canvas'); c.width = c.height = 64; const k = Math.min(64 / bmp.width, 64 / bmp.height);
+    c.getContext('2d').drawImage(bmp, (64 - bmp.width * k) / 2, (64 - bmp.height * k) / 2, bmp.width * k, bmp.height * k); return c.toDataURL('image/png');
+  }
+  async function grab(id) {
+    for (const u of sources(ENGINES[id].host)) {
+      try {
+        const ac = new AbortController(), t = setTimeout(() => ac.abort(), 9000);
+        const r = await DP.fetch(u, { signal: ac.signal }); clearTimeout(t); if (!r.ok) continue;
+        const b = await r.blob(); if (b.size < 100 || b.size > 300000) continue; return await png(b);
+      } catch { /* try the next place */ }
+    }
+    return null;
+  }
+  const show = () => Object.keys(saved).forEach(id => { if (ENGINES[id] && typeof saved[id] === 'string') put(id, saved[id]); });
+  return {
+    show,
+    async boot() {
+      const need = ids().filter(id => !saved[id]); if (!need.length) return;
+      const tried = store.get(KEY + '.tried', 0); if (Date.now() - tried < 6 * 3600e3) return;   // don't hammer a blocked service on every load
+      store.set(KEY + '.tried', Date.now());
+      for (const id of need) { const d = await grab(id); if (d && put(id, d)) { saved[id] = d; store.set(KEY, saved); } }
+    }
+  };
+})();
+engineIcons.show();
+
 
 /* Recent searches + live suggestions. Typed text goes only to the chosen engine's own suggestion service (Startpage uses Google's), through the proxy. */
 let recent = store.get('district.history', []).filter(h => typeof h === 'string').slice(0, CONFIG.historyLimit);

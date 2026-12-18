@@ -104,10 +104,10 @@ function search(raw) {
   if (!finePointer()) { el.q.blur(); el.omni.blur(); }
 }
 el.aiMode.addEventListener('click', () => {
-  const q = el.q.value.trim();
+  const q = el.q.value.trim(), t = aiTarget(q);
   hideSugg(); showMsg('');
-  goTo({ url: 'https://www.google.com/search?udm=50' + (q ? '&q=' + enc(q) : ''), q: q || 'AI Mode', engine: 'google', label: 'AI Mode' + (q ? ': ' + q : '') });
-  el.q.value = ''; el.clear.hidden = true; cur.draft = '';
+  if (t.internal) openInternal(t.internal); else goTo({ url: t.url, q: t.q, engine: t.engine, label: t.label });
+  el.q.value = ''; el.clear.hidden = true; if (cur) cur.draft = '';
 });
 function goHome() { goTo({ url: '' }); if (finePointer()) el.q.focus({ preventScroll: true }); }
 function step(d) { const i = cur.i + d; if (i >= 0 && i < cur.entries.length) { cur.i = i; render(); } }
@@ -184,6 +184,7 @@ function render() {
   if (!tabs.some(t => t.entries[t.i].url === YOUTUBE_URL)) ytStop();
   Object.keys(APP).forEach(pg => { if (visUrl('district:' + pg)) appShow(pg); });
   if (visUrl(ABOUT)) aboutShow();
+  if (visUrl(CONTACT_URL) && APP_PAGES.contact) APP_PAGES.contact.show();
   if (visUrl(INTERNAL)) { syncSettings(); renderHist(); requestAnimationFrame(() => el.spMain.dispatchEvent(new Event('scroll'))); }
   showChip(fresh); syncProgress();
   omniShow(e, internal);

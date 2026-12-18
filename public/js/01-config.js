@@ -8,14 +8,16 @@ const IN_CLOAK = window.name === 'district-cloaked' || window.self !== window.to
 const CONFIG = { name: 'District', historyLimit: 8, maxTabs: 20, maxShortcuts: 10 };
 const enc = encodeURIComponent;
 /* web: the results page. hint: the engine's own suggestion service (hintFrom reads its reply). Startpage shows Google's results, so it asks Google for hints.
-   Every one of these requests goes through the proxy tunnel. The logos for the last four are plain letter badges, not the companies' own artwork. */
+   Every one of these requests goes through the proxy tunnel.
+   host: where the engine's own icon is fetched from (see 03-ui.js, engineIcons). The letter badges in the sprite are only a stand-in until it arrives.
+   ai: the engine's own AI. label is the button text, url(q) the address ({q} may be empty). Engines are named by what they call it themselves. */
 const ENGINES = {
-  google: { label: 'Google', sub: 'Most Results', logo: 'l-google', web: q => 'https://www.google.com/search?q=' + enc(q), hint: q => 'https://suggestqueries.google.com/complete/search?client=firefox&q=' + enc(q) },
-  duckduckgo: { label: 'DuckDuckGo', sub: 'Private, Bing-Backed', logo: 'l-ddg', web: q => 'https://duckduckgo.com/?q=' + enc(q), hint: q => 'https://duckduckgo.com/ac/?type=list&q=' + enc(q) },
-  bing: { label: 'Bing', sub: 'Microsoft', logo: 'l-bing', web: q => 'https://www.bing.com/search?q=' + enc(q), hint: q => 'https://api.bing.com/osjson.aspx?query=' + enc(q) },
-  brave: { label: 'Brave', sub: 'Independent Index', logo: 'l-brave', web: q => 'https://search.brave.com/search?q=' + enc(q), hint: q => 'https://search.brave.com/api/suggest?q=' + enc(q) },
-  startpage: { label: 'Startpage', sub: 'Google Results, No Tracking', logo: 'l-startpage', web: q => 'https://www.startpage.com/sp/search?query=' + enc(q), hint: q => 'https://suggestqueries.google.com/complete/search?client=firefox&q=' + enc(q) },
-  ecosia: { label: 'Ecosia', sub: 'Plants Trees', logo: 'l-ecosia', web: q => 'https://www.ecosia.org/search?q=' + enc(q), hint: q => 'https://ac.ecosia.org/autocomplete?type=list&q=' + enc(q) }
+  google: { label: 'Google', sub: 'Most Results', logo: 'l-google', host: 'www.google.com', ai: { label: 'AI Mode', url: q => 'https://www.google.com/search?udm=50' + (q ? '&q=' + enc(q) : '') }, web: q => 'https://www.google.com/search?q=' + enc(q), hint: q => 'https://suggestqueries.google.com/complete/search?client=firefox&q=' + enc(q) },
+  duckduckgo: { label: 'DuckDuckGo', sub: 'Private, Bing-Backed', logo: 'l-ddg', host: 'duckduckgo.com', ai: { label: 'Duck.ai', url: q => q ? 'https://duckduckgo.com/?q=' + enc(q) + '&ia=chat&duckai=1' : 'https://duck.ai/' }, web: q => 'https://duckduckgo.com/?q=' + enc(q), hint: q => 'https://duckduckgo.com/ac/?type=list&q=' + enc(q) },
+  bing: { label: 'Bing', sub: 'Microsoft', logo: 'l-bing', host: 'www.bing.com', ai: { label: 'Copilot', url: q => 'https://www.bing.com/copilotsearch' + (q ? '?q=' + enc(q) + '&FORM=CSSCOP' : '') }, web: q => 'https://www.bing.com/search?q=' + enc(q), hint: q => 'https://api.bing.com/osjson.aspx?query=' + enc(q) },
+  brave: { label: 'Brave', sub: 'Independent Index', logo: 'l-brave', host: 'search.brave.com', ai: { label: 'Ask Brave', url: q => 'https://search.brave.com/ask' + (q ? '?q=' + enc(q) : '') }, web: q => 'https://search.brave.com/search?q=' + enc(q), hint: q => 'https://search.brave.com/api/suggest?q=' + enc(q) },
+  startpage: { label: 'Startpage', sub: 'Google Results, No Tracking', logo: 'l-startpage', host: 'www.startpage.com', ai: { label: 'Vanish', url: () => 'https://vanish.startpage.com/' }, web: q => 'https://www.startpage.com/sp/search?query=' + enc(q), hint: q => 'https://suggestqueries.google.com/complete/search?client=firefox&q=' + enc(q) },
+  ecosia: { label: 'Ecosia', sub: 'Plants Trees', logo: 'l-ecosia', host: 'www.ecosia.org', ai: { label: 'Ecosia AI', url: q => q ? 'https://www.ecosia.org/search?q=' + enc(q) : 'https://www.ecosia.org/' }, web: q => 'https://www.ecosia.org/search?q=' + enc(q), hint: q => 'https://ac.ecosia.org/autocomplete?type=list&q=' + enc(q) }
 };
 const DEFAULT_SC = () => [
   { name: 'Games', url: 'district:games', icon: 's-games' },

@@ -29,8 +29,14 @@ Want AI chat with your own key? Copy `.env.example` to `.env`, fill in the keys 
 | **Rammerhead** | A third proxy engine with a different design. It needs two open ports on the same address (8080 and 8081), so it switches itself off, and says why, on hosts like Codespaces, Replit, Render, Railway and Fly. |
 | **Everything through the proxy** | Google and Bing results, the Music and YouTube pages (Piped, Invidious, iTunes, Deezer), search suggestions, the hosted AI models and links in District's own pages all go through the same tunnel. There is no Cloudflare proxy any more. |
 | **Search engines** | Google, DuckDuckGo, Bing, Brave, Startpage and Ecosia, each with its own suggestions. Clicking a result stays in the same tab. |
-| **Extensions page** | `district://extensions`: search the Chrome Web Store and add real Chrome extensions (or use a .crx, .zip or link). Run by [Sapphire](https://github.com/x8rr/sapphire), on pages opened with Scramjet. |
-| **Web Store** | `district://webstore`: themes, skins, extensions and add-ons that your staff publish. Staff sign in and upload; everyone else just installs. |
+| **Extensions page** | `district://extensions`: search the Chrome Web Store (with each extension's icon) and add real Chrome extensions (or use a .crx, .zip or link). Run by [Sapphire](https://github.com/x8rr/sapphire), on pages opened with Scramjet. |
+| **Extension buttons** | Installed extensions get a toolbar button with their icon and badge, a popup, a right-click menu (options, pin, reload, remove), side panels, and a puzzle-piece menu to pin or unpin them. |
+| **Custom toolbar** | Settings → Toolbar: switch built-in buttons off, add extras (new tab, zoom, dark page, panic and more), or make your own buttons that open a site, a District page or run a script. |
+| **Start-up screen** | A first-run setup and tour for the look, the features, the toolbar and privacy. Open it again from Settings → Advanced → Welcome Tour. |
+| **Server checks** | When District opens it checks in the background that the server, files, tunnel and internet access work, and shows a pop-up naming anything that does not. Results are on the Contact page. Switch off in Settings → Privacy. |
+| **Your own games and AI** | Settings lets you add your own game files (.html or .swf), game sources (a JSON list or a GitHub repository), AI sources (any OpenAI-style service such as Ollama) and on-device models from Hugging Face. |
+| **Search engine AI button** | The AI button on the home page opens the AI of the search engine you picked (Google AI Mode, Bing Copilot, Duck.ai, Ask Brave, Vanish, Ecosia AI), or District's own AI, or an address you choose. |
+| **Soundboard** | `district://soundboard`: a coming-soon page for a sound effects and clips board. |
 | **Scratch Views games** | About 1,400 Scratch games from `nineloavesstudios-hash/Scratch-Views-CDN`, downloaded through the proxy tunnel. |
 | **AI with your own key** | Chat through Groq, Google Gemini or OpenRouter. Your key stays on the server. |
 | **Site add-ons** | Paste or load a userscript or a CSS style, and it runs inside the sites you open. |
@@ -52,24 +58,27 @@ The site is split into folders so it is easy to work on:
 
 ```
 server.js            the web server
-server/              ai.js, store.js (the Web Store and staff sign-in) and the Rammerhead starter
+server/              ai.js and the Rammerhead starter
 public/
   index.html         the page
-  css/style.css      all the styling
+  css/style.css      the main styling
+  css/app.css        styling for the toolbar, extensions, contact, docs, start-up screen and checks
   js/                the app, in the order it loads (00-proxy.js first, 12-init.js last)
   js/addons.js       site add-ons (userscripts and styles)
   js/extensions.js   browser extensions (talks to Sapphire)
   js/13-extensions-page.js   the Extensions page
-  js/14-store.js     the Web Store page and the staff tools
+  js/15-toolbar.js           extension buttons and the customizable toolbar
+  js/16-checks.js            server checks
+  js/17-welcome.js           the start-up screen and tour
+  js/18-custom.js            your own games, game sources, AI sources and on-device models
   vendor/            built by npm install, not stored in git: the Sapphire engine
   data/              big lists (icons, game catalogs)
   sw.js              the service worker (Scramjet, plus the extension files)
   uv/uv.config.js    Ultraviolet's settings
 scripts/check.mjs    "npm run check" health check
 scripts/build-sapphire.mjs   builds the extension engine from its npm package
-scripts/staff.mjs    "npm run staff": makes the staff accounts for the Web Store
 scripts/scratch-index.mjs   "npm run games:scratch": rebuilds the Scratch Views game list
-data/                made on first run, never committed: staff.json (scrambled passwords) and store/ (uploads)
+data/                made on first run, never committed: Rammerhead's session files
 ```
 
 ## Things that are not here, and why
@@ -82,12 +91,13 @@ data/                made on first run, never committed: staff.json (scrambled p
 
 - **Two things are not proxied, on purpose.** The optional **YouTube (direct)** video player and **YT Music (direct)** audio player are YouTube's own players, which load straight from YouTube. Both are off by default and only used if you pick them. Game files and game thumbnails also still load straight from their hosts.
 - **Sapphire has no license.** It is installed from npm as a normal dependency, and District builds it into `public/vendor/` on your machine instead of copying its code into this repository. Its author did not include a license file, so ask them before you rely on it for anything public. Extensions only work in Scramjet pages, and some (those that need a side panel, for example) will not fully work.
-- **Extensions and add-ons can read and change the pages they run on.** Only install ones you trust.
+- **Extensions and add-ons can read and change the pages they run on.** Only install ones you trust. Chrome extensions that block or rewrite network requests (most ad blockers) will not fully work in Sapphire.
+- **Your own AI sources keep their key in the browser.** A key you type in Settings is saved in this browser's storage and only sent to the service it belongs to. A service on the internet is reached through the District tunnel. A service on your own computer, like Ollama, is reached straight from the browser and has to allow it (for Ollama, set `OLLAMA_ORIGINS`).
+- **The Contact page has no inbox.** District does not run a mail server. The form opens your email app or a ready-made GitHub issue, and nothing is sent until you send it.
 - **This server is a proxy.** Anyone who can open your site can send web traffic through it. On your own computer that is only you. If you put it online, think about who can find it, and check that your host allows proxy sites. Some hosts do not, and they may suspend the site.
 - **Your AI keys use your free quota.** If the site is public, other people can use it. There is a small per-visitor limit (`AI_RATE_LIMIT` in `.env`), but keep the link to people you trust.
 - **Rammerhead needs two ports on one address** (8080 and 8081). Hosts that give every port its own web address cannot run it, and District turns it off there. `RAMMERHEAD=off` switches it off yourself, `RAMMERHEAD_FORCE=1` makes it try anyway.
-- **The Web Store is only as safe as your staff.** Make accounts with `npm run staff -- add <name>` (passwords of 12 or more characters, kept scrambled in `data/staff.json`). Sessions last 2 hours. The server checks every upload, but extensions and add-ons are code that runs for everyone who installs them, so publish only what you have checked.
-- **Pages opened through the proxy share District's address.** That is how the proxy works, and it means a hostile website could in theory talk to District's own server while a staff member is signed in. Keep staff sessions short and sign out when done. For a public site, put the proxy on a separate domain.
+- **Pages opened through the proxy share District's address.** That is how the proxy works. District keeps no accounts or passwords on the server, so there is nothing for a hostile page to steal there, but AI keys you type into Settings are stored in the browser and a page on the same address could read them. Keep keys in `.env` on the server when you can.
 - **Scratch games need their own storage.** They run in a frame that is allowed to use District's browser storage, because the Scratch player will not start without it.
 - The proxy files come from npm packages, so `npm update` gets newer versions. Scramjet and Ultraviolet change quickly, so after an update, test each engine.
 

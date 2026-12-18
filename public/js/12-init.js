@@ -33,7 +33,7 @@ document.addEventListener('keydown', e => {
   $$('.eng-wrap').forEach(buildEngine);
   if (prefs.calm) { if (!extState.installed.includes('calm')) extState.installed.push('calm'); prefs.calm = false; store.set('district.prefs', prefs); store.set('district.ext.state', extState); }
   buildSettings(); buildDocs(); buildContact(); applyPrefs(); applyExts();
-  DP.detect().then(() => DP.warm(prefs.proxyEngine)); BX.boot(); stBoot(); renderShortcuts(); renderBms(); newTab(true);
+  DP.detect().then(() => { DP.warm(prefs.proxyEngine); engineIcons.boot(); }); BX.boot(); Checks.boot(); wlBoot(); renderShortcuts(); renderBms(); newTab(true);
   if (prefs.startCloak && !IN_CLOAK) {
     const first = () => { document.removeEventListener('pointerdown', first); document.removeEventListener('keydown', first); cloak(); };
     document.addEventListener('pointerdown', first); document.addEventListener('keydown', first);
