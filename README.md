@@ -32,11 +32,11 @@ Want AI chat with your own key? Copy `.env.example` to `.env`, fill in the keys 
 | **Extensions page** | `district://extensions`: search the Chrome Web Store (with each extension's icon) and add real Chrome extensions (or use a .crx, .zip or link). Run by [Sapphire](https://github.com/x8rr/sapphire), on pages opened with Scramjet. |
 | **Extension buttons** | Installed extensions get a toolbar button with their icon and badge, a popup, a right-click menu (options, pin, reload, remove), side panels, and a puzzle-piece menu to pin or unpin them. |
 | **Custom toolbar** | Settings → Toolbar: switch built-in buttons off, add extras (new tab, zoom, dark page, panic and more), or make your own buttons that open a site, a District page or run a script. |
-| **Start-up screen** | A first-run setup and tour for the look, the features, the toolbar and privacy. Open it again from Settings → Advanced → Welcome Tour. |
+| **Start-up screen** | A seven-step first-run setup with a live preview of the look, then the features, toolbar buttons, privacy options and a short tour. Open it again from Settings → Advanced → Welcome Tour. |
 | **Server checks** | When District opens it checks in the background that the server, files, tunnel and internet access work, and shows a pop-up naming anything that does not. Results are on the Contact page. Switch off in Settings → Privacy. |
 | **Your own games and AI** | Settings lets you add your own game files (.html or .swf), game sources (a JSON list or a GitHub repository), AI sources (any OpenAI-style service such as Ollama) and on-device models from Hugging Face. |
-| **Search engine AI button** | The AI button on the home page opens the AI of the search engine you picked (Google AI Mode, Bing Copilot, Duck.ai, Ask Brave, Vanish, Ecosia AI), or District's own AI, or an address you choose. |
-| **Soundboard** | `district://soundboard`: a coming-soon page for a sound effects and clips board. |
+| **Search engine AI button** | The AI Mode button on the home page (its label never changes) opens the AI of the search engine you picked (Google AI Mode, Bing Copilot, Duck.ai, Ask Brave, Vanish, Ecosia AI), or District's own AI, or an address you choose. |
+| **Soundboard** | `district://soundboard`: pads with 139 hand-picked sounds, search, categories, favorites, volume and your own clips. The sounds load from the `digitalcolony/soundboard-pwa` repository through the tunnel when you play them (they are not stored in this repo). |
 | **Scratch Views games** | About 1,400 Scratch games from `nineloavesstudios-hash/Scratch-Views-CDN`, downloaded through the proxy tunnel. |
 | **AI with your own key** | Chat through Groq, Google Gemini or OpenRouter. Your key stays on the server. |
 | **Site add-ons** | Paste or load a userscript or a CSS style, and it runs inside the sites you open. |

@@ -91,7 +91,7 @@ function xbButton(x) {
       { label: 'Reload extension', run: () => BX.reload(x.id).then(() => toast(x.name + ' reloaded.')).catch(() => toast('That didn’t work.')) },
       { label: 'Turn off', run: () => BX.setEnabled(x.id, false).catch(() => toast('That didn’t work.')) },
       '-',
-      { label: 'Remove from District', bad: true, run: () => { if (confirm('Remove ' + x.name + '?')) BX.remove(x.id).catch(() => toast('That didn’t work.')); } }
+      { label: 'Remove from District', bad: true, run: async () => { if (await ask({ title: 'Remove ' + x.name + '?', text: 'It stops running and its data on this device is deleted.', ok: 'Remove', danger: true })) BX.remove(x.id).catch(() => toast('That didn’t work.')); } }
     ], e.clientX, e.clientY);
   });
   return b;
@@ -147,15 +147,15 @@ function tbIconPicker(cur0, onPick) {
 }
 function tbCustomForm(c, done) {
   const f = mk('form', 'tbf'), edit = !!c; c = c ? { ...c } : { id: 'c' + Date.now().toString(36), name: '', icon: 'i-star', kind: 'url', value: '', where: 'tab' };
-  const field = (label, node, hint) => { const l = mk('label', 'tbf-r'), s = mk('span'); s.textContent = label; l.append(s, node); if (hint) { const h = mk('small'); h.textContent = hint; l.append(h); } return l; };
+  const field = (label, node, hint) => { const l = mk(node.classList.contains('dd') ? 'div' : 'label', 'tbf-r'), s = mk('span'); s.textContent = label; l.append(s, node); if (hint) { const h = mk('small'); h.textContent = hint; l.append(h); } return l; };
   const name = mk('input', 'txt'); name.type = 'text'; name.maxLength = 24; name.value = c.name; name.placeholder = 'Button name'; name.required = true;
-  const kind = mk('select', 'txt'); [['url', 'Open a website'], ['page', 'Open a District page'], ['js', 'Run a script on the page']].forEach(([v, t]) => { const o = mk('option'); o.value = v; o.textContent = t; kind.append(o); }); kind.value = c.kind;
+  const kind = pick([['url', 'Open a website'], ['page', 'Open a District page'], ['js', 'Run a script on the page']], c.kind, () => sync(), 'What the button does');
   const url = mk('input', 'txt'); url.type = 'text'; url.placeholder = 'https://example.com'; url.value = c.kind === 'url' ? c.value : '';
-  const where = mk('select', 'txt'); [['tab', 'A new tab'], ['here', 'This tab']].forEach(([v, t]) => { const o = mk('option'); o.value = v; o.textContent = t; where.append(o); }); where.value = c.where || 'tab';
-  const page = mk('select', 'txt'); TB_PAGES.forEach(([v, t]) => { const o = mk('option'); o.value = v; o.textContent = t; page.append(o); }); page.value = c.kind === 'page' ? c.value : 'district:games';
+  const where = pick([['tab', 'A new tab'], ['here', 'This tab']], c.where || 'tab', null, 'Where it opens');
+  const page = pick(TB_PAGES, c.kind === 'page' ? c.value : 'district:games', null, 'Which District page');
   const js = mk('textarea', 'txt'); js.rows = 5; js.spellcheck = false; js.placeholder = "document.body.style.background = 'black';"; js.value = c.kind === 'js' ? c.value : '';
   const rUrl = field('Address', url), rWhere = field('Open it in', where), rPage = field('Page', page), rJs = field('Script', js, 'It runs on the website in the tab you are looking at, like a bookmarklet. Only paste scripts you trust.');
-  const sync = () => { rUrl.hidden = rWhere.hidden = kind.value !== 'url'; rPage.hidden = kind.value !== 'page'; rJs.hidden = kind.value !== 'js'; }; kind.addEventListener('change', sync); sync();
+  const sync = () => { rUrl.hidden = rWhere.hidden = kind.value !== 'url'; rPage.hidden = kind.value !== 'page'; rJs.hidden = kind.value !== 'js'; }; sync();
   const msg = mk('p', 'tbf-msg'); msg.setAttribute('role', 'status');
   const ok = mk('button', 'cta sm'), no = mk('button', 'btn sm'), act = mk('div', 'tbf-act'); ok.type = 'submit'; ok.textContent = edit ? 'Save button' : 'Add button'; no.type = 'button'; no.textContent = 'Cancel'; no.addEventListener('click', () => done(false)); act.append(ok, no);
   f.append(field('Name', name), field('Icon', tbIconPicker(c.icon, v => { c.icon = v; })), field('What it does', kind), rUrl, rWhere, rPage, rJs, msg, act);

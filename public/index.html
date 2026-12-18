@@ -139,10 +139,7 @@
       <input id="omni" type="search" aria-label="Search or enter a URL" autocapitalize="off" spellcheck="false">
       <ul class="sugg" id="omni-sugg" role="listbox" hidden></ul>
     </form>
-    <div class="xbtns" id="xbtns" role="group" aria-label="Extension buttons"></div>
-    <button class="icon-btn" id="ext-btn" type="button" aria-label="Extensions" title="Extensions" aria-haspopup="dialog"><svg class="i s"><use href="#i-puzzle"/></svg></button>
     <div class="xslot" id="xslot"></div>
-    <div class="tslot" id="tslot" role="group" aria-label="Your toolbar buttons"></div>
     <div class="media" id="media-bar" role="group" aria-label="Music player">
       <svg class="i s"><use href="#s-music"/></svg><img class="np-art" id="np-art" alt="" hidden><span id="now-playing">Nothing playing</span>
       <button class="icon-btn" id="m-prev" type="button" aria-label="Previous track"><svg class="i s"><use href="#s-prev"/></svg></button>
@@ -152,6 +149,10 @@
     <button class="icon-btn opt" id="pin" type="button" aria-label="Bookmark this page" aria-pressed="false" disabled><svg class="i s"><use href="#s-star"/></svg></button>
     <button class="icon-btn opt" id="cloak" type="button" aria-label="Open in an about:blank tab and switch this page to Google Classroom" title="Cloak: open in about:blank"><svg class="i s"><use href="#s-ext"/></svg></button>
     <button class="icon-btn opt" id="fs" type="button" aria-label="Toggle full screen"><svg class="i s"><use href="#s-max"/></svg></button>
+    <div class="tslot" id="tslot" role="group" aria-label="Your toolbar buttons"></div>
+    <div class="xbtns" id="xbtns" role="group" aria-label="Extension buttons"></div>
+    <button class="icon-btn" id="ext-btn" type="button" aria-label="Extensions" title="Extensions" aria-haspopup="dialog"><svg class="i s"><use href="#i-puzzle"/></svg></button>
+    <span class="tb-div" aria-hidden="true"></span>
     <button class="icon-btn" id="menu-btn" type="button" aria-label="Menu" aria-haspopup="menu" aria-expanded="false"><svg class="i s"><use href="#s-dots"/></svg></button>
   </header>
   <div class="bmbar" id="bmbar" aria-label="Bookmarks" hidden></div>
@@ -215,7 +216,6 @@
         <aside class="dx-nav" id="doc-nav" aria-label="Docs navigation">
           <div class="dx-head">
             <div class="dx-brand">
-              <span class="dx-logo"><svg class="i s"><use href="#s-bookopen"/></svg></span>
               <div class="dx-bt"><b>Docs</b><small>The District guide</small></div>
               <button class="icon-btn dx-menu" id="doc-menu" type="button" aria-label="Browse pages" aria-expanded="false" aria-controls="doc-list"></button>
             </div>
@@ -250,13 +250,18 @@
 
       <div class="pane" id="contact-page" aria-label="Contact"><div class="exa" id="ct-app"></div></div>
 
-      <div class="pane" id="settings-page" aria-label="Settings"><div class="sp-shell">
-        <aside class="sp-nav">
-          <div class="sp-brand">Settings</div>
-          <label class="sp-filter"><svg class="i s"><use href="#s-search"/></svg><input id="sp-filter" type="search" placeholder="Filter settings" aria-label="Filter settings" autocomplete="off"></label>
-          <nav id="sp-links" aria-label="Settings sections"></nav>
-        </aside>
-        <div class="sp-main" id="sp-main"><div class="sp-inner" id="sp-inner"></div></div>
+      <div class="pane" id="settings-page" aria-label="Settings"><div class="exa sp-app">
+        <nav class="exa-rail" aria-label="Settings sections">
+          <h1>Settings</h1>
+          <p class="exa-lead">Make District yours. Everything is saved on this device.</p>
+          <div class="sp-links" id="sp-links"></div>
+          <p class="exa-warn"><svg class="i s"><use href="#s-shield"/></svg>Your settings never leave this device. There is no account, and nothing is sent to a server.</p>
+        </nav>
+        <div class="exa-main sp-main" id="sp-main">
+          <form class="exa-bar sp-bar" id="sp-form" role="search"><svg class="i s"><use href="#s-search"/></svg><input id="sp-filter" type="search" placeholder="Search settings" aria-label="Search settings" autocomplete="off" spellcheck="false"><button class="exa-clr" id="sp-clr" type="button" aria-label="Clear search" hidden><svg class="i s"><use href="#s-x"/></svg></button></form>
+          <div class="sp-inner" id="sp-inner"></div>
+          <div class="sp-empty" id="sp-empty" hidden><svg class="i s"><use href="#s-search"/></svg><b>No settings match</b><span>Try a different word, like “theme”, “proxy” or “AI”.</span></div>
+        </div>
       </div></div>
 
       <div class="pane" id="about-page" aria-label="About District">
@@ -525,11 +530,6 @@
 
 <input id="ac-file" type="file" accept="application/json,.json" hidden>
 
-<dialog id="ask-dialog" aria-labelledby="cf-title">
-  <h2 id="cf-title"></h2><p id="cf-text"></p>
-  <div class="rows"><button class="btn" id="cf-no" type="button">Cancel</button><button class="cta danger" id="cf-yes" type="button">Delete</button></div>
-</dialog>
-
 <dialog id="split-dialog" aria-labelledby="spl-title">
   <h2 id="spl-title">Split view</h2>
   <p>Your current tab is already on the left. Pick another tab for the right side. Every page can be split, except two tabs that show the same District page.</p>
@@ -548,7 +548,7 @@
   <button class="icon-btn" id="fb-x" type="button" aria-label="Close find"><svg class="i s"><use href="#s-x"/></svg></button>
 </div>
 <div class="xpanel" id="xpanel" role="dialog" aria-label="Extensions" hidden></div>
-<div class="toast" id="toast" role="status"></div>
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
 
 <script src="/js/00-proxy.js"></script>
 <script src="/js/01-config.js"></script>
@@ -557,6 +557,7 @@
 <script src="/js/03-ui.js"></script>
 <script src="/js/04-music-player.js"></script>
 <script src="/js/05-settings.js"></script>
+<script src="/js/kit.js"></script>
 <script src="/js/06-docs.js"></script>
 <script src="/js/07-pages.js"></script>
 <script src="/js/08-ai.js"></script>
@@ -572,6 +573,8 @@
 <script src="/js/16-checks.js"></script>
 <script src="/js/17-welcome.js"></script>
 <script src="/js/18-custom.js"></script>
+<script src="/data/sounds.js"></script>
+<script src="/js/19-soundboard.js"></script>
 <script src="/js/12-init.js"></script>
 </body>
 </html>

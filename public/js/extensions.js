@@ -48,7 +48,7 @@ const BX = (() => {
     openSidePanel: (extId, path, tabId) => { showSide(extId, path, tabId); },
     showContextMenu: req => { showCtx(req); },
     createNotification: (extId, id, o, cb) => { toast(((o && o.title) || '') + (o && o.message ? ': ' + o.message : '')); },
-    requestPermissions: (extId, perms, origins) => confirm('This extension asks for more access:\n\n' + [...perms, ...origins].join('\n') + '\n\nAllow it?'),
+    requestPermissions: (extId, perms, origins) => ask({ title: 'Allow more access?', text: 'This extension asks for:\n' + [...perms, ...origins].join('\n'), ok: 'Allow' }),
     search: text => { search(text); }
   };
 

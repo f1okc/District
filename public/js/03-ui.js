@@ -44,7 +44,7 @@ function aiBtnName() {
 }
 function paintAiBtn() {
   const n = aiBtnName(), t = n === 'AI' ? (prefs.aiBtn === 'district' ? 'Ask District’s AI' : 'Ask the AI') : 'Ask ' + n + ' (the AI of the selected search engine)';
-  const sp = el.aiMode.querySelector('span'); if (sp) sp.textContent = n; el.aiMode.title = t; el.aiMode.setAttribute('aria-label', t);
+  const sp = el.aiMode.querySelector('span'); if (sp) sp.textContent = 'AI Mode'; /* the label never changes; the tooltip names the engine */ el.aiMode.title = t; el.aiMode.setAttribute('aria-label', t);
 }
 function paintEngine() {
   const id = cur ? cur.engine : defEngine, g = ENGINES[id]; paintAiBtn();

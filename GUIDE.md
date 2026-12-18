@@ -103,8 +103,10 @@ Go through these in order. Each one tests a different piece.
 | 10 | **Games**, open the **Source** dropdown and pick **Scratch Views**, then click a game | It shows a progress bar while the game downloads through the proxy, then it plays. Scratch games are 10 to 20 MB, so the first one can take a little while. |
 | 11 | **Settings → Toolbar.** Switch on **Page zoom**, then press **Add a button** to make one that opens a website | The new buttons appear on the toolbar. |
 | 12 | **Settings → Games → Choose game files**, pick any single `.html` file, then open **Games** and choose **My games** in the Source menu | Your file is listed and plays. |
-| 13 | **Settings → Advanced → Welcome Tour** | The start-up screen opens, where you can change the look and the features. |
+| 13 | **Settings → Advanced → Welcome Tour** | The start-up screen opens. Pick a color in the Look step and the preview changes as you go. |
 | 14 | Open the **Contact** page, then **Status and team** | Each check shows a green tick. A red one means something District needs is not working. |
+| 15 | Click **Soundboard** in the quick links row and tap a pad | The sound plays. The first tap on each sound downloads it through the tunnel, so it can take a second. Tap the star to favourite it, or add your own clip under **My sounds**. |
+| 16 | Open **Settings** and type `proxy` into the search box | Every setting that mentions the proxy shows up, grouped by section. |
 
 If a site won't load in one engine, try another. Different engines work on different sites. That is the whole point of having three.
 

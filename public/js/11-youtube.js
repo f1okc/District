@@ -397,7 +397,7 @@ function aboutShow() {
   $$('#about-page .rev').forEach((n, i) => { n.style.setProperty('--d', (i % 3) * 70 + 'ms'); abObs.observe(n); });
   el.abAi.addEventListener('click', () => openInternal(AI_URL)); el.abGames.addEventListener('click', () => openInternal(GAMES_URL)); el.abMusic.addEventListener('click', () => openInternal(MUSIC_URL)); el.abYoutube.addEventListener('click', () => openInternal(YOUTUBE_URL));
   $$('#about-page .ab-tile[data-go]').forEach(b => b.addEventListener('click', () => { const g = b.dataset.go; if (g === 'ai') openInternal(AI_URL); else if (g === 'games') openInternal(GAMES_URL); else if (g === 'music') openInternal(MUSIC_URL); else if (g === 'youtube') openInternal(YOUTUBE_URL); else openSettings(); }));
-  el.abCredits.addEventListener('click', () => { openSettings(); setTimeout(() => { const l = [...$$('.sp-link')].find(x => /credits/i.test(x.textContent)); if (l) l.click(); }, 350); });
+  el.abCredits.addEventListener('click', () => { openSettings('credits'); });
 }
 
 /* load watching and the error screen */

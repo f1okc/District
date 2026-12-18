@@ -37,9 +37,8 @@ function frameUrl(u, direct, px) {
   } catch { /* keep as is */ }
   return u;
 }
-let toastT, enterRef = null;
+let enterRef = null;
 function leave(node, done) { if (!node) return done(); node.classList.add('leaving'); setTimeout(done, 190); }
-function toast(t) { el.toast.textContent = t; el.toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.toast.classList.remove('on'), 3200); }
 
 /* Tabs: each tab has its own frame and its own history of { url, label, q, engine, icon } entries (url '' = start page) */
 let tabs = [], cur = null, uid = 0, defEngine = 'google', chipTimer;
@@ -185,7 +184,7 @@ function render() {
   Object.keys(APP).forEach(pg => { if (visUrl('district:' + pg)) appShow(pg); });
   if (visUrl(ABOUT)) aboutShow();
   if (visUrl(CONTACT_URL) && APP_PAGES.contact) APP_PAGES.contact.show();
-  if (visUrl(INTERNAL)) { syncSettings(); renderHist(); requestAnimationFrame(() => el.spMain.dispatchEvent(new Event('scroll'))); }
+  if (visUrl(INTERNAL)) { syncSettings(); renderHist(); }
   showChip(fresh); syncProgress();
   omniShow(e, internal);
   el.back.disabled = cur.i === 0; el.fwd.disabled = cur.i >= cur.entries.length - 1;

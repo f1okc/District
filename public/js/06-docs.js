@@ -188,7 +188,7 @@ function DOCS() {
         docP('Each list holds up to ' + CONFIG.maxShortcuts + ' shortcuts. **Reset Shortcuts** in Settings → Advanced puts both lists back to the defaults (Games, Music, YouTube, AI) without touching anything else.'),
         docH2('Quick links'),
         docP('Under the home page’s search bar sits the quick links row: Extensions, Soundboard, Donations, Contact and Docs. It can be hidden with the **Quick Links Bar** toggle in Settings → Customize.'),
-        docCall('note', 'Soundboard and Donations are coming-soon pages for now, and say so when you open them. The Soundboard page shows a preview of the pads it will have.')
+        docCall('note', 'Donations is a coming-soon page for now, and says so when you open it. The Soundboard is ready to use.')
       ] },
     { id: 'games', g: 'Apps', t: 'Games', icon: 's-games',
       lede: 'A searchable library of games, with a link for every one.',
@@ -269,6 +269,25 @@ function DOCS() {
         docH2('Chat history'),
         docP('Chats are saved on this device by default. Turning off **Save AI Chats** in Settings → AI keeps a conversation only for as long as the tab stays open.')
       ] },
+    { id: 'soundboard', g: 'Apps', t: 'Soundboard', icon: 'i-audio-lines',
+      lede: 'A board of pads. Tap one and it plays.',
+      body: () => [
+        docH2('Playing sounds'),
+        docP('`district://soundboard` shows a pad for every sound. Tap a pad to play it. The first time you play a sound it is fetched through District’s tunnel, then kept in this browser, so it plays at once from then on. Moving the pointer over a pad starts loading it ahead of time.'),
+        docP('Use the list on the left to see **All sounds**, your **Favorites**, **My sounds** or a single category. The search box looks across every sound at once.'),
+        docUL(['Tap the star on a pad to add it to Favorites.', 'The volume slider and **Stop all** button sit above the pads.', 'Turn off **Let sounds overlap** if you want a new sound to cut off the one that is playing.']),
+        docH2('Your own clips'),
+        docP('Open **My sounds** and drop in MP3, WAV, OGG or M4A files (up to 10 MB each, 60 clips). They are saved in this browser only and never uploaded anywhere. Use the pencil on a pad to rename a clip and the bin to remove it.'),
+        docH2('Keys'),
+        docTable(['Key', 'What it does'], [
+          [docKeys('1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 0'), 'Play the first ten pads on the screen'],
+          [docKeys('Space'), 'Stop every sound'],
+          [docKeys('/'), 'Jump to the search box']
+        ]),
+        docH2('Where the sounds come from'),
+        docP('The built-in sounds are loaded from the **digitalcolony/soundboard-pwa** project on GitHub (its code is MIT licensed). That collection has a lot of explicit and offensive clips, so District only lists a small hand-picked set, chosen by title. If a clip is not okay, use the **tell us** link at the bottom of the page.'),
+        docCall('note', 'If a sound will not play, check your connection and tap the pad again. A pad with a red outline could not be loaded.')
+      ] },
     { id: 'settings', g: 'Customize and privacy', t: 'Settings', icon: 's-gear',
       lede: 'Where you change how District looks and behaves.',
       body: () => [
@@ -317,8 +336,8 @@ function DOCS() {
       lede: 'The first-run setup screen, and the checks District runs each time it opens.',
       body: () => [
         docH2('The start-up screen'),
-        docP('The first time you open District, a setup screen lets you choose how it looks and which features are on before you start: the theme, background, font, corner roundness and text size; the search engine and which parts of the page show; which extra toolbar buttons to add; and the privacy options. It ends with a short tour of the apps.'),
-        docP('You can skip it at any time, and everything it sets can be changed later in Settings. To see it again, use **Settings → Advanced → Welcome Tour**.'),
+        docP('The first time you open District, a setup screen takes about a minute. It has seven steps, listed down the left side: Welcome, Look, Features, Toolbar, Privacy, Tour and Ready. Look has a live preview that changes as you pick a color, background, corner roundness, name style, font and text size. Features and Privacy show each option as a card, and you can click anywhere on a card to flip its switch. Toolbar adds extra buttons, and the Tour shows where everything is.'),
+        docP('Every choice applies straight away. Use **Next** and **Back**, the arrow keys, or click a step on the left to move around. You can skip it at any time (**Esc** also closes it), and everything it sets can be changed later in Settings. To see it again, use **Settings → Advanced → Welcome Tour**.'),
         docH2('Server checks'),
         docP('Each time District opens, it quietly checks in the background that everything it needs was fetched correctly:'),
         docTable(['Check', 'What it looks at'], [
@@ -401,7 +420,7 @@ function DOCS() {
           [docAddr('district://youtube'), 'YouTube'],
           [docAddr('district://docs'), 'These docs'],
           [docAddr('district://contact'), 'Contact'],
-          [docAddr('district://soundboard'), 'Soundboard (coming soon)'],
+          [docAddr('district://soundboard'), 'Soundboard'],
           [docAddr('district://extensions'), 'Extensions'],
           [docAddr('district://donations'), 'Donations (coming soon)']
         ])

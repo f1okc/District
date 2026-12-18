@@ -212,24 +212,18 @@ function buildExtensionsPage(root) {
   showPicks();
 
   /* ---- Installed ---- */
-  const ins = panels.installed, ih = mk('div', 'exa-ph'), drop = mk('div', 'exa-drop'), list = mk('div', 'exa-rows'), msg = mk('p', 'exa-msg');
+  const ins = panels.installed, ih = mk('div', 'exa-ph'), list = mk('div', 'exa-rows'), msg = mk('p', 'exa-msg');
   ih.innerHTML = '<h2>Installed</h2><p>Pin an extension to put its button on the toolbar. Turn one off to pause it without removing it.</p>';
   msg.setAttribute('role', 'status');
-  const input = mk('input', 'txt'), go = mk('button', 'cta sm'), file = mk('input'), choose = mk('button', 'btn'), dz = mk('div', 'exa-dz');
+  const input = mk('input', 'txt'), go = mk('button', 'cta sm');
   input.type = 'text'; input.placeholder = 'Chrome Web Store link or extension ID'; input.setAttribute('aria-label', 'Chrome Web Store link or ID');
-  go.type = 'button'; go.textContent = 'Install'; choose.type = 'button'; choose.append(svg('i-folder-open'), 'Choose a file…');
-  file.type = 'file'; file.accept = '.crx,.zip,application/zip,application/x-chrome-extension'; file.hidden = true;
-  const dt = mk('div', 'exa-dt'); dt.append(svg('i-upload')); const dtx = mk('div'); dtx.innerHTML = '<b>Drop a .crx or .zip here</b><span>or paste a Chrome Web Store link below</span>'; dt.append(dtx);
-  const row = mk('div', 'exa-add-row'); row.append(input, go, choose, file); drop.append(dt, row);
+  go.type = 'button'; go.textContent = 'Install';
+  const row = mk('div', 'exa-add-row'); row.append(input, go);
   const say = (t, bad) => { msg.textContent = t || ''; msg.classList.toggle('bad', !!bad); };
   const run = async (p, doing) => { say(doing || 'Working…'); try { await p(); say(''); } catch (e) { say(exBad(e), true); } paintInstalled(); repaint(); };
   go.addEventListener('click', () => run(async () => { await BX.installFrom(input.value); input.value = ''; }, 'Downloading…'));
   input.addEventListener('keydown', e => { if (e.key === 'Enter') go.click(); });
-  choose.addEventListener('click', () => file.click());
-  file.addEventListener('change', () => { const f = file.files[0]; file.value = ''; if (f) run(() => BX.installFile(f), 'Installing…'); });
-  ['dragenter', 'dragover'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.add('over'); }));
-  ['dragleave', 'drop'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.remove('over'); }));
-  drop.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) run(() => BX.installFile(f), 'Installing…'); });
+  const drop = upload({ title: 'Drop a .crx or .zip here', hint: 'or paste a Chrome Web Store link below', accept: '.crx,.zip,application/zip,application/x-chrome-extension', button: 'Choose a file', icon: 'i-puzzle', onFiles: ([f]) => run(() => BX.installFile(f), 'Installing…') });
   const iconBtn = (sym, label, fn, on) => { const b = mk('button', 'icon-btn'); b.type = 'button'; b.title = label; b.setAttribute('aria-label', label); if (on != null) b.setAttribute('aria-pressed', on); b.append(svg(sym)); b.addEventListener('click', fn); return b; };
   function paintInstalled() {
     const items = BX.list(); badge.textContent = items.length || ''; badge.hidden = !items.length;
@@ -253,7 +247,7 @@ function buildExtensionsPage(root) {
       r.append(ic, tx, act); return r;
     }));
   }
-  ins.append(ih, drop, msg, list);
+  ins.append(ih, drop, row, msg, list);
 
   /* ---- Built-in ---- */
   const bih = mk('div', 'exa-ph'); bih.innerHTML = '<h2>Built-in</h2><p>Small extras that District provides itself. They work everywhere in District and need no download.</p>';

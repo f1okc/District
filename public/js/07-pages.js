@@ -56,14 +56,14 @@ function buildContact() {
   const mail = CONTACT_WAYS.find(w => w.href.startsWith('mailto:')), ph = (t, d) => { const x = mk('div', 'exa-ph'), a = mk('h2'), b = mk('p'); a.textContent = t; b.textContent = d; x.append(a, b); return x; };
 
   /* send a message */
-  const f = mk('form', 'ct-form'), kinds = mk('div', 'ct-kinds'), name = mk('input', 'txt'), from = mk('input', 'txt'), text = mk('textarea', 'txt'), techBox = mk('label', 'ct-check'), tech = mk('input'), prev = mk('pre', 'ct-prev'), acts = mk('div', 'ct-acts'), note = mk('p', 'ct-note'), err = mk('p', 'ct-err');
+  const f = mk('form', 'ct-form'), kinds = mk('div', 'ct-kinds'), name = mk('input', 'txt'), from = mk('input', 'txt'), text = mk('textarea', 'txt'), techBox = chk('Include technical details (browser, window size, proxy engine). No history or personal data.', false), tech = techBox.input, prev = mk('pre', 'ct-prev'), acts = mk('div', 'ct-acts'), note = mk('p', 'ct-note'), err = mk('p', 'ct-err');
   let kind = 'question'; kinds.setAttribute('role', 'radiogroup'); kinds.setAttribute('aria-label', 'What is this about?');
   const kindBtns = CT_KINDS.map(([id, label, ic]) => { const b = mk('button', 'exa-chip'); b.type = 'button'; b.setAttribute('role', 'radio'); b.append(svg(ic), label); b.addEventListener('click', () => setKind(id)); b.dataset.k = id; kinds.append(b); return b; });
   const setKind = id => { kind = id; kindBtns.forEach(b => { const on = b.dataset.k === id; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); if (id === 'bug') tech.checked = true; paintPrev(); };
   name.type = 'text'; name.placeholder = 'Your name (optional)'; name.maxLength = 60; name.setAttribute('aria-label', 'Your name'); name.autocomplete = 'off';
   from.type = 'email'; from.placeholder = 'Your email, if you want a reply (optional)'; from.maxLength = 100; from.setAttribute('aria-label', 'Your email'); from.autocomplete = 'off';
   text.placeholder = 'What would you like to tell us? For a bug, say what you did and what happened.'; text.maxLength = 3000; text.rows = 7; text.setAttribute('aria-label', 'Your message');
-  tech.type = 'checkbox'; tech.checked = false; const tl = mk('span'); tl.textContent = 'Include technical details (browser, window size, proxy engine). No history or personal data.'; techBox.append(tech, tl);
+  techBox.classList.add('ct-check');
   const paintPrev = () => { prev.hidden = !tech.checked; prev.textContent = ctTech().join('\n'); };
   tech.addEventListener('change', paintPrev);
   const make = () => { const t = text.value.trim(); if (t.length < 5) { err.textContent = 'Write a few words about what you need first.'; text.focus(); return null; } err.textContent = ''; return ctReport(kind, name.value.trim(), from.value.trim(), t, tech.checked); };
@@ -102,33 +102,82 @@ function buildContact() {
 function ctField(label, input) { const l = mk('label', 'ct-field'), s = mk('span'); s.textContent = label; l.append(s, input); return l; }
 function buildSettings() {
   luSym('panel-top');
-  const secs = []; let lockUntil = 0;
-  const setOn = on => secs.forEach(x => x.b.setAttribute('aria-current', x === on));
-  const sec = (id, title, icon, kids) => {
-    const s = mk('section', 'ssec'), h = mk('h2'), b = mk('button', 'sp-link');
-    s.id = 'sec-' + id; h.textContent = title; s.append(h, ...kids);
-    b.type = 'button'; b.append(svg(icon), title);
-    const ent = { s, b, title: title.toLowerCase() };
-    b.addEventListener('click', () => { lockUntil = Date.now() + 900; setOn(ent); s.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
-    el.spLinks.append(b); secs.push(ent); return s;
+  const ents = []; let cur = 'customize', query = '';
+  /* one section shows at a time; while you search, every section with a match shows */
+  const paint = () => {
+    ents.forEach(e => {
+      const on = query ? e.hits > 0 : e.id === cur, here = !query && e.id === cur;
+      e.p.hidden = !on; e.b.hidden = !!query && !e.hits; e.b.classList.toggle('on', here); e.b.setAttribute('aria-current', here ? 'page' : 'false');
+    });
+    el.spEmpty.hidden = !query || ents.some(e => e.hits);
   };
+  const filter = () => {
+    ents.forEach(e => {
+      const q = query && !e.title.includes(query) ? query : ''; let hits = 0;
+      e.p.querySelectorAll('.sg').forEach(g => {
+        const rs = [...g.querySelectorAll('[data-s]')]; let any;
+        if (rs.length) { any = false; rs.forEach(n => { const m = !q || g.dataset.s.includes(q) || n.dataset.s.includes(q); n.hidden = !m; if (m) any = true; }); }
+        else any = !q || g.dataset.s.includes(q);
+        g.hidden = !any; if (any) hits++;
+      });
+      e.hits = hits;
+    });
+    paint();
+  };
+  spGo = id => {
+    const e = ents.find(x => x.id === id); if (!e) return;
+    query = ''; el.spFilter.value = ''; el.spClr.hidden = true; filter(); cur = id; paint(); el.spMain.scrollTop = 0;
+  };
+  /* a section is a heading, a short line, then groups. Rows go into one card per group; a label starts a new group. */
+  const sec = (id, title, icon, lead, kids) => {
+    const p = mk('section', 'sp-panel'), head = mk('header', 'sp-head'), h = mk('h2'), l = mk('p'), b = mk('button', 'exa-nav');
+    p.id = 'sec-' + id; p.hidden = true; h.textContent = title; l.textContent = lead; head.append(h, l); p.append(head);
+    let grp = null, card = null;
+    const open = t => { grp = mk('section', 'sg'); grp.dataset.s = ((t || '') + ' ' + title).toLowerCase(); card = null; if (t) { const gh = mk('h3'); gh.textContent = t; grp.append(gh); } p.append(grp); };
+    kids.forEach(k => {
+      if (k.classList.contains('slabel')) { open(k.textContent); return; }
+      if (!grp) open('');
+      if (k.classList.contains('srow')) { if (!card) { card = mk('div', 'sg-card'); grp.append(card); } card.append(k); }
+      else { card = null; grp.append(k); if (!grp.querySelector('[data-s]')) grp.dataset.s += ' ' + k.textContent.toLowerCase().slice(0, 400); }
+    });
+    b.type = 'button'; b.append(svg(icon), title); b.addEventListener('click', () => spGo(id));
+    el.spLinks.append(b); ents.push({ id, p, b, title: title.toLowerCase(), hits: 0 }); return p;
+  };
+  /* settings rows in the order given; any setting not named in a group is added at the end so none are ever lost */
+  const used = new Set();
+  const pickRows = (g, keys) => keys.map(k => { const r = SCHEMA[g].find(x => x.k === k); if (r) used.add(r.k); return r; }).filter(Boolean).map(r => row(r.t, r.d, ctl(r)));
+  const restRows = g => SCHEMA[g].filter(r => !used.has(r.k)).map(r => row(r.t, r.d, ctl(r)));
   const rows = list => list.map(r => row(r.t, r.d, ctl(r)));
   const para = t => { const p = mk('p', 'sdesc'); p.textContent = t; return p; };
   const lbl = t => { const d = mk('div', 'slabel'); d.textContent = t; return d; };
   hlistEl = mk('div', 'hlist');
   el.spInner.append(
-    sec('customize', 'Customize', 's-palette', rows(SCHEMA.customize)),
-    sec('toolbar', 'Toolbar', 'i-panel-top', [toolbarCards()]),
-    sec('privacy', 'Privacy', 's-shield', rows(SCHEMA.privacy)),
-    sec('ai', 'AI', 's-ai', [...rows(SCHEMA.ai), row('On-device models', 'Small models that run entirely in your browser. They download once, then work offline.'), localManager(), clmCard(), cusCards(), row('Test Connection', 'Check that District can reach the AI servers and see which are online.', btn('Test', aiTest))]),
-    sec('music', 'Music', 's-music', [
+    sec('customize', 'Customize', 's-palette', 'Change how District looks and what the start page shows.', [
+      lbl('Look'), ...pickRows('customize', ['theme', 'accent', 'font', 'textSize', 'corner', 'wmStyle', 'crown']),
+      lbl('Start page'), ...pickRows('customize', ['engine', 'bg', 'userName', 'splashOn', 'shortcuts', 'tileSize', 'tileLabels', 'searchW', 'quickBar']),
+      lbl('Layout'), ...pickRows('customize', ['navScale', 'tabsBar', 'compact', 'noBm', 'loadAnim', 'pageAnim']),
+      lbl('AI button'), ...pickRows('customize', ['aiModeBtn', 'aiBtn', 'aiBtnUrl']), ...restRows('customize')
+    ]),
+    sec('toolbar', 'Toolbar', 'i-panel-top', 'Pick which buttons show in the toolbar, and add your own.', [toolbarCards()]),
+    sec('privacy', 'Privacy', 's-shield', 'Useful on shared or school computers. Everything here stays on this device.', [
+      lbl('Browsing'), ...pickRows('privacy', ['incognito', 'proxyOn', 'proxyEngine']),
+      lbl('Disguise'), ...pickRows('privacy', ['siteTitle', 'cloakOn', 'cloakMethod', 'startCloak']),
+      lbl('Quick exit'), ...pickRows('privacy', ['panic', 'panicKey', 'panicUrl', 'closePrev']),
+      lbl('Health'), ...pickRows('privacy', ['serverChecks']), ...restRows('privacy')
+    ]),
+    sec('ai', 'AI', 's-ai', 'How chats behave, plus the models and servers District can talk to.', [
+      lbl('Chats'), ...rows(SCHEMA.ai),
+      lbl('Models'), para('On-device models are small and run entirely in your browser. They download once, then work offline.'), localManager(), clmCard(), cusCards(),
+      lbl('Servers'), row('Test Connection', 'Check that District can reach the AI servers and see which are online.', btn('Test', aiTest))
+    ]),
+    sec('music', 'Music', 's-music', 'Where songs come from, and what District remembers.', [
       row('Default Source', 'Piped plays audio through the proxy and is the default. YT Music uses YouTube’s own player, straight from YouTube and not proxied. You can also switch on the Music page.', (() => { const w = dropdown({ k: 'muEngine', t: 'Default Source', o: MU_ENGINES, onPick: v => mpSwitch(v) }); w.paint(mp.pref); return w; })()),
       row('Remember Recently Played', 'Keep a list of songs you played so you can jump back in.', toggleNode(prefs.musicRecent !== false, v => setv('musicRecent', v), 'Remember Recently Played')),
       row('Clear Recently Played', 'Forget the songs you played recently.', btn('Clear', () => { muRecent = []; muSave('recent', []); if (muBuilt) muRender(); toast('Recently played cleared.'); })),
       row('Clear Liked Songs', 'Remove every song from Liked songs.', btn('Clear', () => { muLiked = []; muSave('liked', []); if (muBuilt) { muRender(); muPaintBar(); } toast('Liked songs cleared.'); }, true)),
       row('Clear Playlists', 'Delete every playlist you made.', btn('Clear', () => { muPl = []; muSave('lists', []); if (muBuilt) { muPaintLists(); muRender(); } toast('Playlists cleared.'); }, true))
     ]),
-    sec('youtube', 'YouTube', 's-youtube', [
+    sec('youtube', 'YouTube', 's-youtube', 'How videos play, and what District remembers.', [
       row('Default Player', 'Piped is the default: it streams the video through the proxy. YouTube loads YouTube’s own player straight from YouTube, which is not proxied. You can also switch on the video page.', (() => { const w = dropdown({ k: 'ytPlayerDd', t: 'Default Player', o: [['direct', 'Piped'], ['yt', 'YouTube (direct)']], onPick: v => setv('ytPlayer', v) }); w.paint(prefs.ytPlayer || 'yt'); return w; })()),
       row('Trending Region', 'Which country’s trending videos to show on the YouTube page.', (() => { const w = dropdown({ k: 'ytRegionDd', t: 'Trending Region', o: [['auto', 'Automatic'], ...YT_REGIONS], onPick: v => { setv('ytRegion', v); if (yv.built && yv.mode === 'home') ytRender(); } }); w.paint(prefs.ytRegion || 'auto'); return w; })()),
       row('Autoplay Next Video', 'When a video ends, play the first suggestion.', toggleNode(yv.auto, v => { yv.auto = v; store.set('district.yt.auto', v); }, 'Autoplay Next Video')),
@@ -136,49 +185,41 @@ function buildSettings() {
       row('Clear Watch History', 'Forget the videos you watched.', btn('Clear', () => { yv.hist = []; ytSave(); if (yv.built) { ytPaintTabs(); if (yv.mode === 'history') ytRender(true); } toast('Watch history cleared.'); })),
       row('Clear Saved Videos', 'Remove every video from Saved.', btn('Clear', () => { yv.saved = []; ytSave(); if (yv.built) { ytPaintTabs(); if (yv.mode === 'saved') ytRender(true); } toast('Saved videos cleared.'); }, true))
     ]),
-    sec('games', 'Games', 's-games', [...rows(SCHEMA.games), ...cgGamesCards(),
+    sec('games', 'Games', 's-games', 'Your game sources, your own games, and what District remembers.', [lbl('Playing'), ...rows(SCHEMA.games), lbl('Your games and sources'), ...cgGamesCards(), lbl('Libraries'),
       row('Refresh Game Libraries', 'Scan every game source again and rebuild the list. The source menu on the Games page shows how many games each one has.', btn('Refresh', () => { gmRefresh(); toast('Refreshing the game libraries…'); })),
       row('Clear Recently Played', 'Forget the games you played recently.', btn('Clear', () => { gmRecent = []; store.set('district.games.recent', []); if (gmReady) gmRows(); toast('Recently played cleared.'); })),
       row('Clear Favorite Games', 'Remove every game from your saved list.', btn('Clear', () => { gmFav.clear(); store.set('district.games.fav', []); if (gmReady) { gmBuildChips(); gmApply(true); } toast('Favorites cleared.'); }, true))]),
-    sec('experiments', 'Experiments', 's-flask', [
-      para('Things that are still being tried out. Each one starts off and can be switched on whenever you like. They may look odd on some content, and they can change.'),
+    sec('experiments', 'Experiments', 's-flask', 'Things that are still being tried out. Each one starts off, and they can change.', [
+      para('Switch these on whenever you like. They may look odd on some content.'),
       row('Dynamic Music Colors', 'Tints the Music page with colors taken from the album art that is playing.', toggleNode(!!(prefs.exp && prefs.exp.musicTint), v => { prefs.exp = { ...prefs.exp, musicTint: v }; store.set('district.prefs', prefs); if (typeof muTintNow === 'function') muTintNow(); }, 'Dynamic Music Colors'))
     ]),
-    sec('history', 'History', 's-history', [row('Recent pages', 'Click any entry to reopen it. Stored on this device only and capped at 200 entries. Also clears recent search suggestions.', btn('Clear all', clearHistory)), hlistEl]),
-    sec('credits', 'Credits', 's-heart', [
-      para('District is built on these projects and services. Thanks to everyone who makes and shares them.'),
+    sec('history', 'History', 's-history', 'Pages you opened recently. Click one to open it again.', [row('Recent pages', 'Click any entry to reopen it. Stored on this device only and capped at 200 entries. Also clears recent search suggestions.', btn('Clear all', clearHistory)), hlistEl]),
+    sec('credits', 'Credits', 's-heart', 'District is built on these projects and services. Thanks to everyone who makes and shares them.', [
       ...CREDITS.flatMap(g => [crHead(g), crList(g.c)])
     ]),
-    sec('advanced', 'Advanced', 's-tool', [
+    sec('advanced', 'Advanced', 's-tool', 'Backups, resets and a few housekeeping tools.', [
+      lbl('This app'),
       row('About District', 'Smarter Tools. Better Learning.', badge('s-bookopen', 'Version ' + APP_VERSION)),
       row('Welcome Tour', 'Run the start-up screen again to change how District looks and which features are on.', btn('Open', () => openWelcome())),
       row('Check Now', 'Run the checks again and see the results on the Contact page.', btn('Check', () => { openInternal(CONTACT_URL); setTimeout(() => { const b = document.querySelector('#ct-app .exa-nav:nth-of-type(4)'); if (b) b.click(); if (typeof Checks !== 'undefined') Checks.run().catch(() => {}); }, 60); })),
-      row('Reset All Settings', 'Reset every setting to defaults and clear all data stored on this device, including shortcuts, bookmarks and history.', btn('Reset', resetAll, true)),
+      lbl('Your data'),
       row('Clear All Tabs', 'Close all open tabs and return to the new tab page.', btn('Clear Tabs', clearTabs)),
       row('Export Data', 'Download your settings, shortcuts, bookmarks and history as a file.', btn('Export', exportData)),
       row('Import Data', 'Restore from a District export file. The page reloads afterwards.', btn('Import', () => el.acFile.click())),
       row('Reset Shortcuts', 'Restore the default sidebar and shortcuts bar.', btn('Reset', () => { sc = { side: DEFAULT_SC(), tiles: DEFAULT_SC() }; saveSc(); renderShortcuts(); toast('Shortcuts reset.'); }, true)),
       row('Clear Bookmarks', 'Remove every bookmark from the bookmarks bar.', btn('Clear', () => { bms = []; commitBms(); toast('Bookmarks cleared.'); }, true)),
-      row('Clear AI Chats', 'Delete every saved AI conversation on this device.', btn('Clear', () => aiClear(), true))
+      row('Clear AI Chats', 'Delete every saved AI conversation on this device.', btn('Clear', () => aiClear(), true)),
+      lbl('Start over'),
+      row('Reset All Settings', 'Reset every setting to defaults and clear all data stored on this device, including shortcuts, bookmarks and history.', btn('Reset', resetAll, true))
     ])
   );
-  el.spFilter.addEventListener('input', () => {
-    const q = el.spFilter.value.trim().toLowerCase();
-    secs.forEach(({ s, b, title }) => {
-      const whole = !q || title.includes(q); let shown = 0;
-      s.querySelectorAll('[data-s]').forEach(n => { const m = whole || n.dataset.s.includes(q); n.hidden = !m; if (m) shown++; });
-      s.hidden = b.hidden = !(whole || shown);
-    });
-  });
-  let raf = 0;
-  const spy = () => {
-    if (Date.now() < lockUntil) return;
-    const y = el.spMain.scrollTop + 90; let on = secs[0];
-    secs.forEach(x => { if (!x.s.hidden && x.s.offsetTop <= y) on = x; });
-    setOn(on);
-  };
-  el.spMain.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(spy); });
-  spy();
+  ents.forEach(e => el.spInner.append(e.p));
+  const onType = () => { query = el.spFilter.value.trim().toLowerCase(); el.spClr.hidden = !query; filter(); el.spMain.scrollTop = 0; };
+  el.spFilter.addEventListener('input', onType);
+  el.spFilter.addEventListener('keydown', e => { if (e.key === 'Escape' && el.spFilter.value) { e.preventDefault(); el.spFilter.value = ''; onType(); } });
+  el.spClr.addEventListener('click', () => { el.spFilter.value = ''; onType(); el.spFilter.focus(); });
+  el.spForm.addEventListener('submit', e => e.preventDefault());
+  paint();
 }
 
 /* data export / import (local only) */
@@ -204,7 +245,7 @@ el.acFile.addEventListener('change', async () => {
 function openSettings(section) {
   const t = tabs.find(x => x.entries[x.i].url === INTERNAL);
   if (t) select(t); else { if (entry().url && prefs.tabsBar) newTab(true); goTo({ url: INTERNAL, label: 'Settings', icon: 's-gear' }); }
-  if (section) setTimeout(() => { const n = document.getElementById('sec-' + section); if (n) n.scrollIntoView({ block: 'start' }); }, 160);
+  if (section) setTimeout(() => spGo(section), 120);
 }
 function openAppMenu() {
   el.miReopen.disabled = !closedTabs.length; el.miBm.textContent = prefs.noBm ? 'Hidden' : 'Shown'; el.miExts.textContent = extCount() ? extCount() + ' on' : '';
@@ -222,7 +263,7 @@ el.appMenu.addEventListener('keydown', e => {
 el.appMenu.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   closeAppMenu();
-  ({ newtab: () => prefs.tabsBar ? newTab() : goHome(), dup: dupTab, reopen: reopenTab, clear: clearTabs, exts: openExtPanel, history: () => { openSettings(); setTimeout(() => { const h = document.getElementById('sec-history'); if (h) h.scrollIntoView(); }, 120); }, bm: () => { setv('noBm', !prefs.noBm); syncSettings(); }, link: copyLink, full: () => el.fs.click(), settings: openSettings, about: () => openInternal(ABOUT) })[b.dataset.act]();
+  ({ newtab: () => prefs.tabsBar ? newTab() : goHome(), dup: dupTab, reopen: reopenTab, clear: clearTabs, exts: openExtPanel, history: () => openSettings('history'), bm: () => { setv('noBm', !prefs.noBm); syncSettings(); }, link: copyLink, full: () => el.fs.click(), settings: openSettings, about: () => openInternal(ABOUT) })[b.dataset.act]();
 });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#app-menu,#menu-btn')) closeAppMenu(); });
 addEventListener('blur', () => { // focus moved into a page frame (or another window)
@@ -236,16 +277,7 @@ addEventListener('blur', () => { // focus moved into a page frame (or another wi
 /* confirmation dialog, tooltips, About page, split view, selection search */
 function isInternal(u) { return typeof u === 'string' && u.startsWith('district:'); }
 const isWeb = e => !!e.url && !isInternal(e.url);
-function ask(title, text, ok) {
-  return new Promise(res => {
-    el.cfTitle.textContent = title; el.cfText.textContent = text; el.cfYes.textContent = ok;
-    const done = v => { el.cfYes.onclick = el.cfNo.onclick = null; el.askDialog.close(); res(v); };
-    el.cfYes.onclick = () => done(true); el.cfNo.onclick = () => done(false);
-    el.askDialog.addEventListener('close', () => res(false), { once: true });
-    el.askDialog.showModal(); el.cfNo.focus();
-  });
-}
-const side = document.querySelector('.side');
+const side =document.querySelector('.side');
 let tipEl = null;
 const hideTip = () => { el.tip.hidden = true; if (tipEl) { tipEl.classList.remove('tipping'); tipEl = null; } };
 function showTip(n) {
@@ -355,7 +387,7 @@ el.quick.replaceChildren(...QUICK.map(([pg, ic]) => {
 const appPane = {};
 function appPaneFor(pg) {
   if (appPane[pg]) return appPane[pg];
-  const p = mk('div', 'pane app'), body = mk('div', 'ap-scroll'); p.setAttribute('aria-label', APP[pg][0]); p.append(body); el.panes.append(p);
+  const p = mk('div', 'pane apane'), body = mk('div', 'ap-scroll'); p.setAttribute('aria-label', APP[pg][0]); p.append(body); el.panes.append(p);
   appPane[pg] = p; luSym(APP[pg][1].slice(2));
   if (APP_PAGES[pg]) APP_PAGES[pg].build(body);
   return p;
@@ -370,13 +402,6 @@ function soonPaneFor(pg) {
   ck.append(svg('i-clock')); em.append(svg(icon), ck); tag.textContent = 'Coming soon'; h.textContent = title; d.textContent = line;
   b.type = 'button'; b.append(svg('i-house'), 'Back to home'); b.addEventListener('click', goHome);
   c.append(em, tag, h, d, b); const pn = mk('div', 'soon-panel');
-  if (pg === 'soundboard') {   // a look at the pads, switched off
-    const pads = mk('div', 'sb-pads'); pads.setAttribute('aria-hidden', 'true');
-    ['drum', 'bell', 'guitar', 'piano', 'megaphone', 'siren', 'party-popper', 'zap', 'mic', 'headphones', 'speaker', 'music'].forEach((n, i) => {
-      luSym(n); const x = mk('div', 'sb-pad'); x.style.setProperty('--i', i); x.append(svg('i-' + n), mk('i'), mk('i'), mk('i')); pads.append(x);
-    });
-    pn.append(pads);
-  }
   pn.append(c);
   if (feats) {
     const fl = mk('ul', 'soon-feats');

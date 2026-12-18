@@ -3,16 +3,10 @@ const INTERNAL = 'district:settings', ABOUT = 'district:about', AI_URL = 'distri
 /* pages that aren't open yet, and the links to individual games */
 const GAMES_PFX = 'district:games/';
 const SOON = {
-  soundboard: ['Soundboard', 'i-audio-lines', 'Play sound effects and your own clips with one tap. This page isn’t open yet.', [
-    ['i-mouse-pointer-click', 'One tap', 'Tap a pad and the sound plays at once.'],
-    ['i-upload', 'Your own clips', 'Add sounds from your device. They stay on this device.'],
-    ['i-keyboard', 'Keyboard keys', 'Give every pad a key so you can play with both hands.'],
-    ['i-share-2', 'Share a board', 'Send a whole board to a friend with one link.']
-  ]],
   donations: ['Donations', 'i-hand-coins', 'Ways to support District will be listed here. This page isn’t open yet.']
 };
-/* pages District builds itself in JavaScript (see 13-extensions-page.js) */
-const APP = { extensions: ['Extensions', 'i-puzzle'] };
+/* pages District builds itself in JavaScript (see 13-extensions-page.js and 19-soundboard.js) */
+const APP = { extensions: ['Extensions', 'i-puzzle'], soundboard: ['Soundboard', 'i-audio-lines'] };
 const APP_PAGES = {};
 const QUICK_META = { extensions: 'Extensions', soundboard: 'Soundboard', donations: 'Donations', contact: 'Contact', docs: 'Docs' };
 const DOCS_URL = 'district:docs', CONTACT_URL = 'district:contact';
@@ -30,7 +24,7 @@ function parseDistrict(v) {
 const THEMES = { gray: ['#c9ccd3', '#62666f', '#474a52'], indigo: ['#b9beff', '#4f5cec', '#7c4fe8'], sakura: ['#ffb4d2', '#d6336c', '#e0457f'], ocean: ['#9bdcff', '#0284c7', '#2563eb'], forest: ['#a7f3c0', '#15803d', '#0f766e'], sunset: ['#ffc59a', '#c2410c', '#be123c'], amber: ['#ffd98a', '#b45309', '#c2410c'] };
 const FONTS = { system: 'ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif', humanist: 'Optima,Candara,"Segoe UI",Seravek,"Gill Sans",sans-serif', geometric: '"Avenir Next",Avenir,Montserrat,"Century Gothic",Futura,sans-serif', rounded: 'ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",system-ui,sans-serif', serif: 'Georgia,"Times New Roman",serif', classic: 'Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif', mono: 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace', typewriter: '"Courier New",Courier,"Lucida Console",monospace', casual: '"Comic Sans MS","Chalkboard SE","Marker Felt","Segoe Print",cursive', condensed: '"Arial Narrow","Roboto Condensed","Helvetica Neue Condensed","Franklin Gothic Medium",sans-serif' };
 const SITE_TITLES = { classroom: 'Classroom', docs: 'Untitled document - Google Docs', drive: 'My Drive - Google Drive' };
-const PREF_DEFAULTS = { v: 2, serverChecks: true, aiBtn: 'auto', aiBtnUrl: '', theme: 'gray', font: 'system', bg: 'waves', navScale: '1', tabsBar: true, shortcuts: true, compact: false, incognito: false, siteTitle: 'default', startCloak: false, panic: false, panicKey: '', panicUrl: SAFE_URL, calm: false, noBm: false, aiAnim: true, aiSave: true, aiStats: true, aiEnter: true, closePrev: false, proxyOn: true, proxyEngine: 'auto', ytRegion: 'auto', accent: '', textSize: '1', corner: 'default', tileSize: 'md', searchW: 'md', wmStyle: 'gradient', crown: true, aiModeBtn: true, quickBar: true, tileLabels: true, userName: '', ytHistory: true, ytPlayer: 'direct', splashOn: true, loadAnim: true, musicRecent: true, exp: {}, cloakOn: false, cloakPct: 30, cloakMethod: 'blank', gamesSaves: false, gamesRecent: true, gamesAnim: true };
+const PREF_DEFAULTS = { v: 2, serverChecks: true, pageAnim: true, aiBtn: 'auto', aiBtnUrl: '', theme: 'gray', font: 'system', bg: 'waves', navScale: '1', tabsBar: true, shortcuts: true, compact: false, incognito: false, siteTitle: 'default', startCloak: false, panic: false, panicKey: '', panicUrl: SAFE_URL, calm: false, noBm: false, aiAnim: true, aiSave: true, aiStats: true, aiEnter: true, closePrev: false, proxyOn: true, proxyEngine: 'auto', ytRegion: 'auto', accent: '', textSize: '1', corner: 'default', tileSize: 'md', searchW: 'md', wmStyle: 'gradient', crown: true, aiModeBtn: true, quickBar: true, tileLabels: true, userName: '', ytHistory: true, ytPlayer: 'direct', splashOn: true, loadAnim: true, musicRecent: true, exp: {}, cloakOn: false, cloakPct: 30, cloakMethod: 'blank', gamesSaves: false, gamesRecent: true, gamesAnim: true };
 const saved0 = store.get('district.prefs', {});
 if (saved0 && typeof saved0 === 'object' && (!saved0.exp || typeof saved0.exp !== 'object')) saved0.exp = {};
 let prefs = { ...PREF_DEFAULTS, ...(saved0 && typeof saved0 === 'object' ? saved0 : {}) };
@@ -50,7 +44,7 @@ const SCHEMA = {
     { k: 'tileSize', t: 'Shortcut Size', d: 'The size of the shortcut tiles on the home page.', type: 'select', o: [['sm', 'Small'], ['md', 'Default'], ['lg', 'Large']] },
     { k: 'tileLabels', t: 'Shortcut Labels', d: 'Show names under the shortcut tiles.', type: 'toggle' },
     { k: 'searchW', t: 'Search Bar Width', d: 'How wide the home page search bar is.', type: 'select', o: [['sm', 'Narrow'], ['md', 'Default'], ['lg', 'Wide']] },
-    { k: 'aiModeBtn', t: 'AI Button', d: 'Show an AI button in the home page search bar. It opens the AI of your selected search engine: Google AI Mode, Bing Copilot, Duck.ai, Ask Brave, Vanish or Ecosia AI.', type: 'toggle' },
+    { k: 'aiModeBtn', t: 'AI Button', d: 'Show an AI Mode button in the home page search bar. The label always says AI Mode, and it opens the AI of your selected search engine: Google AI Mode, Bing Copilot, Duck.ai, Ask Brave, Vanish or Ecosia AI.', type: 'toggle' },
     { k: 'aiBtn', t: 'AI Button Opens', d: 'Automatic follows your search engine. You can also pick one engine’s AI, District’s own AI page, or your own address.', type: 'select', o: [['auto', 'Automatic (selected engine)'], ...Object.entries(ENGINES).map(([k, g]) => [k, g.ai.label + ' (' + g.label + ')']), ['district', 'District AI page'], ['custom', 'My own address']] },
     { k: 'aiBtnUrl', t: 'AI Button Address', d: 'Used when the button opens “My own address”. Put {q} where the search words should go, for example https://example.com/ask?q={q}.', type: 'text', ph: 'https://example.com/ask?q={q}' },
     { k: 'quickBar', t: 'Quick Links Bar', d: 'Show the Extensions, Soundboard, Donations, Contact and Docs links under the home page search bar.', type: 'toggle' },
@@ -59,6 +53,7 @@ const SCHEMA = {
     { k: 'tabsBar', t: 'Tabs Bar', d: 'Show the tabs bar, allowing you to open multiple pages when browsing.', type: 'toggle' },
     { k: 'splashOn', t: 'Rotating Tagline', d: 'Show a new tip or joke under the District name every time you open the home page, and every minute while you stay on it.', type: 'toggle' },
     { k: 'loadAnim', t: 'Loading Animation', d: 'Show a District loading screen while a site is opening.', type: 'toggle' },
+    { k: 'pageAnim', t: 'Page Animations', d: 'Pages and menus fade and slide in gently. Switch off for no movement.', type: 'toggle' },
     { k: 'shortcuts', t: 'New Tab Shortcuts', d: 'Show the shortcuts bar on the new tab page.', type: 'toggle' },
     { k: 'compact', t: 'Compact App Header', d: 'Shrink the tabs and toolbar to a slimmer size.', type: 'toggle' },
     { k: 'noBm', t: 'Hide Bookmarks Bar', d: 'Hide the bookmarks bar under the toolbar.', type: 'toggle' }
@@ -114,7 +109,7 @@ function applyPrefs() {
   r.style.setProperty('--font', FONTS[prefs.font] || FONTS.system); r.style.setProperty('--navz', Number(prefs.navScale) || 1);
   el.start.dataset.bg = prefs.bg;
   const ck = (prefs.cloakOn ? 1 : 0) + ':' + prefs.cloakPct; if (ck !== clLast) { clLast = ck; cloakSync(); }
-  c.toggle('ai-calm', !prefs.aiAnim); c.toggle('gm-calm', !prefs.gamesAnim); el.aiFoot.textContent = prefs.aiEnter ? 'Enter to send · Shift+Enter for a new line · AI can make mistakes.' : 'Ctrl+Enter to send · Enter for a new line · AI can make mistakes.';
+  c.toggle('pg-calm', prefs.pageAnim === false); c.toggle('ai-calm', !prefs.aiAnim); c.toggle('gm-calm', !prefs.gamesAnim); el.aiFoot.textContent = prefs.aiEnter ? 'Enter to send · Shift+Enter for a new line · AI can make mistakes.' : 'Ctrl+Enter to send · Enter for a new line · AI can make mistakes.';
   const acc = /^#[0-9a-f]{6}$/i.test(prefs.accent || '') ? prefs.accent : '';
   if (acc) { r.style.setProperty('--acc', acc); r.style.setProperty('--grad', 'linear-gradient(135deg,' + acc + ',color-mix(in srgb,' + acc + ' 55%,#000))'); }
   r.style.fontSize = (Number(prefs.textSize) || 1) * 100 + '%'; r.dataset.corner = prefs.corner || 'default'; r.dataset.tile = prefs.tileSize || 'md'; r.dataset.sw = prefs.searchW || 'md'; r.dataset.wm = prefs.wmStyle || 'gradient';
@@ -160,7 +155,7 @@ function cloakSync() {
 }
 
 /* history log (pages opened), stored on this device */
-let pageLog = store.get('district.pages', []).filter(p => p && typeof p.url === 'string').slice(0, 200), hlistEl = null;
+let pageLog = store.get('district.pages', []).filter(p => p && typeof p.url === 'string').slice(0, 200), hlistEl = null, spGo = () => {};
 function logPage(e) {
   if (prefs.incognito) return;
   pageLog = [{ url: e.url, label: e.label || hostOf(e.url), q: e.q, engine: e.engine, icon: tabIcon(e), t: Date.now() }, ...pageLog.filter(p => p.url !== e.url)].slice(0, 200);
@@ -352,6 +347,7 @@ function dropdown(r) {
     else if (e.key === 'Home') { e.preventDefault(); opts[0].focus(); }
     else if (e.key === 'End') { e.preventDefault(); opts[opts.length - 1].focus(); }
     else if (e.key === 'Tab') closeDd();
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeDd(); b.focus(); }
     else if (k.length === 1) { const n = opts.find((o, j) => j > i && o.textContent.toLowerCase().startsWith(k)) || opts.find(o => o.textContent.toLowerCase().startsWith(k)); if (n) n.focus(); }
   });
   list.addEventListener('click', e => { const o = e.target.closest('.dd-opt'); if (!o) return; if (r.onPick) r.onPick(o.dataset.v); else setv(r.k, o.dataset.v); paint(o.dataset.v); closeDd(); b.focus(); });

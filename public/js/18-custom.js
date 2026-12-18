@@ -71,7 +71,7 @@ async function cgOpen(id, name) {
 }
 
 /* ---- the Settings cards ---- */
-const cuRow = (label, node, hint) => { const r = mk('label', 'tbf-r'), s = mk('span'); s.textContent = label; r.append(s, node); if (hint) { const h = mk('small'); h.textContent = hint; r.append(h); } return r; };
+const cuRow = (label, node, hint) => { const r = mk(node.classList.contains('dd') ? 'div' : 'label', 'tbf-r'), s = mk('span'); s.textContent = label; r.append(s, node); if (hint) { const h = mk('small'); h.textContent = hint; r.append(h); } return r; };
 const cuInput = (ph, type, max) => { const i = mk('input', 'txt'); i.type = type || 'text'; i.placeholder = ph; i.maxLength = max || 200; i.autocomplete = 'off'; i.spellcheck = false; return i; };
 const cuList = rows => { const c = mk('div', 'tbs-c'); c.append(...rows); return c; };
 function cuItem(icon, title, sub, ...ctrl) {
@@ -88,9 +88,7 @@ function cgGamesCards() {
   /* your files */
   const files = cuCard('Your own games', 'Add a game from a file on this device (a single .html file or a Flash .swf file), or from a link. Files stay in this browser and show up on the Games page under My games.');
   files.dataset.s = 'custom games upload file html swf my games add';
-  const list = mk('div'), pick = mk('input'), msg = cuMsg(), chooseBtn = mk('button', 'btn'), url = cuInput('Link to a game page, like https://example.com/game/', 'text', 400), urlName = cuInput('Name', 'text', 60), addUrl = mk('button', 'cta sm');
-  pick.type = 'file'; pick.multiple = true; pick.accept = '.html,.htm,.swf,text/html,application/x-shockwave-flash'; pick.hidden = true;
-  chooseBtn.type = 'button'; chooseBtn.append(svg('i-upload'), 'Choose game files…'); chooseBtn.addEventListener('click', () => pick.click());
+  const list = mk('div'), msg = cuMsg(), url = cuInput('Link to a game page, like https://example.com/game/', 'text', 400), urlName = cuInput('Name', 'text', 60), addUrl = mk('button', 'cta sm');
   addUrl.type = 'button'; addUrl.textContent = 'Add link';
   const paint = () => {
     list.replaceChildren(cgMeta.length ? cuList(cgMeta.map(m => {
@@ -108,20 +106,15 @@ function cgGamesCards() {
     }
     cgSave(); cgSync(); cgReload('mine'); paint(); if (n) { cuSay(msg, ''); toast(n + (n === 1 ? ' game' : ' games') + ' added. Find them on the Games page under My games.'); }
   };
-  pick.addEventListener('change', () => { const fl = [...pick.files]; pick.value = ''; if (fl.length) addFiles(fl); });
   addUrl.addEventListener('click', () => {
     const u = normUrl(url.value); if (!u) { cuSay(msg, 'Enter a web address that starts with https://'); return; }
     const name = urlName.value.trim() || cgNameOf(decodeURIComponent((new URL(u).pathname.split('/').filter(Boolean).pop() || new URL(u).hostname)));
     cgMeta.push({ id: cgId(), name, kind: 'url', url: u, t: Date.now() }); cgSave(); cgSync(); cgReload('mine'); url.value = urlName.value = ''; cuSay(msg, ''); paint(); toast(name + ' added.');
   });
-  const zone = mk('div', 'cu-drop'), zi = mk('span', 'cu-di'), zt = mk('b'), zs = mk('small'), drop = mk('div', 'tbf'), actU = mk('div', 'tbf-act');
-  zi.append(svg('i-upload')); zt.textContent = 'Drop game files here'; zs.textContent = 'An .html or .swf file. Games that need other files next to them (images, sounds) won’t work from a single upload, so use a game source below for those.';
-  zone.append(zi, zt, zs, chooseBtn); actU.append(addUrl);
+  const zone = upload({ title: 'Drop game files here', hint: 'An .html or .swf file. Games that need other files next to them (images, sounds) won’t work from a single upload, so use a game source below for those.', accept: '.html,.htm,.swf,text/html,application/x-shockwave-flash', multiple: true, button: 'Choose game files', onFiles: addFiles });
+  const drop = mk('div', 'tbf'), actU = mk('div', 'tbf-act'); actU.append(addUrl);
   drop.append(cuRow('Or add a game by link', url), cuRow('Name (optional)', urlName), actU, msg);
-  ['dragenter', 'dragover'].forEach(n => zone.addEventListener(n, e => { e.preventDefault(); zone.classList.add('over'); }));
-  ['dragleave', 'drop'].forEach(n => zone.addEventListener(n, e => { e.preventDefault(); zone.classList.remove('over'); }));
-  zone.addEventListener('drop', e => { const fl = [...(e.dataTransfer.files || [])]; if (fl.length) addFiles(fl); });
-  files.append(list, zone, drop, pick); paint();
+  files.append(list, zone, drop); paint();
 
   /* your sources */
   const srcs = cuCard('Your own game sources', 'A source is a whole library of games. Add a link to a JSON list (each game has a name and a url, and maybe a thumb), or a GitHub repository that holds game folders. The games load through District’s tunnel and appear in the source menu on the Games page.');
@@ -205,10 +198,9 @@ function cusCards() {
   ['server', 'cpu', 'key-round', 'plus', 'external-link'].forEach(luSym);
   const c = cuCard('Your own AI sources', 'Add any service that works like OpenAI (OpenAI itself, Ollama, LM Studio, OpenRouter, Together, Mistral and many more). Its models then show up in the AI model menu under their own tab. Your key is saved in this browser only.');
   c.dataset.s = 'custom ai sources openai compatible ollama lm studio api key endpoint model add';
-  const list = mk('div'), name = cuInput('Name, like Ollama', 'text', 40), base = cuInput('Address, like https://api.openai.com/v1', 'text', 300), key = cuInput('API key (optional)', 'password', 300), models = cuInput('Models, separated by commas (optional)', 'text', 400), via = mk('select', 'txt'), msg = cuMsg(), add = mk('button', 'cta sm'), form = mk('div', 'tbf');
+  const list = mk('div'), name = cuInput('Name, like Ollama', 'text', 40), base = cuInput('Address, like https://api.openai.com/v1', 'text', 300), key = cuInput('API key (optional)', 'password', 300), models = cuInput('Models, separated by commas (optional)', 'text', 400), via = pick([['tunnel', 'Through District’s tunnel (for services on the internet)'], ['direct', 'Straight from this browser (for a service on this computer or network)']], 'tunnel', null, 'How District connects'), msg = cuMsg(), add = mk('button', 'cta sm'), form = mk('div', 'tbf');
   key.autocomplete = 'new-password'; add.type = 'button'; add.textContent = 'Test and add';
-  [['tunnel', 'Through District’s tunnel (for services on the internet)'], ['direct', 'Straight from this browser (for a service on this computer or network)']].forEach(([v, t]) => { const o = mk('option'); o.value = v; o.textContent = t; via.append(o); });
-  base.addEventListener('input', () => { via.value = cusIsLocal(base.value) ? 'direct' : 'tunnel'; });
+  base.addEventListener('input', () => { via.set(cusIsLocal(base.value) ? 'direct' : 'tunnel'); });
   const paint = () => {
     list.replaceChildren(cusList.length ? cuList(cusList.map(s => {
       const rm = btn('Remove', () => { cusList = cusList.filter(x => x !== s); cusSave(); delete AI_PROV[cusProv(s)]; paint(); if (typeof loadModels === 'function') loadModels(); toast(s.name + ' removed.'); }, true);

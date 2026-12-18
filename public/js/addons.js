@@ -80,9 +80,10 @@ function addonCard() {
     + '<input class="txt" type="text" maxlength="60" placeholder="Name (optional for userscripts)" aria-label="Add-on name">'
     + '<textarea class="txt" placeholder="Paste a userscript or CSS here" spellcheck="false" aria-label="Add-on code"></textarea>'
     + '<input class="txt" type="text" placeholder="Run on: *://*/*   (use * as a wildcard, separate with spaces)" aria-label="Run on these sites">'
-    + '<div class="addon-row"><button class="btn" data-a="file" type="button">From a file…</button><button class="btn" data-a="url" type="button">From a link…</button><select class="txt" aria-label="Type"><option value="auto">Detect type</option><option value="js">Script</option><option value="css">Style</option></select></div><button class="cta" data-a="add" type="button">Add add-on</button>'
-    + '<input type="file" accept=".js,.css,.txt,text/javascript,text/css,text/plain" hidden><ul class="exl"></ul>';
-  const [name, code, runOn] = c.querySelectorAll('input.txt,textarea.txt'), kindSel = c.querySelector('select'), file = c.querySelector('input[type=file]'), list = c.querySelector('.exl');
+    + '<div class="addon-slot"></div><div class="addon-row"><div class="addon-type"></div><button class="btn" data-a="url" type="button">From a link…</button></div><button class="cta" data-a="add" type="button">Add add-on</button>'
+    + '<ul class="exl"></ul>';
+  const [name, code, runOn] = c.querySelectorAll('input.txt,textarea.txt'), kindSel = pick([['auto', 'Detect type'], ['js', 'Script'], ['css', 'Style']], 'auto', null, 'Type of add-on'), list = c.querySelector('.exl');
+  c.querySelector('.addon-type').append(kindSel);
   const paint = () => list.replaceChildren(...addons.map(a => {
     const li = mk('li'), sp = mk('span'), end = mk('div', 'xact');
     sp.textContent = a.name + ' · ' + (a.kind === 'css' ? 'Style' : 'Script') + ' · ' + (a.match.length > 1 ? a.match.length + ' patterns' : a.match[0]);
@@ -97,23 +98,24 @@ function addonCard() {
     const nm = (name.value.trim() || meta.name || fallbackName || (kind === 'css' ? 'My style' : 'My script')).slice(0, 60);
     const typed = runOn.value.trim().split(/\s+/).filter(Boolean);
     addons.push({ id: 'a' + Math.random().toString(36).slice(2, 9), name: nm, kind, code: text, match: typed.length ? typed : meta.match.length ? meta.match : ['*://*/*'], exclude: meta.exclude, on: true });
-    saveAddons(); name.value = code.value = runOn.value = ''; kindSel.value = 'auto'; paint(); toast(nm + ' added. Reload the page to use it.'); return true;
+    saveAddons(); name.value = code.value = runOn.value = ''; kindSel.set('auto'); paint(); toast(nm + ' added. Reload the page to use it.'); return true;
   };
   c.querySelector('[data-a=add]').addEventListener('click', () => add(code.value));
-  c.querySelector('[data-a=file]').addEventListener('click', () => file.click());
-  file.addEventListener('change', async () => {
-    const f = file.files[0]; file.value = ''; if (!f) return;
-    if (f.size > 500 * 1024) { toast('That file is too big for an add-on (500 KB max).'); return; }
-    const base = f.name.replace(/\.(user)?\.(js|css)$|\.txt$/i, '');
-    if (/\.css$/i.test(f.name) && kindSel.value === 'auto') kindSel.value = 'css';
-    add(await f.text(), base);
-  });
+  c.querySelector('.addon-slot').append(upload({
+    title: 'Drop a script or style file', hint: '.js, .css or .txt, up to 500 KB', accept: '.js,.css,.txt,text/javascript,text/css,text/plain', button: 'Choose a file', icon: 'i-file-code', compact: true,
+    onFiles: async ([f]) => {
+      if (f.size > 500 * 1024) { toast('That file is too big for an add-on (500 KB max).'); return; }
+      const base = f.name.replace(/\.(user)?\.(js|css)$|\.txt$/i, '');
+      if (/\.css$/i.test(f.name) && kindSel.value === 'auto') kindSel.set('css');
+      add(await f.text(), base);
+    }
+  }));
   c.querySelector('[data-a=url]').addEventListener('click', async () => {
-    const u = normUrl(prompt('Link to a script or style file (for example a raw.githubusercontent.com address):') || ''); if (!u) return;
+    const u = normUrl(await ask({ title: 'Add from a link', text: 'Paste the address of a script or style file, for example a raw.githubusercontent.com link.', ok: 'Add', input: { placeholder: 'https://raw.githubusercontent.com/…' } }) || ''); if (!u) return;
     try {
       const r = await DP.fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status);
       const t = await r.text(); if (t.length > 500 * 1024) throw new Error('too big');
-      if (/\.css(\?|$)/i.test(u) && kindSel.value === 'auto') kindSel.value = 'css';
+      if (/\.css(\?|$)/i.test(u) && kindSel.value === 'auto') kindSel.set('css');
       add(t, decodeURIComponent(u.split('/').pop().split('?')[0]).replace(/\.(user)?\.(js|css)$/i, ''));
     } catch { toast('Couldn’t load that link. Some sites block this. Open it, copy the code, and paste it here instead.'); }
   });
