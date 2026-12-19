@@ -87,7 +87,8 @@ function DOCS() {
           ['games', 's-games', 'Games', 'Search the library, switch sources and share game links.'],
           ['music', 's-music', 'Music', 'Browse artists, keep a queue and pick a playback source.'],
           ['youtube', 's-youtube', 'YouTube', 'Trending, categories, search and a watch page.'],
-          ['ai', 's-ai', 'AI', 'A chat assistant with modes, files and voice input.'],
+          ['ai', 's-ai', 'AI', 'A chat assistant with modes, files, pictures and voice input.'],
+          ['playables', 'i-gamepad-2', 'District Games', 'Thirty-three mini-games that run inside District.'],
           ['privacy', 's-shield', 'Privacy and cloaking', 'Incognito, tab disguises, the panic key and the proxy.']
         ]),
         docH2('Look something up'),
@@ -196,6 +197,7 @@ function DOCS() {
     { id: 'games', g: 'Apps', t: 'Games', icon: 's-games',
       lede: 'A searchable library of games, with a link for every one.',
       body: () => [
+        docP('At the top of the Games page, a switch changes the page between **Web games** (the big library below) and **District Games** (small games that run inside District itself, see [[playables|District Games]]).'),
         docH2('Finding games'),
         docP('`district://games` pulls its library from **' + sources + ' different sources**. Search by name, filter by genre, or use the **Source** dropdown on the right of the search row to narrow things down to one source at a time. It shows how many games each source has.'),
         docP('The **Sort** menu orders the list A to Z, Z to A, by most sources, or shuffled, and the shuffle button next to it opens a random game. Continue Playing and Favorites get their own rows once you’ve played a few.'),
@@ -217,6 +219,9 @@ function DOCS() {
         docH2('Scratch Views'),
         docP('One of the sources is **Scratch Views**: about 1,400 Scratch games kept in a GitHub repository (`nineloavesstudios-hash/Scratch-Views-CDN`) and served from a CDN. District’s copy of the list is built in, so the games show up straight away. The game files themselves are big (10 to 20 MB each), so they are downloaded **through the proxy tunnel**, with a progress bar, and the cover pictures go through it too. If the first CDN doesn’t answer, District tries the next one.'),
         docCall('note', 'District also checks the repository in the background (at most every 6 hours) for games added after this copy was built. To refresh the built-in list itself, run `npm run games:scratch` on the server. Scratch games need to run with their own storage, so this source skips the extra sandbox the other sources get.'),
+        docH2('Mirror'),
+        docP('**Mirror** is a source built from three public lists of browser ports and unofficial PC ports: the Ultimate Catalog of Web Game Ports, the Browser Games Directory and Awesome Unofficial PC Ports. District reads those lists through the tunnel when the Games page opens and adds around 790 entries. Adult titles are left out. Opening a Mirror game **opens the real site in a new District tab**, so it loads through the proxy, instead of playing inside the Games page. When a game also comes from other sources, Mirror is listed last in its Source menu.'),
+        docCall('warn', 'District doesn’t host any of these games. They are other people’s projects: many are unofficial fan ports of commercial games, some need game files that you have to bring, and sites come and go. The PC ports entries open a project page where you download the port. They are not games you can play in the tab.', 'About Mirror'),
         docH2('Game libraries'),
         docP('Settings → Games can refresh every library, and clear your recently-played or favorites lists. The Experiments section in Settings has a short list of extra sources that are off by default and can be switched on individually.')
         ,docH2('Your own games and sources'),
@@ -227,6 +232,51 @@ function DOCS() {
           ['**A game source**', 'A whole library. Give a link to a JSON list of games (each with a `name` and a `url`, and optionally a `thumb`), or a GitHub repository such as `owner/repo` that holds game folders. District tests it before adding it. It then appears in the **Source** menu, can be switched off, and can be removed.']
         ]),
         docCall('note', 'A single uploaded file can’t bring along images or sounds that sit next to it. For games like that, put them in a GitHub repository and add the repository as a source. Games from your own sources run in the same sandbox as the built-in ones.')
+      ] },
+    { id: 'playables', g: 'Apps', t: 'District Games', icon: 'i-gamepad-2',
+      lede: 'Thirty-three small games that run inside District, with scores that stay on your device.',
+      body: () => [
+        docH2('Opening them'),
+        docP('On the Games page, use the switch at the top and pick **District Games**. The page changes into a shelf of mini-games in District’s own style. Nothing is downloaded from another site and nothing goes through the proxy, so they work as soon as District has loaded. The game code is only loaded the first time you open the shelf.'),
+        docP('Search the shelf, filter by category, or try **Today’s pick**. A game’s card shows your best score once you have one.'),
+        docH2('What’s there'),
+        docTable(['Category', 'Games'], [
+          ['**Arcade**', 'Snake, Brick Breaker, Pong Rally, Flap, Hurdle Run, Tower Stack, Meteor Dodge, Aim Trainer'],
+          ['**Puzzle**', '2048, Minesweeper, Slide 15, Lights Out, Memory Match, Flood Fill, Tower Shift'],
+          ['**Word**', 'Word Guess, Hangman, Word Scramble, Typing Sprint'],
+          ['**Brain**', 'Reaction Time, Simon Says, Number Memory, Math Sprint, Colour Clash, Count Up'],
+          ['**Board**', 'Tic-Tac-Toe, Connect Four, Reversi, Pig Dice (all against the computer)'],
+          ['**Casual**', 'Whack-a-Mole, Rock Paper Scissors, Pocket Mint, Higher or Lower']
+        ]),
+        docP('Each game shows how to play under the board, and has its own keys (arrow keys or WASD for most, number keys where they fit). On a touch screen you can tap, drag or swipe instead.'),
+        docH2('Scores and sound'),
+        docP('The bar above a game shows your **Score** and **Best**. **Restart** starts a new round, the speaker button turns sound effects on or off, and **Full screen** fills the screen. Best scores are saved in this browser. For games where a lower number wins (moves, tries or time), the lowest is kept.'),
+        docH2('Achievements'),
+        docP('Every game has its own achievement for reaching a goal score, and there are a few for playing a lot. See them all on [[achievements|Achievements]].'),
+        docCall('note', 'Word Guess accepts any five letters, because District has no dictionary to check against. Pocket Mint saves its coins and machines in this browser, and it only earns while the page is open.'),
+        docCall('tip', 'More games are added over time. A game is one file with a short description, so adding one means adding a file to `public/js/play/` and listing it in `PLAY_FILES` in `public/js/25-playables.js`.', 'Adding your own')
+      ] },
+    { id: 'tasks', g: 'Apps', t: 'Task Manager', icon: 'i-activity',
+      lede: 'See what is open and what is running, and end or sleep things you don’t need.',
+      body: () => [
+        docH2('Opening it'),
+        docP('Open it from the ⋮ menu, from `district://tasks`, or with **Shift+Esc**.'),
+        docH2('What it shows'),
+        docTable(['Part', 'What it tells you'], [
+          ['**Tiles at the top**', 'How many tabs are open, how much memory District’s own scripts use, how much this site has stored, whether the District server is up (and which proxy engines it has), and how long this page has been open.'],
+          ['**Tabs**', 'One row per tab with its type or proxy engine, **page weight**, **data loaded**, how long it has been open and when you last used it. Click a row to go to that tab.'],
+          ['**Background**', 'Things that keep going without a tab: music, the soundboard, an on-device AI model, an AI reply being written, extensions and the service worker. Each has a button to pause, stop or turn it off.']
+        ]),
+        docH2('Sleep and End'),
+        docP('**Sleep** unloads a tab’s page to free memory. The tab stays in the strip and loads again the next time you open it. **End** closes the tab (**Reopen Closed Tab** brings it back). The tab you are looking at can’t be put to sleep.'),
+        docCall('warn', 'Browsers don’t tell a web page how much memory another tab uses, so District can’t show that number. **Page weight** is how many elements are on the page and **data loaded** is how much the page downloaded. They are good for comparing tabs, not exact memory.', 'What it can’t do')
+      ] },
+    { id: 'achievements', g: 'Apps', t: 'Achievements', icon: 'i-trophy',
+      lede: 'Small goals for trying things in District. Nothing to buy and nothing shared.',
+      body: () => [
+        docP('`district://achievements` lists every achievement with a progress bar. They unlock by doing things: opening pages, customizing District, using the tools, playing mini-games. A small pop-up appears when you get one.'),
+        docUL(['Filter by category, or by **Unlocked** and **Still to get**.', 'The ring at the top counts how many you have and your points.', 'Each District Game adds one for reaching its goal score.']),
+        docCall('note', 'Progress is saved on this device only. It isn’t sent anywhere and it doesn’t unlock anything: it’s for fun.')
       ] },
     { id: 'music', g: 'Apps', t: 'Music', icon: 's-music',
       lede: 'A streaming-style app for songs and artists.',
@@ -259,6 +309,9 @@ function DOCS() {
         docP('`district://ai` has several modes to choose from in the composer:'),
         docUL(['Normal', 'Tutor', 'Explain simply', 'Concise', 'Code helper', 'Creative']),
         docP('The composer also has a **Quiz me** button, file attachments and a microphone for voice input (see [[address|Address bar and search]] for how voice works and where the sound goes). Each reply shows response stats (model, token count and speed) underneath.'),
+        docH2('The + button and pictures'),
+        docP('The **+** at the left of the home page search bar opens a small menu. **Add image** lets you pick (or drop, or paste) up to four pictures, and **AI model** lets you choose which model will answer. Press Enter and District opens the AI page with the pictures attached to a new chat.'),
+        docCall('note', 'Search engines can’t take a picture from District, so images always go to District’s own AI. The Add image item is greyed out unless a model that can read pictures is available (the model list marks them **Sees images**). Pictures are shrunk before they are sent, and they are only kept for the chat.'),
         docH2('Models'),
         docP('It can answer from three hosted providers (Groq, Cloudflare and NVIDIA, reached through the proxy) or from a small model running entirely on your own device through transformers.js. The on-device option is slower to start and smaller in scope, but it needs no server once it’s downloaded.'),
         docP('If you run your own District server and put a free API key for **Groq**, **Google Gemini** or **OpenRouter** in its `.env` file, those models show up under the **My Groq**, **My Gemini** and **My OpenRouter** tabs of the model picker and are chosen first. The key stays on the server.'),
@@ -298,6 +351,7 @@ function DOCS() {
         docH2('Sections'),
         docTable(['Section', 'What’s in it'], [
           ['**Customize**', 'The look of District itself: the accent color, font, background, text size, corner roundness, the District name’s style, shortcut sizing, and toggles for the rotating tagline, the loading animation and more.'],
+          ['**Skins**', 'Seven different looks for the whole browser. See [[skins|Skins and light mode]].'],
           ['**Toolbar**', 'Which buttons the toolbar shows, extra buttons you can add, and buttons you make yourself. See [[toolbar|The toolbar]].'],
           ['**Privacy**', 'Incognito, Site Title, Text Cloaking, Cloak Method, Startup Cloak, the Panic Key, the proxy and Server Checks. See [[privacy|Privacy and cloaking]] and [[checks|Start-up and server checks]].'],
           ['**AI**', 'Whether chats are saved, the on-device models that download once and then work offline, models you add from Hugging Face, and your own AI sources.'],
@@ -315,8 +369,13 @@ function DOCS() {
       body: () => [
         docH2('Incognito'),
         docP('Incognito stops new entries from being added to history or search suggestions while it’s on.'),
+        docH2('Study page first'),
+        docP('Turn on **Study Page First** in Settings → Privacy and each new tab opens a plain study page (a periodic table, times tables, flash cards and so on) instead of District. The pages are made up for this and don’t copy any real school site. Pick which one to show under **Study page**.'),
+        docP('To get into District, **triple-click the page’s big heading**, or type `district` anywhere on the page. It only shows once per tab, so a reload goes straight to District. Add `?nodecoy` to the address to skip it once.'),
+        docCall('note', 'It is off by default. The page can’t hide District from anyone who goes looking: it is only a first screen.'),
         docH2('Disguising the tab'),
-        docP('**Site Title** changes what the browser tab itself is titled (Classroom, Google Docs or Google Drive).'),
+        docP('**Tab Disguise** changes the tab’s name and icon together. Pick a preset (Notes, Classroom, Docs, Sheets, Slides, Drive, Calendar, Mail or Calculator), or type your own name and give an icon by link or upload. The preset icons are plain symbols on a colored tile, not the real logos. An icon you add yourself wins over the preset. A link is loaded straight from that address.'),
+        docP('**Site Title** changes only what the browser tab is titled (Classroom, Google Docs or Google Drive). Tab Disguise wins when it is on.'),
         docP('**Text Cloaking** swaps letters on District’s own screens for look-alike characters, with a slider for how many.'),
         docCall('note', 'Text Cloaking can’t reach inside a page loaded in a frame.'),
         docH2('Cloaking the window'),
@@ -355,6 +414,24 @@ function DOCS() {
         ]),
         docP('If something that matters isn’t working, a pop-up says what it is, what it affects, and that a fix is in progress. **Check again** runs the checks again, and **Close** hides that pop-up for an hour. Smaller warnings, such as an optional extra being unavailable, don’t pop up, but they show on **Contact → Status and team**.'),
         docCall('note', 'The checks only look at what your browser can see. They can’t tell whether someone is already fixing a problem on the server, so the pop-up’s wording is the same every time. Turn them off with **Server Checks** in Settings → Privacy.')
+      ] },
+    { id: 'skins', g: 'Customize and privacy', t: 'Skins and light mode', icon: 'i-layout-panel-left',
+      lede: 'Seven complete looks for District, and an experimental light mode.',
+      body: () => [
+        docH2('Skins'),
+        docP('A skin changes the layout and style of the whole browser, not just its colors. Pick one in **Settings → Skins**. Each card shows a small preview, and the change is instant. Your theme, accent color and font still apply on top.'),
+        docTable(['Skin', 'What it looks like'], [
+          ['**District**', 'The default: tabs along the top, app bar on the left.'],
+          ['**Classic**', 'A darker, more traditional browser strip.'],
+          ['**Vertical tabs**', 'Tabs in a list on the left, with the toolbar above the page.'],
+          ['**Islands**', 'Floating, rounded panels with space between them.'],
+          ['**Dock**', 'The app bar moves to the bottom as a dock.'],
+          ['**Retro**', 'Square corners, hard outlines and a monospace font.'],
+          ['**Focus**', 'Almost no chrome: just the page and a slim bar.']
+        ]),
+        docH2('Light mode (experimental)'),
+        docP('**Settings → Customize → Light or Dark Mode**, or **⋮ → Light mode**, switches District to a light look. The accent color gets darker so it still reads. The first-run start-up screen always stays dark.'),
+        docCall('warn', 'Light mode is new. Pages loaded from other sites keep whatever colors they have, and a few of District’s own screens may look rough. If something is hard to read, switch back to dark and tell us on the Contact page (`district://contact`).', 'Experimental')
       ] },
     { id: 'extensions', g: 'Customize and privacy', t: 'Extensions', icon: 's-puzzle',
       lede: 'Built-in extras, Chrome extensions, custom styles, and scripts that run inside the sites you open.',
@@ -406,6 +483,7 @@ function DOCS() {
           [docKeys('Esc'), 'Close a menu, leave a game, or stop inspecting'],
           [docKeys('Space'), 'Play or pause, on the Music page'],
           [docKeys('Alt+Arrow keys'), 'Reorder a shortcut while editing'],
+          [docKeys('Shift+Esc'), 'Open the Task Manager'],
           [docKeys('F12 | Ctrl+Shift+I'), 'Open developer tools']
         ])
       ] },
@@ -424,6 +502,8 @@ function DOCS() {
           [docAddr('district://docs'), 'These docs'],
           [docAddr('district://contact'), 'Contact'],
           [docAddr('district://soundboard'), 'Soundboard'],
+          [docAddr('district://tasks'), 'Task Manager'],
+          [docAddr('district://achievements'), 'Achievements'],
           [docAddr('district://extensions'), 'Extensions'],
           [docAddr('district://donations'), 'Donations (coming soon)']
         ])

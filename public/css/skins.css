@@ -1,0 +1,132 @@
+/* Browser skins. A skin rewrites how the browser itself is laid out and shaped: where the tabs and shortcuts sit, how big
+   the toolbar is, how rounded things are. Colors still come from the theme. Chosen in Settings > Skins (html[data-skin]). */
+
+/* ---------- Classic: small tabs that join the toolbar, narrow shortcut rail ---------- */
+html[data-skin=classic]{--strip:#0e0f11}
+html[data-skin=classic] .strip{height:42px;padding:8px 8px 0;background:var(--strip)}
+html[data-skin=classic] .tabs{gap:0}
+html[data-skin=classic] .tab{height:32px;max-width:236px;border-radius:9px 9px 0 0;font-size:.88rem;margin-bottom:0}
+html[data-skin=classic] .tab:not(.on){height:26px;margin-bottom:3px;border-radius:7px;position:relative}
+html[data-skin=classic] .tab:not(.on)+.tab:not(.on)::before{content:"";position:absolute;left:-1px;top:7px;bottom:7px;width:1px;background:var(--line-2)}
+html[data-skin=classic] .tab.on{height:34px;box-shadow:none}
+html[data-skin=classic] .tab-main{padding:0 2px 0 12px;gap:9px}
+html[data-skin=classic] .tab .icon-btn{width:22px;height:22px;margin-right:5px}
+html[data-skin=classic] #tab-new{width:30px;height:30px;margin-bottom:2px}
+html[data-skin=classic] .top{height:46px;padding:0 8px;border-bottom:1px solid var(--line)}
+html[data-skin=classic] .top .icon-btn{width:34px;height:34px}
+html[data-skin=classic] .top .icon-btn svg{width:20px;height:20px}
+html[data-skin=classic] .omni{height:34px;border-radius:9px;border-width:1px;background:var(--bg)}
+html[data-skin=classic] .side{width:54px;padding:14px 0 10px}
+html[data-skin=classic] .sc{width:40px;height:40px;border-radius:9px}
+html[data-skin=classic] .sc svg{width:22px;height:22px}
+html[data-skin=classic] .bmbar{height:32px}
+
+/* ---------- Vertical: the tabs stand in a column down the left ---------- */
+html[data-skin=vertical] .app{display:grid;grid-template-columns:236px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+html[data-skin=vertical] .top{grid-column:1/-1;grid-row:1}
+html[data-skin=vertical] .strip{grid-column:1;grid-row:2/4;height:auto;padding:10px 8px;background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;scrollbar-width:thin}
+html[data-skin=vertical] .tabs{flex-direction:column;align-items:stretch;gap:3px;flex:none;width:100%}
+html[data-skin=vertical] .tab{flex:none;max-width:none;height:40px;border-radius:10px}
+html[data-skin=vertical] .tab.on{background:var(--on);box-shadow:inset 3px 0 0 var(--acc)}
+html[data-skin=vertical] .tab-main{padding:0 4px 0 12px}
+html[data-skin=vertical] #tab-new{order:99;align-self:stretch;width:100%;height:38px;margin:4px 0 0;border-radius:10px;border:1px dashed var(--line-2)}
+html[data-skin=vertical] .bmbar{grid-column:2;grid-row:2}
+html[data-skin=vertical] .body{grid-column:2;grid-row:3;min-height:0}
+html[data-skin=vertical] .side{width:60px}
+html[data-skin=vertical] body.no-tabs .app{grid-template-columns:0 minmax(0,1fr)}
+html[data-skin=vertical] body.no-tabs .strip{display:none!important}
+
+/* ---------- Islands: every part floats as its own rounded card ---------- */
+html[data-skin=island] .app{padding:8px;gap:8px;background:var(--strip)}
+html[data-skin=island] .strip{height:42px;padding:0 4px}
+html[data-skin=island] .tab{height:36px;margin-bottom:2px;border-radius:12px}
+html[data-skin=island] .tab.on{background:var(--chrome);box-shadow:none;outline:1px solid var(--line-2);outline-offset:-1px}
+html[data-skin=island] .top{height:56px;border:1px solid var(--line);border-radius:20px}
+html[data-skin=island] .omni{border-radius:14px}
+html[data-skin=island] .bmbar{border:1px solid var(--line);border-radius:16px}
+html[data-skin=island] .body{gap:8px;background:none}
+html[data-skin=island] .side{border:1px solid var(--line);border-radius:20px}
+html[data-skin=island] .view{border:1px solid var(--line);border-radius:20px;background:var(--bg)}
+html[data-skin=island] body.compact .top{height:48px}
+
+/* ---------- Dock: the shortcuts move into a bar at the bottom ---------- */
+html[data-skin=dock] .body{flex-direction:column-reverse}
+html[data-skin=dock] .side{width:auto;height:64px;align-self:center;flex-direction:row;gap:4px;padding:0 12px;margin:2px 0 10px;border:1px solid var(--line);border-radius:22px}
+html[data-skin=dock] #side-list{flex:0 1 auto;flex-direction:row;width:auto;min-width:0;padding:0 4px;overflow-x:auto;overflow-y:hidden}
+html[data-skin=dock] .side-bottom{flex-direction:row;width:auto;padding:0 0 0 8px;border-top:0;border-left:1px solid var(--line)}
+html[data-skin=dock] .sc{width:46px;height:46px}
+
+/* ---------- Retro: square corners, heavy lines, a typewriter font ---------- */
+html[data-skin=retro]{--line:rgba(255,255,255,.3);--line-2:rgba(255,255,255,.6)}
+html[data-skin=retro] body{font-family:ui-monospace,"SFMono-Regular","Cascadia Mono",Menlo,Consolas,"Liberation Mono",monospace}
+html[data-skin=retro] :is(.tab,.omni,.icon-btn,.sc,.top,.bar,.btn,.cta,.tile,.quick,.ql,.menu-pop,dialog,.gcard,.dd-btn,.dd-list,.dd-opt,.sg-card,.tt,.gchip,.txt,.exa-main,.exa-rail,.ap-scroll,.tm-tile,.tm-wrap,.tm-item,.ach-card,.ach-ring,.plus-pop,.pp-i,.pp-m,.pa,.go,.aimode,.chip,.tile-wrap,.sc-x,.sugg,.eng-wrap,.engbtn,.engmenu,.field,.xpop,.bx-pop,.bm,.tg,.trk,.up,.toasts>*){border-radius:0!important}
+html[data-skin=retro] .tg .trk::after,html[data-skin=retro] .tg .trk::before{border-radius:0!important}
+html[data-skin=retro] .strip{height:46px;padding:8px 8px 0}
+html[data-skin=retro] .tab{height:38px;border:2px solid var(--line-2);border-bottom:0}
+html[data-skin=retro] .tab.on{background:var(--acc);color:var(--bg);box-shadow:none}
+html[data-skin=retro] .tab.on .tab-main,html[data-skin=retro] .tab.on .icon-btn{color:var(--bg)}
+html[data-skin=retro] .top{border-bottom:2px solid var(--line-2)}
+html[data-skin=retro] .omni{border:2px solid var(--line-2);background:var(--bg)}
+html[data-skin=retro] .side{border-right:2px solid var(--line-2)}
+html[data-skin=retro] .sc:hover,html[data-skin=retro] .sc[aria-current=page]{outline:2px solid var(--acc);outline-offset:-2px}
+html[data-skin=retro] .bar{border:2px solid var(--line-2);box-shadow:6px 6px 0 var(--line)}
+html[data-skin=retro] .btn,html[data-skin=retro] .cta{border:2px solid var(--line-2);box-shadow:3px 3px 0 var(--line)}
+html[data-skin=retro] .btn:active,html[data-skin=retro] .cta:active{box-shadow:none;transform:translate(3px,3px)}
+html[data-skin=retro] .tile{border:2px solid var(--line-2)}
+
+/* ---------- Focus: just the page, a slim bar, no side rail ---------- */
+html[data-skin=focus] .side,html[data-skin=focus] .media,html[data-skin=focus] #fwd,html[data-skin=focus] #pin,html[data-skin=focus] #cloak,html[data-skin=focus] #fs,html[data-skin=focus] .tslot{display:none!important}
+html[data-skin=focus] .strip{height:36px;padding:4px 8px 0}
+html[data-skin=focus] .tab{height:32px;border-radius:9px 9px 0 0;font-size:.86rem}
+html[data-skin=focus] .top{height:44px;gap:6px}
+html[data-skin=focus] .top .icon-btn{width:34px;height:34px}
+html[data-skin=focus] .omni{height:34px;max-width:780px;margin:0 auto;flex:1 1 auto}
+html[data-skin=focus] .xslot,html[data-skin=focus] .xbtns{margin-left:0}
+html[data-skin=focus] .bmbar{height:30px}
+
+/* ---------- the little pictures in Settings > Skins ---------- */
+.skg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;padding:14px}
+.skc{position:relative;display:flex;flex-direction:column;gap:10px;padding:10px 10px 12px;border:1px solid var(--line);border-radius:16px;background:var(--panel);text-align:left;color:inherit;transition:border-color .15s,background-color .15s}
+.skc:hover{background:var(--on)}
+.skc[aria-checked=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.skc b{display:block;font-size:.92rem}
+.skc small{display:block;margin-top:2px;color:var(--muted);font-size:.78rem;line-height:1.4}
+.skc .sk-on{position:absolute;top:16px;right:16px;display:none;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--acc);color:var(--bg)}
+.skc .sk-on svg{width:13px;height:13px}
+.skc[aria-checked=true] .sk-on{display:grid}
+.sk-w{--a:var(--acc);position:relative;height:104px;padding:5px;border-radius:10px;background:#0f1012;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.sk-w i{display:block;border-radius:3px;background:#2d2f33}
+.sk-strip{display:flex;gap:2px;height:11px;flex:none;align-items:flex-end}
+.sk-strip i{flex:0 0 26px;height:9px;border-radius:3px 3px 0 0}
+.sk-strip i.on{height:11px;background:#3d4046}
+.sk-top{display:flex;gap:3px;align-items:center;height:14px;flex:none;padding:0 3px;border-radius:4px;background:#24262a}
+.sk-top i{width:7px;height:7px;border-radius:50%;background:#53565d}
+.sk-top i.o{flex:1;height:8px;border-radius:5px;background:#17181b}
+.sk-body{display:flex;gap:3px;flex:1;min-height:0}
+.sk-side{width:11px;flex:none;border-radius:3px;background:#1b1c1f;display:flex;flex-direction:column;gap:3px;padding:3px 2px}
+.sk-side i{height:6px;border-radius:2px;background:#3a3d43}
+.sk-view{flex:1;border-radius:3px;background:#1d1e20;display:grid;place-items:center}
+.sk-view i{width:46%;height:6px;border-radius:3px;background:var(--a);opacity:.85}
+.sk-w[data-s=classic] .sk-strip i{border-radius:5px 5px 0 0}
+.sk-w[data-s=classic] .sk-side{width:9px}
+.sk-w[data-s=vertical]{display:grid;grid-template-columns:34px 1fr;grid-template-rows:14px 1fr;gap:3px}
+.sk-w[data-s=vertical] .sk-top{grid-column:1/-1;grid-row:1}
+.sk-w[data-s=vertical] .sk-strip{grid-column:1;grid-row:2;flex-direction:column;align-items:stretch;height:auto;padding:3px;border-radius:4px;background:#1b1c1f}
+.sk-w[data-s=vertical] .sk-strip i{flex:none;height:8px;border-radius:3px}
+.sk-w[data-s=vertical] .sk-strip i.on{height:8px;box-shadow:inset 2px 0 0 var(--a)}
+.sk-w[data-s=vertical] .sk-body{grid-column:2;grid-row:2}
+.sk-w[data-s=island]{gap:4px;padding:4px}
+.sk-w[data-s=island] .sk-top,.sk-w[data-s=island] .sk-side,.sk-w[data-s=island] .sk-view{border-radius:6px}
+.sk-w[data-s=island] .sk-body{gap:4px}
+.sk-w[data-s=island] .sk-strip i{border-radius:5px}
+.sk-w[data-s=dock] .sk-body{flex-direction:column-reverse;align-items:center}
+.sk-w[data-s=dock] .sk-view{align-self:stretch}
+.sk-w[data-s=dock] .sk-side{width:auto;flex-direction:row;padding:2px 6px;border-radius:7px;height:12px;gap:4px}
+.sk-w[data-s=dock] .sk-side i{width:8px;height:7px}
+.sk-w[data-s=retro] i,.sk-w[data-s=retro] .sk-top,.sk-w[data-s=retro] .sk-side,.sk-w[data-s=retro] .sk-view{border-radius:0!important}
+.sk-w[data-s=retro] .sk-strip i.on{background:var(--a)}
+.sk-w[data-s=retro] .sk-top{border-bottom:1.5px solid #6a6d74}
+.sk-w[data-s=focus] .sk-side{display:none}
+.sk-w[data-s=focus] .sk-top i:not(.o){display:none}
+.sk-w[data-s=focus] .sk-top{justify-content:center}
+.sk-w[data-s=focus] .sk-top i.o{flex:0 1 70%}

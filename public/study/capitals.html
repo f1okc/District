@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World Capitals Flashcards | Campus Notes</title>
+<link rel="stylesheet" href="/study/study.css">
+<style>.fc{cursor:pointer;user-select:none;min-height:150px}.reg{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--brand2);color:var(--brand);font-size:.8rem}</style></head><body>
+<div class="cn-top"><div class="cn-bar"><div class="cn-logo"><i>C</i>Campus Notes</div><nav class="cn-nav"></nav></div></div>
+<main>
+<h1>World Capitals Flashcards</h1>
+<p class="lead">Read the country, say the capital out loud, then flip the card to check. Or type your answer and press Check.</p>
+<div class="card">
+  <div class="row" style="margin-bottom:10px"><label for="r">Region:</label><select id="r"></select><button id="sh">Shuffle</button><span class="muted" id="pos"></span></div>
+  <div class="card fc big" id="card" tabindex="0" role="button" aria-label="Flip the card"></div>
+  <div class="row" style="justify-content:center"><button id="pv">Previous</button><input id="ans" type="text" placeholder="Type the capital" style="width:200px"><button id="ck" class="pri">Check</button><button id="nx">Next</button></div>
+  <p id="fb" class="muted" style="text-align:center;min-height:1.5em"></p>
+</div>
+</main>
+<footer>Campus Notes is a free set of study pages. Content is written for general revision.</footer>
+<script src="/study/study.js"></script>
+<script>
+var D={Europe:'France:Paris,Germany:Berlin,Italy:Rome,Spain:Madrid,Portugal:Lisbon,Ireland:Dublin,United Kingdom:London,Netherlands:Amsterdam,Belgium:Brussels,Switzerland:Bern,Austria:Vienna,Poland:Warsaw,Czechia:Prague,Hungary:Budapest,Greece:Athens,Sweden:Stockholm,Norway:Oslo,Denmark:Copenhagen,Finland:Helsinki,Iceland:Reykjavik,Romania:Bucharest,Croatia:Zagreb,Ukraine:Kyiv',
+Asia:'Japan:Tokyo,China:Beijing,India:New Delhi,South Korea:Seoul,Thailand:Bangkok,Vietnam:Hanoi,Indonesia:Jakarta,Philippines:Manila,Pakistan:Islamabad,Bangladesh:Dhaka,Nepal:Kathmandu,Mongolia:Ulaanbaatar,Kazakhstan:Astana,Turkey:Ankara,Iran:Tehran,Saudi Arabia:Riyadh,Malaysia:Kuala Lumpur,Singapore:Singapore',
+Africa:'Egypt:Cairo,Nigeria:Abuja,Kenya:Nairobi,Ethiopia:Addis Ababa,Ghana:Accra,South Africa:Pretoria,Morocco:Rabat,Algeria:Algiers,Tanzania:Dodoma,Senegal:Dakar,Uganda:Kampala,Zimbabwe:Harare,Angola:Luanda,Tunisia:Tunis',
+Americas:'Canada:Ottawa,United States:Washington, D.C.,Mexico:Mexico City,Brazil:Brasilia,Argentina:Buenos Aires,Chile:Santiago,Peru:Lima,Colombia:Bogota,Venezuela:Caracas,Cuba:Havana,Jamaica:Kingston,Ecuador:Quito,Bolivia:Sucre,Uruguay:Montevideo,Paraguay:Asuncion,Panama:Panama City,Costa Rica:San Jose',
+Oceania:'Australia:Canberra,New Zealand:Wellington,Fiji:Suva,Papua New Guinea:Port Moresby,Samoa:Apia,Tonga:Nuku\u02bbalofa'};
+var all=[];Object.keys(D).forEach(function(k){D[k].split(/,(?=[A-Z][^,]*:)/).forEach(function(p){var i=p.indexOf(':');all.push({r:k,c:p.slice(0,i),k:p.slice(i+1).trim()})})});
+var r=document.getElementById('r'),card=document.getElementById('card'),ans=document.getElementById('ans'),fb=document.getElementById('fb'),list=all.slice(),i=0,back=false;
+r.innerHTML='<option value="">All regions ('+all.length+')</option>'+Object.keys(D).map(function(k){return'<option>'+k+'</option>'}).join('');
+function show(){var e=list[i];back=false;card.innerHTML='<div><span class="reg">'+e.r+'</span><div style="margin-top:8px">'+e.c+'</div></div>';ans.value='';fb.textContent='';document.getElementById('pos').textContent=(i+1)+' of '+list.length}
+function flip(){var e=list[i];back=!back;card.innerHTML=back?'<div><span class="reg">Capital</span><div style="margin-top:8px;color:var(--brand)">'+e.k+'</div></div>':'<div><span class="reg">'+e.r+'</span><div style="margin-top:8px">'+e.c+'</div></div>'}
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f.,\s]/g,'')}
+function load(){list=all.filter(function(e){return!r.value||e.r===r.value});i=0;show()}
+r.onchange=load;card.onclick=flip;card.onkeydown=function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}};
+document.getElementById('nx').onclick=function(){i=(i+1)%list.length;show()};document.getElementById('pv').onclick=function(){i=(i-1+list.length)%list.length;show()};
+document.getElementById('sh').onclick=function(){for(var j=list.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1)),t=list[j];list[j]=list[k];list[k]=t}i=0;show()};
+function check(){var e=list[i];fb.innerHTML=norm(ans.value)===norm(e.k)?'<span class="ok">Correct: '+e.k+'</span>':'<span class="bad">Not quite. The capital is '+e.k+'.</span>'}
+document.getElementById('ck').onclick=check;ans.addEventListener('keydown',function(e){if(e.key==='Enter')check()});load();
+</script></body></html>

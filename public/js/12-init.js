@@ -9,7 +9,7 @@ document.addEventListener('keydown', e => {
   if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.defaultPrevented && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); return; }
   if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'f' && (split || [cur]).some(t => { const pn = paneOf(t); return pn && pn.tagName !== 'IFRAME'; })) { e.preventDefault(); openFind(); return; }
   const typing = e.target.matches('input,textarea,select,[contenteditable]');
-  if (e.key === ' ' && !typing && !e.target.closest('button,a,dialog') && visUrl(MUSIC_URL) && mp.q.length) { e.preventDefault(); mpToggle(); return; }
+  if (e.key === ' ' && !typing && !e.target.closest('button,a,dialog') && (split || [cur]).some(t => t.entries[t.i].url === MUSIC_URL) && mp.q.length) { e.preventDefault(); mpToggle(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); focusSearch(); }
   else if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); focusSearch(); }
   else if (e.key === 'Escape') {

@@ -322,7 +322,7 @@ el.scForm.addEventListener('submit', e => {
 
 /* Bookmarks */
 let bms = store.get('district.bm', []).filter(b => b && typeof b.url === 'string' && typeof b.name === 'string' && isIcon(b.icon)), popBm = null, popAnchor = null;
-function commitBms() { store.set('district.bm', bms); renderBms(); syncStar(); }
+function commitBms() { store.set('district.bm', bms); renderBms(); syncStar(); if (bms.length) Ach.flag('bookmark'); }
 function renderBms() {
   el.bmbar.hidden = !bms.length;
   el.bmbar.replaceChildren(...bms.map(b => {

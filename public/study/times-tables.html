@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Times Tables Practice | Campus Notes</title>
+<link rel="stylesheet" href="/study/study.css"></head><body>
+<div class="cn-top"><div class="cn-bar"><div class="cn-logo"><i>C</i>Campus Notes</div><nav class="cn-nav"></nav></div></div>
+<main>
+<h1>Times Tables Practice</h1>
+<p class="lead">Pick a table, answer ten questions, and see your score. The grid underneath highlights the row and column you point at.</p>
+<div class="card">
+  <div class="row"><label for="t">Table:</label><select id="t"></select><button class="pri" id="go">Start round</button></div>
+  <div class="big" id="q">Press Start round</div>
+  <div class="row" style="justify-content:center"><input id="a" type="number" inputmode="numeric" aria-label="Your answer" style="width:140px;text-align:center;font-size:1.2rem" disabled><button id="ck" disabled>Check</button></div>
+  <p id="fb" class="muted" style="text-align:center;min-height:1.5em"></p>
+  <div class="score" style="justify-content:center"><span>Question <b id="n">0</b>/10</span><span>Correct <b id="c">0</b></span></div>
+</div>
+<div class="card" style="overflow-x:auto"><table class="tt" id="g"></table></div>
+</main>
+<footer>Campus Notes is a free set of study pages. Content is written for general revision.</footer>
+<script src="/study/study.js"></script>
+<script>
+var t=document.getElementById('t'),q=document.getElementById('q'),a=document.getElementById('a'),ck=document.getElementById('ck'),fb=document.getElementById('fb'),n=0,c=0,x=0,y=0,open_=false;
+t.innerHTML='<option value="0">Mixed (2 to 12)</option>'+Array.from({length:11},function(_,i){return'<option value="'+(i+2)+'">'+(i+2)+' times table</option>'}).join('');
+function next(){if(n>=10){q.textContent='Score: '+c+' out of 10';fb.textContent=c>=9?'Excellent work.':c>=6?'Good effort. Try again to beat it.':'Keep practising, it gets quicker.';a.disabled=ck.disabled=true;open_=false;return}
+ n++;document.getElementById('n').textContent=n;x=+t.value||2+Math.floor(Math.random()*11);y=1+Math.floor(Math.random()*12);q.textContent=x+' \u00d7 '+y+' = ?';a.value='';a.focus();}
+function check(){if(!open_)return;var ok=+a.value===x*y;if(ok)c++;document.getElementById('c').textContent=c;fb.innerHTML=ok?'<span class="ok">Correct</span>':'<span class="bad">'+x+' \u00d7 '+y+' = '+x*y+'</span>';next();}
+document.getElementById('go').onclick=function(){n=0;c=0;open_=true;a.disabled=ck.disabled=false;document.getElementById('c').textContent=0;fb.textContent='';next();};
+ck.onclick=check;a.addEventListener('keydown',function(e){if(e.key==='Enter')check()});
+var g=document.getElementById('g'),h='<tr><th>\u00d7</th>';for(var i=1;i<=12;i++)h+='<th>'+i+'</th>';h+='</tr>';
+for(var r=1;r<=12;r++){h+='<tr><th>'+r+'</th>';for(var k=1;k<=12;k++)h+='<td data-r="'+r+'" data-c="'+k+'">'+r*k+'</td>';h+='</tr>';}g.innerHTML=h;
+g.addEventListener('mouseover',function(e){var d=e.target.closest('td');g.querySelectorAll('.hl').forEach(function(z){z.classList.remove('hl')});if(!d)return;g.querySelectorAll('td').forEach(function(z){if(z.dataset.r===d.dataset.r||z.dataset.c===d.dataset.c)z.classList.add('hl')})});
+</script></body></html>

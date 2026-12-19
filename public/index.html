@@ -8,6 +8,15 @@
 <title>District</title>
 <link rel="stylesheet" href="/css/style.css">
 <link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/css/skins.css">
+<link rel="stylesheet" href="/css/play.css">
+<script>/* light mode (experimental): set it before the page paints so there is no dark flash. Not before the first-run screen, which stays dark. */
+(function(){try{var p=JSON.parse(localStorage.getItem('district.prefs')||'{}');if(p&&p.lightMode==='light'&&localStorage.getItem('district.onboarded'))document.documentElement.dataset.mode='light'}catch(e){}})();</script>
+<script>/* "Study Page First": if it is on, send this tab to a plain study page before District loads (see /study/ and js/04b-disguise.js) */
+(function(){try{var h=location.protocol;if(h!=='http:'&&h!=='https:')return;
+if(/[?&]nodecoy\b/.test(location.search)){sessionStorage.setItem('district.in','1');history.replaceState(null,'',location.pathname+location.hash);return}
+var p=JSON.parse(localStorage.getItem('district.prefs')||'{}');
+if(p&&p.preCloak&&!sessionStorage.getItem('district.in')&&window.name!=='district-cloaked'){var id=String(p.preCloakPage||'elements');if(!/^[a-z-]+$/.test(id))id='elements';document.documentElement.style.visibility='hidden';location.replace('/study/'+id+'.html')}}catch(e){}})();</script>
 </head>
 <body>
 <svg class="sprite" id="sprite" aria-hidden="true">
@@ -195,6 +204,7 @@
           </div>
           <form class="search" id="form" role="search" autocomplete="off">
             <div class="bar" id="bar">
+              <button class="icon-btn plusbtn" id="q-plus" type="button" aria-label="Add an image or pick the AI model" title="Add an image or pick the AI model" aria-haspopup="menu" aria-expanded="false"><svg class="i s"><use href="#s-plus"/></svg></button>
               <div class="eng-wrap"></div>
               <div class="field">
                 <label class="vh" for="q">Search query</label>
@@ -204,6 +214,8 @@
               <button class="go" id="go" type="submit" aria-label="Search" title="Search (Enter). Focus with / or Ctrl+K"><svg class="i s"><use href="#s-search"/></svg></button>
               <button class="aimode" id="ai-mode" type="button" aria-label="AI Mode" title="Ask Google’s AI Mode"><svg class="i s"><use href="#s-ai"/></svg><span>AI Mode</span></button>
             </div>
+            <div class="plus-att" id="plus-att" hidden></div>
+            <div class="plus-pop" id="plus-pop" role="menu" aria-label="Add" hidden></div>
             <p class="msg" id="msg" role="alert"></p>
             <ul class="sugg" id="hist" role="listbox" hidden></ul>
           </form>
@@ -475,7 +487,7 @@
               <button class="ai-chip icon" id="ai-mic" type="button" title="Voice input" aria-label="Voice input" aria-pressed="false"><svg class="i s"><use href="#s-mic"/></svg></button>
               <button class="ai-send" id="ai-send" type="submit" aria-label="Send"><svg class="i s"><use href="#s-up"/></svg></button>
             </div>
-            <input type="file" id="ai-file" multiple hidden accept=".txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.java,.c,.cpp,.cs,.go,.rs,.xml,.yaml,.yml,.log">
+            <input type="file" id="ai-file" multiple hidden accept="image/*,.txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.java,.c,.cpp,.cs,.go,.rs,.xml,.yaml,.yml,.log">
           </form>
           <p class="ai-foot" id="ai-foot">Enter to send · Shift+Enter for a new line · AI can make mistakes.</p>
         </section>
@@ -556,6 +568,8 @@
 <script src="/js/02-core.js"></script>
 <script src="/js/03-ui.js"></script>
 <script src="/js/04-music-player.js"></script>
+<script src="/js/04b-disguise.js"></script>
+<script src="/js/04c-achievements.js"></script>
 <script src="/js/05-settings.js"></script>
 <script src="/js/kit.js"></script>
 <script src="/js/06-docs.js"></script>
@@ -575,6 +589,13 @@
 <script src="/js/18-custom.js"></script>
 <script src="/data/sounds.js"></script>
 <script src="/js/19-soundboard.js"></script>
+<script src="/js/21-tasks.js"></script>
+<script src="/js/22-achievements.js"></script>
+<script src="/js/23-plus.js"></script>
+<script src="/js/24-skins.js"></script>
+<script src="/js/25-playables.js"></script>
+<script src="/js/26-mirror.js"></script>
+<script src="/js/27-mode.js"></script>
 <script src="/js/12-init.js"></script>
 </body>
 </html>

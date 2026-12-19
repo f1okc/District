@@ -41,6 +41,15 @@ Want AI chat with your own key? Copy `.env.example` to `.env`, fill in the keys 
 | **Scratch Views games** | About 1,400 Scratch games from `nineloavesstudios-hash/Scratch-Views-CDN`, downloaded through the proxy tunnel. |
 | **AI with your own key** | Chat through Groq, Google Gemini or OpenRouter. Your key stays on the server. |
 | **Site add-ons** | Paste or load a userscript or a CSS style, and it runs inside the sites you open. |
+| **District Games** | A switch on the Games page turns it into a shelf of 33 small games that run inside District (arcade, puzzle, word, brain, board and casual). Best scores and a per-game achievement are saved in the browser. Games are single files in `public/js/play/`. |
+| **Mirror game source** | A link index of about 790 browser ports and unofficial PC ports, read at runtime through the tunnel from three public GitHub lists (Ultimate Catalog Of Web Game Ports, Browser Games Directory, Awesome Unofficial PC Ports). Adult titles are filtered out. Opening one loads the real site in a District tab through the proxy. District hosts none of it. |
+| **Skins** | Seven full looks for the browser (District, Classic, Vertical tabs, Islands, Dock, Retro, Focus), picked in Settings → Skins. |
+| **Light mode (experimental)** | Settings → Customize, or the ⋮ menu. The first-run screen always stays dark. |
+| **Study Page First** | Optional (off by default). New tabs open an original, made-up study page first. Triple-click its heading or type `district` to continue. |
+| **Tab Disguise** | Changes the browser tab's name and icon together (presets use plain symbols on color tiles, not real logos, or your own name and image). |
+| **Task Manager** | `district://tasks` or Shift+Esc. Open tabs, page weight, data loaded, District's own memory use, background jobs, and Sleep or End for a tab. Browsers do not share per-tab memory, so that is not shown. |
+| **Achievements** | `district://achievements`. Small goals from using District and from the mini-games. Saved on the device only. |
+| **+ button on the search bar** | Add up to four pictures for District AI (when a model that can read images is available) and pick the AI model. |
 
 Pick the proxy engine in **Settings → Privacy → Proxy Engine**. "Automatic" uses Scramjet.
 

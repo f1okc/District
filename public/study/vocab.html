@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vocabulary Builder | Campus Notes</title>
+<link rel="stylesheet" href="/study/study.css">
+<style>.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px}.opt.right{border-color:var(--brand);background:var(--brand2)}.opt.wrong{border-color:var(--warn);background:#fbece7}</style></head><body>
+<div class="cn-top"><div class="cn-bar"><div class="cn-logo"><i>C</i>Campus Notes</div><nav class="cn-nav"></nav></div></div>
+<main>
+<h1>Vocabulary Builder</h1>
+<p class="lead">Choose the best meaning for each word. Twelve words per round, with a short note after each answer.</p>
+<div class="card" id="box"></div>
+</main>
+<footer>Campus Notes is a free set of study pages. Content is written for general revision.</footer>
+<script src="/study/study.js"></script>
+<script>
+var W=[['benevolent','kind and wanting to help others','A benevolent neighbour shovelled the whole street.'],['candid','honest and direct','Her candid answer surprised everyone.'],['diligent','careful and hard-working','A diligent student checks every step.'],['ephemeral','lasting a very short time','Morning frost is ephemeral.'],['frugal','careful with money','A frugal family plans each purchase.'],['gregarious','fond of company, sociable','He is gregarious and knows everyone.'],['hinder','to make something harder to do','Heavy rain can hinder the search.'],['impartial','treating all sides fairly','A judge must stay impartial.'],['jovial','cheerful and friendly','The jovial host welcomed us in.'],['lucid','clear and easy to understand','Her lucid explanation helped the class.'],['meticulous','very careful about details','A meticulous editor catches every typo.'],['obsolete','no longer used because something better exists','Floppy disks are obsolete.'],['pragmatic','focused on what works in practice','A pragmatic plan beats a perfect one.'],['resilient','able to recover quickly','Resilient plants regrow after frost.'],['scarce','not enough of something; hard to find','Fresh water is scarce in deserts.'],['tenacious','holding on firmly and not giving up','A tenacious climber reached the top.'],['unanimous','agreed on by everyone','The vote was unanimous.'],['vivid','strong, clear and full of life','A vivid memory of the sea.'],['wary','careful because of possible danger','Be wary of icy steps.'],['zealous','full of energy for a cause','A zealous volunteer cleaned the park.']];
+var box=document.getElementById('box'),qs,i,sc;
+function start(){qs=W.slice().sort(function(){return Math.random()-.5}).slice(0,12);i=0;sc=0;ask()}
+function ask(){if(i>=qs.length){box.innerHTML='<h2 style="margin-top:0">Round complete</h2><p>You scored <b>'+sc+'</b> out of '+qs.length+'.</p><button class="pri" id="again">New round</button>';document.getElementById('again').onclick=start;return}
+ var w=qs[i],opts=[w[1]];while(opts.length<4){var o=W[Math.floor(Math.random()*W.length)][1];if(opts.indexOf(o)<0)opts.push(o)}opts.sort(function(){return Math.random()-.5});
+ box.innerHTML='<p class="muted" style="margin:0">Word '+(i+1)+' of '+qs.length+'</p><div class="big" style="min-height:70px">'+w[0]+'</div><div id="o"></div><p id="n" class="muted" style="min-height:1.5em"></p><button id="nx" hidden class="pri">Next</button>';
+ var o=document.getElementById('o');opts.forEach(function(t){var b=document.createElement('button');b.className='opt';b.textContent=t;b.onclick=function(){if(o.dataset.done)return;o.dataset.done=1;var ok=t===w[1];if(ok)sc++;[].forEach.call(o.children,function(x){if(x.textContent===w[1])x.classList.add('right');else if(x===b)x.classList.add('wrong')});document.getElementById('n').textContent=w[2];var nx=document.getElementById('nx');nx.hidden=false;nx.onclick=function(){i++;ask()}};o.appendChild(b)})}
+start();
+</script></body></html>

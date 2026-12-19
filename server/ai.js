@@ -58,16 +58,28 @@ export function registerAI(app, { env }) {
     return { models: list, providers: on.map(([k]) => k) };
   });
 
-  app.post('/api/ai/chat', { bodyLimit: 512 * 1024 }, async (req, reply) => {
+  app.post('/api/ai/chat', { bodyLimit: 6 * 1024 * 1024 }, async (req, reply) => {
     const { provider, model, messages } = req.body || {};
     const p = PROVIDERS[provider];
     if (!p || !env(p.keyEnv)) return reply.code(400).send({ error: { message: 'That AI service is not set up on this server.' } });
     if (typeof model !== 'string' || !/^[\w./:@-]{1,120}$/.test(model)) return reply.code(400).send({ error: { message: 'Bad model name.' } });
     if (!Array.isArray(messages) || !messages.length || messages.length > MAX_MESSAGES) return reply.code(400).send({ error: { message: 'Bad message list.' } });
-    let chars = 0;
+    let chars = 0, images = 0;
+    const clean = [];
     for (const m of messages) {
-      if (!m || !['system', 'user', 'assistant'].includes(m.role) || typeof m.content !== 'string') return reply.code(400).send({ error: { message: 'Bad message.' } });
-      chars += m.content.length;
+      if (!m || !['system', 'user', 'assistant'].includes(m.role)) return reply.code(400).send({ error: { message: 'Bad message.' } });
+      if (typeof m.content === 'string') { chars += m.content.length; clean.push({ role: m.role, content: m.content }); continue; }
+      /* a user message may carry pictures: a list of text parts and small image parts sent as data: addresses */
+      if (m.role !== 'user' || !Array.isArray(m.content) || !m.content.length || m.content.length > 8) return reply.code(400).send({ error: { message: 'Bad message.' } });
+      const parts = [];
+      for (const c of m.content) {
+        if (c && c.type === 'text' && typeof c.text === 'string') { chars += c.text.length; parts.push({ type: 'text', text: c.text }); }
+        else if (c && c.type === 'image_url' && c.image_url && typeof c.image_url.url === 'string' && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(c.image_url.url) && c.image_url.url.length <= 1_500_000) {
+          if (++images > 4) return reply.code(400).send({ error: { message: 'You can send up to 4 pictures at a time.' } });
+          parts.push({ type: 'image_url', image_url: { url: c.image_url.url } });
+        } else return reply.code(400).send({ error: { message: 'Bad message.' } });
+      }
+      clean.push({ role: m.role, content: parts });
     }
     if (chars > MAX_CHARS) return reply.code(413).send({ error: { message: 'That chat is too long. Start a new one.' } });
     if (limited(req.ip)) return reply.code(429).send({ error: { message: 'You are sending messages very quickly. Wait a few minutes.' } });
@@ -81,7 +93,7 @@ export function registerAI(app, { env }) {
       upstream = await fetch(`${baseOf(p, env)}/chat/completions`, {
         method: 'POST',
         headers: { authorization: `Bearer ${env(p.keyEnv)}`, 'content-type': 'application/json', 'x-title': 'District' },
-        body: JSON.stringify({ model, messages: messages.map(({ role, content }) => ({ role, content })), stream: true, temperature: 0.7, max_tokens: 2048 }),
+        body: JSON.stringify({ model, messages: clean, stream: true, temperature: 0.7, max_tokens: 2048 }),
         signal: AbortSignal.any([ac.signal, AbortSignal.timeout(120_000)])
       });
     } catch {

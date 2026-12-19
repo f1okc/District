@@ -308,21 +308,24 @@ function ytCloseWatch(quiet) {
 }
 function ytStop() { if (yv.built && !el.ytWatch.hidden) ytCloseWatch(true); }
 function youtubeShow() { if (!yv.built) ytBuild(); }
-function gamesShow() { if (!gmReady) gmInit(); }
+function gamesShow() { if (!gmReady) gmInit(); if (typeof Play !== 'undefined' && Play.showed) Play.showed(); }
 const paintFav = () => { const on = gmCur && gmFav.has(gmCur.k); el.gmPfav.classList.toggle('on', !!on); el.gmPfav.setAttribute('aria-pressed', !!on); };
 const paintSave = () => el.gmPsave.setAttribute('aria-pressed', !!prefs.gamesSaves);
 function gmVers() {
   const vs = gmVs(gmCur);
   if (vs.length < 2) { el.gmVers.replaceChildren(); return; }
-  const o = vs.map((v, i) => [String(i), GSRC[v.src] || v.src]);
+  const o = vs.map((v, i) => [String(i), v.mirror ? 'Mirror · ' + hostOf(v.url) : GSRC[v.src] || v.src]);
   const w = dropdown({ k: 'gmver', t: 'Source', cls: 'dd-src', label: 'Source', icon: 'i-layers', avatar: true, head: ['Play from', vs.length + ' sources'], o, onPick: val => {
-    const i = +val; gmVer = i; gmLoad();
+    const i = +val; if (vs[i] && vs[i].mirror) { mirrorOpen(gmCur, vs[i]); w.paint(String(gmVer)); return; }
+    gmVer = i; gmLoad();
     const e = entry(), u = gmLink(gmCur, i);
     if (isGameUrl(e.url) && e.url !== u) { e.url = u; gmWant = u; render(); }
   } });
   w.paint(String(gmVer)); el.gmVers.replaceChildren(w);
 }
 function gmPlay(G, ver) {
+  const mv = gmVs(G)[ver || 0] || gmVs(G)[0];
+  if (mv && mv.mirror) { mirrorOpen(G, mv, isGameUrl(entry().url)); return; }
   gmCur = G; gmVer = ver || 0;
   if (prefs.gamesRecent) { gmRecent = [G.k, ...gmRecent.filter(k => k !== G.k)].slice(0, 12); store.set('district.games.recent', gmRecent); }
   el.gmPtitle.textContent = G.name; paintFav(); paintSave(); gmVers();

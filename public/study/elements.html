@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Periodic Table of the Elements | Campus Notes</title>
+<link rel="stylesheet" href="/study/study.css">
+<style>
+.pt{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:3px;margin:8px 0}
+.el{aspect-ratio:1/1.05;border:1px solid rgba(0,0,0,.12);border-radius:6px;padding:2px 3px;font-size:.62rem;line-height:1.1;cursor:pointer;background:#eee;display:flex;flex-direction:column;justify-content:space-between;text-align:left;color:#16202a;min-width:0}
+.el b{font-size:1rem;text-align:center;font-weight:700}
+.el i{font-style:normal;opacity:.7}
+.el:hover,.el.on{outline:2px solid var(--brand);z-index:1}
+.c-alkali{background:#ffd9d2}.c-alkaline{background:#ffe7c2}.c-transition{background:#ffefa8}.c-post{background:#dcecc8}.c-metalloid{background:#bfe6d4}.c-nonmetal{background:#c5e3f6}.c-halogen{background:#d7d3f5}.c-noble{background:#ecd0ef}.c-lanth{background:#ffd3e4}.c-actin{background:#f6c6d6}.c-unknown{background:#e4e7ea}
+.leg{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.85rem;color:var(--soft)}
+.leg span{display:flex;align-items:center;gap:6px}.leg i{width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.15)}
+.info{display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:center;min-height:120px}
+.big-sym{font-size:3.4rem;font-weight:700;text-align:center;border-radius:12px;padding:10px 0;color:#16202a}
+@media(max-width:700px){.el{font-size:.5rem}.el b{font-size:.75rem}.info{grid-template-columns:80px 1fr}}
+</style></head><body>
+<div class="cn-top"><div class="cn-bar"><div class="cn-logo"><i>C</i>Campus Notes</div><nav class="cn-nav"></nav></div></div>
+<main>
+<h1>Periodic Table of the Elements</h1>
+<p class="lead">Select an element to see its name, atomic number and group. Use the filter to highlight one family of elements.</p>
+<div class="card">
+  <div class="row" style="margin-bottom:8px"><label for="f">Highlight:</label><select id="f"><option value="">All families</option></select><span class="muted" id="count"></span></div>
+  <div class="pt" id="pt"></div>
+  <div class="leg" id="leg"></div>
+</div>
+<div class="card info" id="info"><div class="big-sym c-unknown">?</div><div><h2 style="margin:0">Pick an element</h2><p class="muted" style="margin:6px 0 0">Details appear here.</p></div></div>
+</main>
+<footer>Campus Notes is a free set of study pages. Content is written for general revision.</footer>
+<script src="/study/study.js"></script>
+<script>
+var N='Hydrogen,Helium,Lithium,Beryllium,Boron,Carbon,Nitrogen,Oxygen,Fluorine,Neon,Sodium,Magnesium,Aluminium,Silicon,Phosphorus,Sulfur,Chlorine,Argon,Potassium,Calcium,Scandium,Titanium,Vanadium,Chromium,Manganese,Iron,Cobalt,Nickel,Copper,Zinc,Gallium,Germanium,Arsenic,Selenium,Bromine,Krypton,Rubidium,Strontium,Yttrium,Zirconium,Niobium,Molybdenum,Technetium,Ruthenium,Rhodium,Palladium,Silver,Cadmium,Indium,Tin,Antimony,Tellurium,Iodine,Xenon,Caesium,Barium,Lanthanum,Cerium,Praseodymium,Neodymium,Promethium,Samarium,Europium,Gadolinium,Terbium,Dysprosium,Holmium,Erbium,Thulium,Ytterbium,Lutetium,Hafnium,Tantalum,Tungsten,Rhenium,Osmium,Iridium,Platinum,Gold,Mercury,Thallium,Lead,Bismuth,Polonium,Astatine,Radon,Francium,Radium,Actinium,Thorium,Protactinium,Uranium,Neptunium,Plutonium,Americium,Curium,Berkelium,Californium,Einsteinium,Fermium,Mendelevium,Nobelium,Lawrencium,Rutherfordium,Dubnium,Seaborgium,Bohrium,Hassium,Meitnerium,Darmstadtium,Roentgenium,Copernicium,Nihonium,Flerovium,Moscovium,Livermorium,Tennessine,Oganesson'.split(',');
+var S='H,He,Li,Be,B,C,N,O,F,Ne,Na,Mg,Al,Si,P,S,Cl,Ar,K,Ca,Sc,Ti,V,Cr,Mn,Fe,Co,Ni,Cu,Zn,Ga,Ge,As,Se,Br,Kr,Rb,Sr,Y,Zr,Nb,Mo,Tc,Ru,Rh,Pd,Ag,Cd,In,Sn,Sb,Te,I,Xe,Cs,Ba,La,Ce,Pr,Nd,Pm,Sm,Eu,Gd,Tb,Dy,Ho,Er,Tm,Yb,Lu,Hf,Ta,W,Re,Os,Ir,Pt,Au,Hg,Tl,Pb,Bi,Po,At,Rn,Fr,Ra,Ac,Th,Pa,U,Np,Pu,Am,Cm,Bk,Cf,Es,Fm,Md,No,Lr,Rf,Db,Sg,Bh,Hs,Mt,Ds,Rg,Cn,Nh,Fl,Mc,Lv,Ts,Og'.split(',');
+var CATS={alkali:'Alkali metal',alkaline:'Alkaline earth metal',transition:'Transition metal',post:'Post-transition metal',metalloid:'Metalloid',nonmetal:'Reactive nonmetal',halogen:'Halogen',noble:'Noble gas',lanth:'Lanthanide',actin:'Actinide',unknown:'Unknown properties'};
+function cat(z){
+ if([3,11,19,37,55,87].indexOf(z)>-1)return'alkali';
+ if([4,12,20,38,56,88].indexOf(z)>-1)return'alkaline';
+ if([2,10,18,36,54,86,118].indexOf(z)>-1)return'noble';
+ if([9,17,35,53,85,117].indexOf(z)>-1)return'halogen';
+ if([5,14,32,33,51,52].indexOf(z)>-1)return'metalloid';
+ if([1,6,7,8,15,16,34].indexOf(z)>-1)return'nonmetal';
+ if(z>=57&&z<=71)return'lanth';
+ if(z>=89&&z<=103)return'actin';
+ if([13,31,49,50,81,82,83,84].indexOf(z)>-1)return'post';
+ if(z>=109)return'unknown';
+ return'transition';
+}
+function pos(z){
+ if(z===1)return[1,1];if(z===2)return[1,18];
+ if(z<=4)return[2,z-2];if(z<=10)return[2,z+8];
+ if(z<=12)return[3,z-10];if(z<=18)return[3,z];
+ if(z<=36)return[4,z-18];if(z<=54)return[5,z-36];
+ if(z<=56)return[6,z-54];if(z<=71)return[9,z-54];if(z<=86)return[6,z-68];
+ if(z<=88)return[7,z-86];if(z<=103)return[10,z-86];return[7,z-100];
+}
+var pt=document.getElementById('pt'),f=document.getElementById('f'),info=document.getElementById('info'),btns=[];
+Object.keys(CATS).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=CATS[k];f.appendChild(o)});
+document.getElementById('leg').innerHTML=Object.keys(CATS).map(function(k){return'<span><i class="c-'+k+'"></i>'+CATS[k]+'</span>'}).join('');
+for(var z=1;z<=118;z++){(function(z){
+ var p=pos(z),b=document.createElement('button');b.className='el c-'+cat(z);b.style.gridRow=p[0]>8?p[0]+0:p[0];b.style.gridColumn=p[1];
+ if(p[0]>=9)b.style.marginTop=p[0]===9?'14px':'0';
+ b.innerHTML='<i>'+z+'</i><b>'+S[z-1]+'</b><span style="font-size:.55em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">'+N[z-1]+'</span>';
+ b.setAttribute('aria-label',N[z-1]+', atomic number '+z);
+ b.onclick=function(){btns.forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+  var c=cat(z);info.innerHTML='<div class="big-sym c-'+c+'">'+S[z-1]+'</div><div><h2 style="margin:0">'+N[z-1]+'</h2><p style="margin:6px 0 0">Atomic number <b>'+z+'</b> &middot; '+CATS[c]+'</p><p class="muted" style="margin:6px 0 0">Period '+(z<=2?1:z<=10?2:z<=18?3:z<=36?4:z<=54?5:z<=86?6:7)+'</p></div>';};
+ pt.appendChild(b);btns.push(b);})(z);}
+pt.style.gridTemplateRows='repeat(7,auto) 10px auto auto';
+f.onchange=function(){var n=0;btns.forEach(function(b,i){var on=!f.value||cat(i+1)===f.value;b.style.opacity=on?1:.22;if(on)n++});document.getElementById('count').textContent=f.value?n+' elements':''};
+</script></body></html>

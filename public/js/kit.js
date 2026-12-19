@@ -87,12 +87,12 @@ function ask(o, text, okLabel) {
 /* ---------- toasts ---------- */
 const TOAST_ERR = /\b(couldn.?t|can.?t|cannot|failed|didn.?t|doesn.?t|isn.?t|won.?t|error|wrong|too (big|long|large)|invalid|not (a|an|found|supported|allowed|available)|unable|missing|blocked)\b/i;
 const TOAST_OK = /\b(added|saved|removed|copied|installed|cleared|reset|imported|exported|done|turned (on|off)|updated|ready|enabled|disabled|started|restored|deleted|opened|renamed|created|set)\b/i;
-const TOAST_ICON = { ok: 's-check', err: 'i-circle-alert', info: 'i-info' };
+const TOAST_ICON = { ok: 's-check', err: 'i-circle-alert', info: 'i-info', ach: 'i-trophy' };
 let toastShown = [];
 function toast(text, kind) {
   text = String(text == null ? '' : text).trim(); if (!text) return;
   const host = el.toasts; if (!host) return;
-  ['circle-alert', 'info'].forEach(luSym);
+  ['circle-alert', 'info', 'trophy'].forEach(luSym);
   kind = kind || (TOAST_ERR.test(text) ? 'err' : TOAST_OK.test(text) ? 'ok' : 'info');
   const life = Math.min(8000, 2600 + text.length * 45);
   const same = toastShown.find(t => t.text === text);
@@ -144,6 +144,7 @@ function voiceListen(input, btn, o = {}) {
     said = ''; for (const x of e.results) said += x[0].transcript;
     final = e.results[e.results.length - 1].isFinal;
     input.value = (keep + glue + said).trimStart(); input.dispatchEvent(new Event('input', { bubbles: true })); if (o.onText) o.onText();
+    if (said.trim()) Ach.flag('voice');
   };
   r.onerror = e => { if (e.error === 'aborted') return; failed = true; toast(VOICE_ERR[e.error] || 'Voice input stopped.', 'err'); };
   r.onend = () => {

@@ -186,7 +186,7 @@ const BX = (() => {
   }
   async function install(buf, name) {
     const s = await ready(); const id = await s.installExtension(buf, name);
-    const first = !has(); store.set(FLAG, true);
+    const first = !has(); store.set(FLAG, true); Ach.flag('extInstall');
     toast(first ? 'Extension added. Open the page in a new tab to use it.' : 'Extension added. Reload the page to use it.');
     return id;
   }

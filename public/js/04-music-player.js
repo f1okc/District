@@ -122,7 +122,7 @@ async function mpLoad(startAt) {
   } catch { if (my === mp.run) { mp.loading = false; toast('Couldn’t play “' + t.title + '”. Skipping.'); mpNext(true); } }
   mpEmit();
 }
-function mpPlay(list, i) { mp.q = list.slice(); mp.i = i; mpLoad(); }
+function mpPlay(list, i) { mp.q = list.slice(); mp.i = i; mpLoad(); Ach.flag('songPlay'); }
 function mpNext(auto) {
   if (!mp.q.length) return;
   if (auto && mp.repeat === 2) { mpLoad(); return; }

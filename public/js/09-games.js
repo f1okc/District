@@ -4,7 +4,7 @@ const GSRC = { alpha: 'Alpha', nth: 'NTH', selenite: 'Selenite', ugs: 'UGS', dom
 /* experimental sources: off until switched on in Settings > Experiments */
 const GEXP = {};
 const gmOn = id => !GEXP[id] || !!(prefs.exp && prefs.exp[id]);
-const gmVs = G => G.v.filter(v => gmOn(v.src));
+const gmVs = G => { const vs = G.v.filter(v => gmOn(v.src)); return vs.some(v => v.mirror) ? vs.filter(v => !v.mirror).concat(vs.filter(v => v.mirror)) : vs; };
 const GPOP = ['Slope', 'Minecraft', 'Subway Surfers', 'Cookie Clicker', '2048', 'Tetris', 'Geometry Dash', 'Retro Bowl', 'Drift Hunters', 'Run 3', 'Crossy Road', 'Fireboy and Watergirl', 'Flappy Bird', 'Basketball Stars', 'Snow Rider 3D', 'Moto X3M', 'Among Us', 'Paper io 2'];
 const GM_PAGE = 48;
 const gmNorm = t => t.toLowerCase().replace(/^(the|a|an)\s+/, '').replace(/[^a-z0-9]/g, '');
@@ -36,7 +36,7 @@ function gmAdd(items, src) {
     const k = gmNorm(g.name || '') || (g.keep && g.name ? 'u' + [...g.name].map(c => c.codePointAt(0).toString(36)).join('').slice(0, 48) : ''); if (!k || /\$\{|undefined/.test(g.name)) return;
     let G = gmMap.get(k);
     if (!G) { G = { k, name: g.name.trim(), v: [], genre: '', thumb: '', tok: '' }; gmMap.set(k, G); gmList.push(G); }
-    G.v.push({ url: g.url, src, base: !!g.base, direct: !!g.direct, swf: !!g.swf, px: !!g.px, file: g.file || '', id: g.id || '' });
+    G.v.push({ url: g.url, src, base: !!g.base, direct: !!g.direct, swf: !!g.swf, px: !!g.px, mirror: !!g.mirror, file: g.file || '', id: g.id || '' });
     if (g.genre && !G.genre) G.genre = g.genre; if (g.thumb && !G.thumb) G.thumb = g.thumb; if (g.tok && !G.tok) G.tok = g.tok;
   });
 }
@@ -136,11 +136,11 @@ const SERAPH = 'https://cdn.jsdelivr.net/gh/a456pur/seraph@main/';
 const gmEnc = p => p.split('/').map(enc).join('/');
 const gmCacheKey = id => 'district.games.c.' + id;
 async function gmCached(id, fn) {
-  const c = store.get(gmCacheKey(id), null), un = l => l.map(([name, url, thumb, f]) => ({ name, url, thumb, direct: !!(f & 1), swf: !!(f & 2), base: !!(f & 4) }));
+  const c = store.get(gmCacheKey(id), null), un = l => l.map(([name, url, thumb, f, genre]) => ({ name, url, thumb, genre: genre || '', direct: !!(f & 1), swf: !!(f & 2), base: !!(f & 4), mirror: !!(f & 8) }));
   if (c && Array.isArray(c.l) && c.l.length && Date.now() - c.t < 6 * 3600e3) return un(c.l);
   try {
     const list = await fn();
-    if (list.length) { try { store.set(gmCacheKey(id), { t: Date.now(), l: list.map(g => [g.name, g.url, g.thumb || '', (g.direct ? 1 : 0) | (g.swf ? 2 : 0) | (g.base ? 4 : 0)]) }); } catch { /* storage full */ } }
+    if (list.length) { try { store.set(gmCacheKey(id), { t: Date.now(), l: list.map(g => [g.name, g.url, g.thumb || '', (g.direct ? 1 : 0) | (g.swf ? 2 : 0) | (g.base ? 4 : 0) | (g.mirror ? 8 : 0), g.genre || '']) }); } catch { /* storage full */ } }
     return list;
   } catch (e) { if (c && Array.isArray(c.l) && c.l.length) return un(c.l); throw e; }
 }
@@ -422,6 +422,9 @@ function gmFindLink(src, slug) {
 }
 let gmWant = '', gmPending = null, gmLinkRun = 0;
 function gmGo(G, ver) {
+  Ach.flag('gameOpen');
+  const mv = gmVs(G)[ver || 0] || gmVs(G)[0];
+  if (mv && mv.mirror) { mirrorOpen(G, mv); return; }
   const url = gmLink(G, ver);
   if (entry().url === url && !el.gmPlay.hidden) return;
   gmPending = { url, G, i: ver || 0 };

@@ -55,7 +55,7 @@ const tabIcon = e => !e.url ? 's-home' : e.q && e.engine && ENGINES[e.engine] ? 
 
 function newTab(activate = true) {
   if (tabs.length >= CONFIG.maxTabs) { toast('Close a tab before opening another.'); return cur; }
-  const t = { id: ++uid, engine: defEngine, entries: [{ url: '' }], i: 0, frame: null, loading: false };
+  const t = { id: ++uid, engine: defEngine, entries: [{ url: '' }], i: 0, frame: null, loading: false, born: Date.now(), seen: Date.now() };
   const n = document.createElement('div'); n.className = 'tab';
   const m = document.createElement('button'); m.type = 'button'; m.className = 'tab-main'; const fav = document.createElement('img'); fav.className = 'fav'; fav.alt = ''; fav.hidden = true; fav.referrerPolicy = 'no-referrer';
   m.append(svg('s-home'), fav, document.createElement('span'));
@@ -69,7 +69,7 @@ function newTab(activate = true) {
   if (activate) select(t);
   return t;
 }
-function select(t) { if (split && !split.includes(t)) split = null; cur = t; el.q.value = t.draft || ''; el.clear.hidden = !el.q.value; showMsg(''); closePop(); render(); if (!entry().url && finePointer()) el.q.focus({ preventScroll: true }); }
+function select(t) { if (split && !split.includes(t)) split = null; if (cur) cur.seen = Date.now(); cur = t; t.seen = Date.now(); el.q.value = t.draft || ''; el.clear.hidden = !el.q.value; showMsg(''); closePop(); render(); if (!entry().url && finePointer()) el.q.focus({ preventScroll: true }); }
 let closedTabs = [];
 function closeTab(t) {
   if (t.closing) return; t.closing = true;
@@ -90,6 +90,7 @@ function goTo(e) {
   render();
 }
 function search(raw) {
+  if (plusImgs.length) { plusSend(raw); return; }
   const q = raw.trim();
   if (!q) { showMsg('Type something to search.'); focusSearch(); return; }
   hideSugg(); showMsg('');
@@ -103,6 +104,7 @@ function search(raw) {
   if (!finePointer()) { el.q.blur(); el.omni.blur(); }
 }
 el.aiMode.addEventListener('click', () => {
+  if (plusImgs.length) { plusSend(el.q.value); return; }
   const q = el.q.value.trim(), t = aiTarget(q);
   hideSugg(); showMsg('');
   if (t.internal) openInternal(t.internal); else goTo({ url: t.url, q: t.q, engine: t.engine, label: t.label });
@@ -118,7 +120,7 @@ function frameFor(t) {
     t.loading = false; clearTimeout(t.wt);
     if (t.err && t.err.kind === 'timeout') { t.err = null; render(); } else if (t === cur) syncProgress();
   });
-  el.panes.append(f); return t.frame = f;
+  t.asleep = false; el.panes.append(f); return t.frame = f;
 }
 let ldT = 0, ldOn = false, ldSince = 0;
 const ldWant = () => !!cur && cur.loading && prefs.loadAnim && !cur.err && !!entry().url && !isInternal(entry().url);
@@ -169,6 +171,9 @@ function render() {
     if (sd) pn.dataset.side = sd; else delete pn.dataset.side;
   });
   const visUrl = u => vis.some(t => t.entries[t.i].url === u);
+  Ach.max('tabsOpen', tabs.length);
+  vis.forEach(t => { const u = t.entries[t.i].url; if (isInternal(u)) Ach.uniq('pages', u.slice(9).split('/')[0]); else if (u) Ach.uniq('sites', hostOf(u)); });
+  if (visUrl(INTERNAL)) Ach.flag('openSettings');
   const startKey = vis.map(t => t.entries[t.i].url ? '' : (t.sid || (t.sid = ++splashSid)) + ':' + t.i).join('|'), startShown = !!startKey.replace(/\|/g, '');
   if (startShown && startKey !== splashKey) splashNext(); splashKey = startKey; splashWas = startShown;
   el.panes.classList.toggle('is-split', !!split); el.splitbar.hidden = el.splheads.hidden = !split; el.sideSplit.setAttribute('aria-pressed', !!split);

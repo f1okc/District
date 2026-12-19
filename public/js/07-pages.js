@@ -153,15 +153,18 @@ function buildSettings() {
   hlistEl = mk('div', 'hlist');
   el.spInner.append(
     sec('customize', 'Customize', 's-palette', 'Change how District looks and what the start page shows.', [
-      lbl('Look'), ...pickRows('customize', ['theme', 'accent', 'font', 'textSize', 'corner', 'wmStyle', 'crown']),
+      lbl('Look'), ...pickRows('customize', ['theme', 'lightMode', 'accent', 'font', 'textSize', 'corner', 'wmStyle', 'crown']),
       lbl('Start page'), ...pickRows('customize', ['engine', 'bg', 'userName', 'splashOn', 'shortcuts', 'tileSize', 'tileLabels', 'searchW', 'quickBar']),
       lbl('Layout'), ...pickRows('customize', ['navScale', 'tabsBar', 'compact', 'noBm', 'loadAnim', 'pageAnim']),
       lbl('AI button and voice'), ...pickRows('customize', ['aiModeBtn', 'aiBtn', 'aiBtnUrl', 'voiceBtn']), ...restRows('customize')
     ]),
+    sec('skins', 'Skins', 'i-layout-panel-left', 'A skin rewrites how the browser itself is laid out. Your theme and accent color still apply on top.', [lbl('Browser skin'), skinCards()]),
     sec('toolbar', 'Toolbar', 'i-panel-top', 'Pick which buttons show in the toolbar, and add your own.', [toolbarCards()]),
     sec('privacy', 'Privacy', 's-shield', 'Useful on shared or school computers. Everything here stays on this device.', [
       lbl('Browsing'), ...pickRows('privacy', ['incognito', 'proxyOn', 'proxyEngine']),
-      lbl('Disguise'), ...pickRows('privacy', ['siteTitle', 'cloakOn', 'cloakMethod', 'startCloak']),
+      lbl('Study page first'), ...pickRows('privacy', ['preCloak', 'preCloakPage']),
+      lbl('Tab disguise'), ...pickRows('privacy', ['favCloak', 'favPreset', 'favTitle', 'favIcon']),
+      lbl('Other disguises'), ...pickRows('privacy', ['siteTitle', 'cloakOn', 'cloakMethod', 'startCloak']),
       lbl('Quick exit'), ...pickRows('privacy', ['panic', 'panicKey', 'panicUrl', 'closePrev']),
       lbl('Health'), ...pickRows('privacy', ['serverChecks']), ...restRows('privacy')
     ]),
@@ -263,7 +266,7 @@ el.appMenu.addEventListener('keydown', e => {
 el.appMenu.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   closeAppMenu();
-  ({ newtab: () => prefs.tabsBar ? newTab() : goHome(), dup: dupTab, reopen: reopenTab, clear: clearTabs, exts: openExtPanel, history: () => openSettings('history'), bm: () => { setv('noBm', !prefs.noBm); syncSettings(); }, link: copyLink, full: () => el.fs.click(), settings: openSettings, about: () => openInternal(ABOUT) })[b.dataset.act]();
+  ({ newtab: () => prefs.tabsBar ? newTab() : goHome(), dup: dupTab, reopen: reopenTab, clear: clearTabs, exts: openExtPanel, history: () => openSettings('history'), bm: () => { setv('noBm', !prefs.noBm); syncSettings(); }, link: copyLink, full: () => el.fs.click(), tasks: () => openInternal('district:tasks'), ach: () => openInternal('district:achievements'), mode: () => { setv('lightMode', prefs.lightMode === 'light' ? 'dark' : 'light'); syncSettings(); }, settings: openSettings, about: () => openInternal(ABOUT) })[b.dataset.act]();
 });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#app-menu,#menu-btn')) closeAppMenu(); });
 addEventListener('blur', () => { // focus moved into a page frame (or another window)
@@ -339,7 +342,7 @@ function paintSplit(cand) {
   }));
   el.splGo.disabled = splPick.length !== 2;
 }
-el.splGo.addEventListener('click', () => { split = splPick.slice(); cur = split[0]; setSp(50); el.splitDialog.close(); render(); });
+el.splGo.addEventListener('click', () => { split = splPick.slice(); cur = split[0]; setSp(50); el.splitDialog.close(); render(); Ach.flag('split'); });
 el.splCancel.addEventListener('click', () => el.splitDialog.close());
 el.splSwap.addEventListener('click', () => { split.reverse(); render(); });
 el.splExit.addEventListener('click', () => { split = null; render(); });

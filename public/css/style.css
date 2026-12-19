@@ -7,6 +7,21 @@
   --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   color-scheme:dark;
 }
+/* light mode (experimental): only the colour tokens change. applyPrefs() sets data-mode and a darker --acc. */
+html[data-mode=light]{
+  --strip:#d6d9e0;--chrome:#f3f4f7;--panel:#f6f7f9;--bg:#ebedf1;--surface:#ffffff;--tile:#e2e5eb;
+  --line:rgba(0,0,0,.12);--line-2:rgba(0,0,0,.3);--text:#16181d;--muted:#566070;--on:#dde1e8;--hover:rgba(0,0,0,.07);
+  --star:#b57a00;--err:#b3342c;color-scheme:light;
+}
+/* the first-run screen always stays dark */
+.wl{--strip:#151618;--chrome:#242527;--panel:#161719;--bg:#1d1e20;--surface:#1a1b1d;--tile:#2b2c2f;--line:rgba(255,255,255,.1);--line-2:rgba(255,255,255,.26);--text:#f4f5f7;--muted:#a4a7af;--acc:var(--acc-d,#c9ccd3);--on:#2c2d30;--hover:rgba(255,255,255,.09);--star:#f5c542;--err:#f0a3a3;color:var(--text);color-scheme:dark}
+html[data-mode=light] .engbtn{background:rgba(0,0,0,.05)}
+html[data-mode=light] .engopt .lg{background:rgba(0,0,0,.06)}
+html[data-mode=light] .trk{background:rgba(0,0,0,.24)}
+html[data-mode=light] .rng::-webkit-slider-thumb{box-shadow:0 1px 5px rgba(0,0,0,.45)}
+html[data-mode=light] .cp-thumb,html[data-mode=light] .cp-ht{box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+html[data-mode=light][data-skin=classic]{--strip:#cfd3db}
+html[data-mode=light][data-skin=retro]{--line:rgba(0,0,0,.4);--line-2:rgba(0,0,0,.7)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%}

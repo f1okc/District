@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cell Biology Notes | Campus Notes</title>
+<link rel="stylesheet" href="/study/study.css">
+<style>.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}.part{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;text-align:left}.part b{color:var(--brand)}.opt{display:block;width:100%;text-align:left;margin:6px 0}.opt.right{border-color:var(--brand);background:var(--brand2)}.opt.wrong{border-color:var(--warn);background:#fbece7}</style></head><body>
+<div class="cn-top"><div class="cn-bar"><div class="cn-logo"><i>C</i>Campus Notes</div><nav class="cn-nav"></nav></div></div>
+<main>
+<h1>Cell Biology Notes</h1>
+<p class="lead">The cell is the basic unit of life. These notes cover the main parts of an animal or plant cell. Take the quick check at the bottom when you are ready.</p>
+<div class="parts" id="parts"></div>
+<div class="card" style="margin-top:18px"><h2 style="margin-top:0">Quick check</h2><div id="quiz"></div></div>
+</main>
+<footer>Campus Notes is a free set of study pages. Content is written for general revision.</footer>
+<script src="/study/study.js"></script>
+<script>
+var P=[['Nucleus','Holds the cell\u2019s DNA and controls what the cell does.','both'],['Cell membrane','A thin layer that controls what enters and leaves the cell.','both'],['Cytoplasm','A jelly-like fluid where many chemical reactions happen.','both'],['Mitochondria','Release energy from food in a process called respiration.','both'],['Ribosomes','Tiny structures that build proteins.','both'],['Cell wall','A strong outer layer made of cellulose that supports the cell.','plant'],['Chloroplasts','Contain chlorophyll and carry out photosynthesis.','plant'],['Vacuole','A sac of cell sap that keeps the cell firm.','plant']];
+var pe=document.getElementById('parts');P.forEach(function(p){var d=document.createElement('div');d.className='part';d.innerHTML='<b>'+p[0]+'</b><div>'+p[1]+'</div><div class="muted" style="margin-top:4px">'+(p[2]==='plant'?'Plant cells only':'Animal and plant cells')+'</div>';pe.appendChild(d)});
+var Q=[['Which part controls the cell\u2019s activities?','Nucleus',['Nucleus','Vacuole','Cell wall']],['Where does photosynthesis happen?','Chloroplasts',['Mitochondria','Chloroplasts','Ribosomes']],['Which part is found only in plant cells?','Cell wall',['Cell membrane','Cell wall','Cytoplasm']],['Which part releases energy by respiration?','Mitochondria',['Mitochondria','Nucleus','Vacuole']],['What do ribosomes make?','Proteins',['Starch','Proteins','Water']]];
+var qz=document.getElementById('quiz'),qi=0,qs=0;
+function ask(){if(qi>=Q.length){qz.innerHTML='<p>You answered <b>'+qs+'</b> of '+Q.length+' correctly.</p><button class="pri" id="r">Try again</button>';document.getElementById('r').onclick=function(){qi=0;qs=0;ask()};return}
+ var q=Q[qi];qz.innerHTML='<p style="margin-top:0"><b>'+(qi+1)+'.</b> '+q[0]+'</p><div id="o"></div>';var o=document.getElementById('o');
+ q[2].slice().sort(function(){return Math.random()-.5}).forEach(function(t){var b=document.createElement('button');b.className='opt';b.textContent=t;b.onclick=function(){if(o.dataset.d)return;o.dataset.d=1;if(t===q[1])qs++;[].forEach.call(o.children,function(x){if(x.textContent===q[1])x.classList.add('right');else if(x===b)x.classList.add('wrong')});setTimeout(function(){qi++;ask()},900)};o.appendChild(b)})}
+ask();
+</script></body></html>

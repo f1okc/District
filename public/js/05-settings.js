@@ -6,7 +6,7 @@ const SOON = {
   donations: ['Donations', 'i-hand-coins', 'Ways to support District will be listed here. This page isn’t open yet.']
 };
 /* pages District builds itself in JavaScript (see 13-extensions-page.js and 19-soundboard.js) */
-const APP = { extensions: ['Extensions', 'i-puzzle'], soundboard: ['Soundboard', 'i-audio-lines'] };
+const APP = { extensions: ['Extensions', 'i-puzzle'], soundboard: ['Soundboard', 'i-audio-lines'], tasks: ['Task Manager', 'i-activity'], achievements: ['Achievements', 'i-trophy'] };
 const APP_PAGES = {};
 const QUICK_META = { extensions: 'Extensions', soundboard: 'Soundboard', donations: 'Donations', contact: 'Contact', docs: 'Docs' };
 const DOCS_URL = 'district:docs', CONTACT_URL = 'district:contact';
@@ -24,7 +24,7 @@ function parseDistrict(v) {
 const THEMES = { gray: ['#c9ccd3', '#62666f', '#474a52'], indigo: ['#b9beff', '#4f5cec', '#7c4fe8'], sakura: ['#ffb4d2', '#d6336c', '#e0457f'], ocean: ['#9bdcff', '#0284c7', '#2563eb'], forest: ['#a7f3c0', '#15803d', '#0f766e'], sunset: ['#ffc59a', '#c2410c', '#be123c'], amber: ['#ffd98a', '#b45309', '#c2410c'] };
 const FONTS = { system: 'ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif', humanist: 'Optima,Candara,"Segoe UI",Seravek,"Gill Sans",sans-serif', geometric: '"Avenir Next",Avenir,Montserrat,"Century Gothic",Futura,sans-serif', rounded: 'ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",system-ui,sans-serif', serif: 'Georgia,"Times New Roman",serif', classic: 'Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif', mono: 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace', typewriter: '"Courier New",Courier,"Lucida Console",monospace', casual: '"Comic Sans MS","Chalkboard SE","Marker Felt","Segoe Print",cursive', condensed: '"Arial Narrow","Roboto Condensed","Helvetica Neue Condensed","Franklin Gothic Medium",sans-serif' };
 const SITE_TITLES = { classroom: 'Classroom', docs: 'Untitled document - Google Docs', drive: 'My Drive - Google Drive' };
-const PREF_DEFAULTS = { v: 2, serverChecks: true, pageAnim: true, voiceBtn: true, aiBtn: 'auto', aiBtnUrl: '', theme: 'gray', font: 'system', bg: 'waves', navScale: '1', tabsBar: true, shortcuts: true, compact: false, incognito: false, siteTitle: 'default', startCloak: false, panic: false, panicKey: '', panicUrl: SAFE_URL, calm: false, noBm: false, aiAnim: true, aiSave: true, aiStats: true, aiEnter: true, closePrev: false, proxyOn: true, proxyEngine: 'auto', ytRegion: 'auto', accent: '', textSize: '1', corner: 'default', tileSize: 'md', searchW: 'md', wmStyle: 'gradient', crown: true, aiModeBtn: true, quickBar: true, tileLabels: true, userName: '', ytHistory: true, ytPlayer: 'direct', splashOn: true, loadAnim: true, musicRecent: true, exp: {}, cloakOn: false, cloakPct: 30, cloakMethod: 'blank', gamesSaves: false, gamesRecent: true, gamesAnim: true };
+const PREF_DEFAULTS = { v: 2, skin: 'district', lightMode: 'dark', serverChecks: true, pageAnim: true, voiceBtn: true, preCloak: false, preCloakPage: 'elements', favCloak: false, favPreset: 'notes', favTitle: '', favIcon: '', aiBtn: 'auto', aiBtnUrl: '', theme: 'gray', font: 'system', bg: 'waves', navScale: '1', tabsBar: true, shortcuts: true, compact: false, incognito: false, siteTitle: 'default', startCloak: false, panic: false, panicKey: '', panicUrl: SAFE_URL, calm: false, noBm: false, aiAnim: true, aiSave: true, aiStats: true, aiEnter: true, closePrev: false, proxyOn: true, proxyEngine: 'auto', ytRegion: 'auto', accent: '', textSize: '1', corner: 'default', tileSize: 'md', searchW: 'md', wmStyle: 'gradient', crown: true, aiModeBtn: true, quickBar: true, tileLabels: true, userName: '', ytHistory: true, ytPlayer: 'direct', splashOn: true, loadAnim: true, musicRecent: true, exp: {}, cloakOn: false, cloakPct: 30, cloakMethod: 'blank', gamesSaves: false, gamesRecent: true, gamesAnim: true };
 const saved0 = store.get('district.prefs', {});
 if (saved0 && typeof saved0 === 'object' && (!saved0.exp || typeof saved0.exp !== 'object')) saved0.exp = {};
 let prefs = { ...PREF_DEFAULTS, ...(saved0 && typeof saved0 === 'object' ? saved0 : {}) };
@@ -34,6 +34,7 @@ const SCHEMA = {
   customize: [
     { k: 'engine', t: 'Default Search Engine', d: 'Used when you type a search query into the address bar.', type: 'select', o: Object.entries(ENGINES).map(([k, g]) => [k, g.label]) },
     { k: 'theme', t: 'Site Theme', d: 'Pick an accent color for the whole browser, including the home screen.', type: 'select', o: [['gray', 'Gray (default)'], ['indigo', 'Indigo'], ['sakura', 'Sakura'], ['ocean', 'Ocean'], ['forest', 'Forest'], ['sunset', 'Sunset'], ['amber', 'Amber']] },
+    { k: 'lightMode', t: 'Light or Dark Mode', d: 'Experimental. Switch District between its dark look and a light look. Some pages may still look rough in light mode. The start-up screen always stays dark.', type: 'select', o: [['dark', 'Dark (default)'], ['light', 'Light (experimental)']] },
     { k: 'font', t: 'Font', d: 'Applies across the whole site.', type: 'select', o: [['system', 'Default'], ['humanist', 'Humanist'], ['geometric', 'Geometric'], ['rounded', 'Rounded'], ['serif', 'Serif'], ['classic', 'Classic'], ['mono', 'Monospace'], ['typewriter', 'Typewriter'], ['casual', 'Casual'], ['condensed', 'Condensed']] },
     { k: 'bg', t: 'Background Design', d: 'Customize the start page background.', type: 'select', o: [['waves', 'Waves'], ['glow', 'Glow'], ['aurora', 'Aurora'], ['spotlight', 'Spotlight'], ['horizon', 'Horizon'], ['grid', 'Grid'], ['dots', 'Dots'], ['stripes', 'Stripes'], ['rings', 'Rings'], ['solid', 'Solid']] },
     { k: 'accent', t: 'Custom Accent Color', d: 'Pick any color for buttons and highlights. It overrides the theme. Press Reset to go back to the theme.', type: 'color' },
@@ -61,7 +62,13 @@ const SCHEMA = {
   ],
   privacy: [
     { k: 'incognito', t: 'Incognito', d: 'Don’t save the pages you visit or the searches you make to history.', type: 'toggle' },
-    { k: 'siteTitle', t: 'Site Title', d: 'Change the browser tab’s title to disguise the site.', type: 'select', o: [['default', 'Default'], ['classroom', 'Google Classroom'], ['docs', 'Google Docs'], ['drive', 'Google Drive']] },
+    { k: 'siteTitle', t: 'Site Title', d: 'Change the browser tab’s title to disguise the site. Tab Disguise above does this and the icon too, and wins when it is on.', type: 'select', o: [['default', 'Default'], ['classroom', 'Google Classroom'], ['docs', 'Google Docs'], ['drive', 'Google Drive']] },
+    { k: 'preCloak', t: 'Study Page First', d: 'Opens a plain study page in this tab before District loads. To get into District, triple-click the page’s big heading, or type the word district. It shows once for each tab. To skip it one time, add ?nodecoy to the address.', type: 'toggle' },
+    { k: 'preCloakPage', t: 'Study Page', d: 'Which study page opens first. The pages are original and live inside District, so they load without the tunnel.', type: 'select', o: STUDY_PAGES },
+    { k: 'favCloak', t: 'Tab Disguise', d: 'Changes this tab’s icon and name. It only changes the tab of the District page itself, not the sites you open in it.', type: 'toggle' },
+    { k: 'favPreset', t: 'Tab Look', d: 'The icon and name the tab shows. Pick Custom to use your own name and icon below.', type: 'select', o: TAB_PRESET_OPTS },
+    { k: 'favTitle', t: 'Tab Name', d: 'Type a name to use in place of the one from Tab Look. Leave it empty to keep the preset’s name.', type: 'name', max: 60, ph: 'e.g. Homework' },
+    { k: 'favIcon', t: 'Tab Icon', d: 'Upload an image or paste an address. It replaces the preset’s icon. Uploaded images are squared to 64 pixels and stay in this browser.', type: 'tabicon' },
     { k: 'startCloak', t: 'Open cloaked window on startup', d: 'On your first click after loading, the site opens inside a cloaked window (see Cloak Method) and this page switches to Google Classroom.', type: 'toggle' },
     { k: 'panic', t: 'Panic Key', d: 'Enable a keyboard shortcut that instantly redirects to a safe page.', type: 'toggle' },
     { k: 'panicKey', t: 'Panic Shortcut', d: 'Click the box, then press the key that triggers the redirect. It works while focus is on District itself, not inside a loaded page.', type: 'key' },
@@ -90,6 +97,10 @@ const getv = k => k === 'engine' ? defEngine : prefs[k];
 function setv(k, v) {
   if (k === 'engine') { setDefault(v); return; }
   prefs[k] = v; store.set('district.prefs', prefs); applyPrefs();
+  if (['theme', 'accent', 'font', 'bg', 'corner', 'wmStyle', 'textSize'].includes(k)) { Ach.flag('customize'); if (k === 'theme') Ach.uniq('themes', v); }
+  if (k === 'skin') { Ach.flag('skin'); Ach.uniq('skins', v); }
+  if ((k === 'preCloak' || k === 'favCloak') && v) Ach.flag('disguise');
+  if (k === 'lightMode' && v === 'light') Ach.flag('lightMode');
 }
 function setDefault(id) {
   if (!ENGINES[id]) return;
@@ -98,7 +109,7 @@ function setDefault(id) {
   paintEngine();
 }
 function syncSettings() { Object.keys(ctls).forEach(k => ctls[k](getv(k))); }
-function docTitle(t) { const v = SITE_TITLES[prefs.siteTitle] || t; document.title = prefs.cloakOn ? cloakStr(v, prefs.cloakPct) : v; }
+function docTitle(t) { const v = tabTitle() || SITE_TITLES[prefs.siteTitle] || t; document.title = prefs.cloakOn ? cloakStr(v, prefs.cloakPct) : v; }
 function refreshTitle() {
   if (!cur) return docTitle(CONFIG.name);
   const e = entry();
@@ -113,10 +124,16 @@ function applyPrefs() {
   c.toggle('pg-calm', prefs.pageAnim === false); c.toggle('no-voice', prefs.voiceBtn === false); c.toggle('ai-calm', !prefs.aiAnim); c.toggle('gm-calm', !prefs.gamesAnim); el.aiFoot.textContent = prefs.aiEnter ? 'Enter to send · Shift+Enter for a new line · AI can make mistakes.' : 'Ctrl+Enter to send · Enter for a new line · AI can make mistakes.';
   const acc = /^#[0-9a-f]{6}$/i.test(prefs.accent || '') ? prefs.accent : '';
   if (acc) { r.style.setProperty('--acc', acc); r.style.setProperty('--grad', 'linear-gradient(135deg,' + acc + ',color-mix(in srgb,' + acc + ' 55%,#000))'); }
+  { /* light mode: the accent gets darker so it still reads on a light page; the start-up screen keeps the dark values through --acc-d */
+    const light = prefs.lightMode === 'light', dk = acc || th[0];
+    r.style.setProperty('--acc-d', dk); r.style.setProperty('--acc', light ? (acc ? 'color-mix(in srgb,' + acc + ' 58%,#000)' : th[1]) : dk);
+    r.dataset.mode = light ? 'light' : 'dark'; if (typeof paintMode === 'function') paintMode();
+  }
+  r.dataset.skin = skinOk(prefs.skin) ? prefs.skin : 'district';
   r.style.fontSize = (Number(prefs.textSize) || 1) * 100 + '%'; r.dataset.corner = prefs.corner || 'default'; r.dataset.tile = prefs.tileSize || 'md'; r.dataset.sw = prefs.searchW || 'md'; r.dataset.wm = prefs.wmStyle || 'gradient';
   c.toggle('no-crown', prefs.crown === false); c.toggle('no-aimode', prefs.aiModeBtn === false); c.toggle('no-quick', prefs.quickBar === false); c.toggle('no-tilelabels', prefs.tileLabels === false);
   c.toggle('no-tabs', !prefs.tabsBar); c.toggle('no-tiles', !prefs.shortcuts); c.toggle('compact', !!prefs.compact); c.toggle('calm', !!prefs.calm); c.toggle('no-bm', !!prefs.noBm);
-  refreshTitle(); if (typeof paintAiBtn === 'function') paintAiBtn();
+  refreshTitle(); applyTabCloak(); if (typeof paintAiBtn === 'function') paintAiBtn();
 }
 
 /* text cloaking: look-alike Unicode swaps on District's own screens */
@@ -361,6 +378,7 @@ function dropdown(r) {
 document.addEventListener('click', e => { if (!e.target.closest('.dd')) closeDd(); });
 function ctl(r) {
   if (r.type === 'select') return dropdown(r);
+  if (r.type === 'tabicon') return tabIconCtl(r);
   if (r.type === 'color') {
     const w = mk('div', 'colorctl'), sw = mk('button', 'colorsw'), b = mk('button', 'btn');
     sw.type = 'button'; sw.setAttribute('aria-label', r.t + ': choose a color'); b.type = 'button'; b.textContent = 'Reset';
@@ -369,8 +387,8 @@ function ctl(r) {
     ctls[r.k] = v => { const on = /^#[0-9a-f]{6}$/i.test(v || ''); sw.style.setProperty('--c', on ? v : 'var(--acc)'); sw.classList.toggle('auto', !on); b.hidden = !on; }; w.append(sw, b); return w;
   }
   if (r.type === 'name') {
-    const i = mk('input', 'txt'); i.setAttribute('aria-label', r.t); i.maxLength = 24; i.placeholder = r.ph || ''; i.autocomplete = 'off';
-    i.addEventListener('change', () => { setv(r.k, i.value.trim().slice(0, 24)); i.value = prefs[r.k]; });
+    const i = mk('input', 'txt'); i.setAttribute('aria-label', r.t); i.maxLength = r.max || 24; i.placeholder = r.ph || ''; i.autocomplete = 'off';
+    i.addEventListener('change', () => { setv(r.k, i.value.trim().slice(0, r.max || 24)); i.value = prefs[r.k]; });
     ctls[r.k] = v => { i.value = v || ''; }; return i;
   }
   if (r.type === 'cloak') {

@@ -77,7 +77,9 @@ const AI_NAMES = {};
 const AI_OWNERS = { llama: 'Meta', 'meta-llama': 'Meta', meta: 'Meta', openai: 'OpenAI', groq: 'Groq', qwen: 'Alibaba Cloud', google: 'Google', mistralai: 'Mistral AI', nvidia: 'NVIDIA' };
 const AI_RANK = [/llama-3\.3-70b/i, /gpt-oss-120b/i, /llama-3\.1-405b|llama-3\.1-70b/i, /gpt-oss-20b/i, /llama-4/i, /qwen/i, /gemma/i, /llama/i];
 const isChatId = id => !/whisper|tts|orpheus|playai|guard|safeguard|embed|moderation|bge|rerank|stable-diffusion|flux|melotts|image|vision-encoder|reward/i.test(id);
-const isVision = () => false;
+/* models that can read pictures; text-only models are left alone */
+const VISION_RE = /vision|llava|pixtral|gpt-4o|gpt-4\.1|gpt-5|gemini|llama-4|scout|maverick|qwen[\w.-]*-vl|-vl-|gemma-3-(?:4|12|27)b|internvl|molmo|minicpm-v|multimodal|mistral-small-3|claude/i;
+const isVision = id => { const M = aiModels.find(m => m.id === id); return !!M && !M.local && VISION_RE.test(M.raw); };
 const thinkable = () => false;
 function prettyModel(key) {
   const id = String(key).split('::').pop(), L = LOCAL_MODELS.find(m => m.id === key);
@@ -321,11 +323,21 @@ function paintAtts() {
     x.addEventListener('click', () => { atts = atts.filter(k => k !== a); paintAtts(); }); d.append(n, x); return d;
   }));
 }
+/* shrink a picture so it is small enough to send: at most 1280 pixels on the long side, as a JPEG */
+async function imageData(f, max = 1280) {
+  const bmp = await createImageBitmap(f), k = Math.min(1, max / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height); bmp.close && bmp.close();
+  return c.toDataURL('image/jpeg', .82);
+}
 const isTextFile = f => /^text\/|json|xml|javascript|yaml/.test(f.type) || /\.(txt|md|csv|json|js|ts|py|html|css|java|c|cpp|cs|go|rs|xml|ya?ml|log)$/i.test(f.name);
 function addFiles(files) {
   [...files].forEach(f => {
     if (atts.length >= 6) { toast('You can attach up to 6 files.'); return; }
-    if (f.type.startsWith('image/')) { toast('These models read text only. Attach a text file instead.'); return; }
+    if (f.type.startsWith('image/')) {
+      if (!aiModels.some(m => isVision(m.id))) { toast('None of the available models can read images right now. Attach a text file instead.'); return; }
+      imageData(f).then(d => { atts.push({ kind: 'img', name: f.name || 'image', data: d }); paintAtts(); }).catch(() => toast('That image couldn’t be read.'));
+    }
     else if (isTextFile(f) && f.size <= 150000) f.text().then(t => { atts.push({ kind: 'text', name: f.name, text: t }); paintAtts(); });
     else toast(f.name + ' isn’t supported (images, or text files up to 150 KB).');
   });
@@ -440,7 +452,7 @@ async function aiRun(chat, back = 2) {
   chat.msgs.push(am); aiBusy = true; aiAbort = new AbortController(); aiLive = am; aiLiveChat = chat; stick = true;
   if (aiCur === chat) { renderMsgs(chat.msgs.length - back); toBottom(true); } paintBusy();
   const t0 = performance.now(), sig = aiAbort.signal;
-  const msgs = buildMessages(chat, model).map(({ role, content }) => ({ role, content: typeof content === 'string' ? content : content.map(x => x.text || '').join('\n') }));
+  const msgs = buildMessages(chat, model).map(({ role, content }) => ({ role, content: typeof content === 'string' || isVision(model) ? content : content.map(x => x.text || '').join('\n') }));
   const add = d => { am.content += d; patchLater(); };
   try {
     if (M.provider === 'local') await localRun(M, msgs, add, sig, am);
@@ -458,6 +470,7 @@ async function aiRun(chat, back = 2) {
   }
 }
 async function aiSend(text) {
+  Ach.flag('aiSend');
   if (aiBusy) return;
   const chat = aiCur; text = text.trim();
   if (!text && !atts.length) return;

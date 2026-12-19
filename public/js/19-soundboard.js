@@ -60,6 +60,7 @@ function sbPaint(s) {
 const sbAny = () => sb.voices.size > 0;
 function sbStop() { const all = [...sb.voices]; sb.voices.clear(); all.forEach(v => { try { v.src.onended = null; v.src.stop(); } catch { /* already over */ } sbPaint(v.s); }); sbBar(); }
 async function sbPlay(s) {
+  Ach.track('sbPlay');
   try { sbCtx(); } catch (e) { toast(e.message); return; }
   if (sb.wait.has(s.id)) return;
   let buf = sb.bufs.get(s.id);

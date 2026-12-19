@@ -108,6 +108,14 @@ Go through these in order. Each one tests a different piece.
 | 15 | Click **Soundboard** in the quick links row and tap a pad | The sound plays. The first tap on each sound downloads it through the tunnel, so it can take a second. Tap the star to favourite it, or add your own clip under **My sounds**. |
 | 16 | Open **Settings** and type `proxy` into the search box | Every setting that mentions the proxy shows up, grouped by section. |
 | 17 | Press the **microphone** on the home page search bar and say a search (Chrome asks for microphone access the first time) | The words appear in the box and the search runs when you stop talking. Voice uses your browser's own speech service, so it does not go through District's tunnel. |
+| 18 | **Games**, then flip the switch at the top to **District Games**. Open **2048** and press an arrow key | The tiles slide. The count says 33 mini-games. Reach the goal in any game and an achievement pop-up appears. |
+| 19 | **Games → Source → Mirror**, or search for `doom` | Mirror results appear last in the source menu. Opening one loads the site in a new District tab, through the proxy. |
+| 20 | **Settings → Skins** and pick **Vertical tabs** | The tabs move to a column on the left straight away. |
+| 21 | **⋮ menu → Light mode (experimental)** | District switches to a light look. The menu item now reads **Dark mode**. Reload: it stays light. The start-up screen stays dark. |
+| 22 | **Settings → Privacy → Tab Disguise**: switch it on, then pick **Classroom** as the preset | The browser tab's name and icon change together. |
+| 23 | Press **Shift+Esc** | The Task Manager opens with your tabs, and **Sleep** and **End** buttons on each. |
+| 24 | On the home page, press **+** left of the search bar | A menu offers **Add image** and **AI model**. Add image is greyed out if no image-reading model is available. |
+| 25 | **Settings → Privacy → Study Page First**, switch it on, then open a new tab | A plain study page shows first. Triple-click its big heading to get into District. |
 
 If a site won't load in one engine, try another. Different engines work on different sites. That is the whole point of having three.
 
