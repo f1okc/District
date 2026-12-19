@@ -511,7 +511,8 @@ const CREDITS = [
     ['Deezer', 'Artist pictures and each artist’s top songs.', ['Images', 'Charts'], 'b-deezer'],
     ['Wikipedia', 'Backup artist pictures.', ['Images'], 'b-wikipedia'],
     ['YouTube Player API', 'The YT Music source plays through the YouTube player.', ['YouTube'], 'b-youtube'],
-    ['yt-dlp', 'Runs on your District server to search YouTube Music and stream songs for the yt-dlp source. Install it with npm run music:install.', ['Open source'], 'i-music'],
+    ['yt-dlp', 'Runs on your District server to search YouTube Music and SoundCloud and stream songs for the yt-dlp and SoundCloud sources. Install it with npm run music:install.', ['Open source'], 'i-music'],
+    ['SoundCloud', 'A second place to find full-length songs when YouTube Music can’t give one. Looked up through yt-dlp on your server, never saved.', ['Streaming'], 'i-music'],
     ['Piped', 'Finds the right recording and streams audio for the Piped source.', ['Open source'], 'b-piped'],
     ['Invidious', 'A second place to look up songs, videos and streams.', ['Open source'], 'b-invidious'],
     ['LRCLIB', 'Synced and plain lyrics.', ['Free API'], 'i-mic-vocal']

@@ -1,11 +1,10 @@
 /* ================= Music (district://music) ================= */
 const MU_IV = ['https://invidious.nerdvpn.de', 'https://inv.nadeko.net', 'https://invidious.drgns.space', 'https://vid.puffyan.us', 'https://invidious.privacyredirect.com'];
 const MU_PIPED = ['https://pipedapi.kavin.rocks', 'https://api.piped.privacydev.net', 'https://pipedapi.adminforge.de'];
-const MU_ENGINES = [['ytdlp', 'yt-dlp'], ['piped', 'Piped'], ['ytm', 'YT Music (direct)'], ['audius', 'Audius']];
-let AUDIUS = 'https://api.audius.co/v1'; const AUD_APP = 'app_name=District';
+const MU_ENGINES = [['ytdlp', 'yt-dlp'], ['sc', 'SoundCloud'], ['piped', 'Piped'], ['ytm', 'YT Music (direct)']];
 const MU_STARTERS = ['Taylor Swift', 'Drake', 'Billie Eilish', 'The Weeknd', 'Dua Lipa', 'Kendrick Lamar', 'Ed Sheeran', 'Olivia Rodrigo', 'Bruno Mars', 'Ariana Grande'];
 const MU_MOODS = ['Pop hits', 'Hip-hop', 'Rock classics', 'Lo-fi beats', 'Study focus', 'Workout', 'Chill', 'Throwbacks'];
-const mp = { q: [], i: -1, playing: false, loading: false, pos: 0, dur: 0, run: 0, vol: +store.get('district.music.vol', .8), shuffle: !!store.get('district.music.shuffle', false), repeat: +store.get('district.music.repeat', 0), engine: (e => (e === 'ytm' || e === 'audius' || e === 'ytdlp') ? e : 'piped')(store.get('district.music.engineV2', false) ? store.get('district.music.engine', 'piped') : 'piped'), pref: '' };
+const mp = { q: [], i: -1, playing: false, loading: false, pos: 0, dur: 0, run: 0, vol: +store.get('district.music.vol', .8), shuffle: !!store.get('district.music.shuffle', false), repeat: +store.get('district.music.repeat', 0), engine: (e => (e === 'ytm' || e === 'sc' || e === 'ytdlp') ? e : 'piped')(store.get('district.music.engineV3', false) ? store.get('district.music.engine', 'piped') : 'piped'), pref: '' };
 mp.pref = mp.engine;
 let muLiked = store.get('district.music.liked', []), muRecent = store.get('district.music.recent', []), muPl = store.get('district.music.lists', []);
 const muArt = store.get('district.music.artists', {}), muVid = store.get('district.music.vids', {});
@@ -70,8 +69,8 @@ function muYtLoad(force) {
   if (!force && muYt.known && (muYt.ok || Date.now() - muYt.at < 15000)) return Promise.resolve(muYt);
   return muYt.p = fetch('/api/status', { cache: 'no-store' }).then(r => r.json()).then(j => {
     muYt.known = true; muYt.at = Date.now(); muYt.ok = !!(j.music && j.music.ytdlp);
-    /* nobody has picked a source yet, and the server has yt-dlp: use it. */
-    if (muYt.ok && !store.get('district.music.engineV2', false) && mp.pref !== 'ytdlp' && !mp.q.length) mp.pref = mp.engine = 'ytdlp';
+    /* yt-dlp is the automatic source: it is used unless the listener has picked another one by hand. (engineV3 is only written when they do.) */
+    if (muYt.ok && !store.get('district.music.engineV3', false) && mp.pref !== 'ytdlp' && !mp.q.length) mp.pref = mp.engine = 'ytdlp';
     if (muBuilt) muPaintBar();
     return muYt;
   }).catch(() => { muYt.at = Date.now(); return muYt; }).finally(() => { muYt.p = null; });
@@ -86,6 +85,7 @@ async function ytdApi(path, ms = 45000) {
   } finally { clearTimeout(tm); }
 }
 const ytTrack = x => ({ title: x.title, artist: x.artist || '', album: '', art: x.art || '', dur: x.dur || 0, yt: x.id });
+const scTrack = x => ({ title: x.title, artist: x.artist || '', album: '', art: x.art || '', dur: x.dur || 0, sc: x.id });
 async function ytdlpFind(t) {
   if (t.yt) return [t.yt];
   const key = 'yt|' + tkey(t); if (muVid[key]) return muVid[key];
@@ -102,22 +102,21 @@ async function ytdlpUrl(id) {
   return url;
 }
 const YT_STOP = /^(missing|blocked|parked|outdated|limit|busy)$/;   /* trying the song's other versions would not help */
-/* Audius: a free streaming site for independent artists. Look a song up there and play its stream (it plays through the proxy tunnel). */
-const audStream = id => AUDIUS + '/tracks/' + enc(id) + '/stream?' + AUD_APP;
-const audTrack = x => ({ title: x.title, artist: (x.user && x.user.name) || '', album: '', art: x.artwork && (x.artwork['480x480'] || x.artwork['1000x1000'] || x.artwork['150x150']) || '', dur: x.duration || 0, aud: x.id });
-async function audFind(t) {
-  if (t.aud) return t.aud;
-  const key = 'aud|' + tkey(t); if (muVid[key]) return muVid[key][0];
-  const j = await fjson(AUDIUS + '/tracks/search?' + AUD_APP + '&limit=12&query=' + enc(t.artist + ' ' + t.title), 8000), want = t.title.toLowerCase().replace(/\s*[([].*$/, '').trim(), first = t.artist.toLowerCase().split(' ')[0];
-  const best = (j.data || []).filter(x => x.id && x.is_streamable !== false && x.title).map(x => {
-    const ti = x.title.toLowerCase(); let sc = 0;
-    if (ti === want || ti.includes(want) || (ti.length > 3 && want.includes(ti))) sc += 5;
-    if (((x.user && x.user.name) || '').toLowerCase().includes(first)) sc += 4;
-    if (t.dur && x.duration && Math.abs(x.duration - t.dur) < 6) sc += 2;
-    return { id: x.id, sc };
-  }).sort((a, b) => b.sc - a.sc)[0];
-  if (!best || best.sc < 9) throw new Error('not on Audius');
-  muVid[key] = [best.id]; const ks = Object.keys(muVid); if (ks.length > 600) delete muVid[ks[0]]; muSave('vids', muVid); return best.id;
+/* SoundCloud: also through yt-dlp on the District server, but it is a different website with its own search, so it keeps working when YouTube is
+   being difficult. Many songs there are re-uploads or remixes, so a song is only taken when its name AND (its artist OR its length) match. */
+async function scFind(t) {
+  if (t.sc) return [t.sc];
+  const key = 'sc|' + tkey(t); if (muVid[key]) return muVid[key];
+  const j = await ytdApi('/api/music/search?source=sc&limit=12&q=' + enc(t.artist + ' ' + t.title));
+  const clean = x => String(x || '').toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const want = clean(t.title.replace(/\s*[([].*$/, '')), first = clean(t.artist).split(' ')[0] || '', bad = /\b(cover|karaoke|instrumental|reaction|tutorial|slowed|sped up|8d|nightcore|remix|mashup|bootleg|flip|edit)\b/i;
+  const good = (j.items || []).filter(x => x.id && x.title && (!x.dur || (x.dur > 30 && x.dur < 900))).map(x => {
+    const ti = clean(x.title), byName = want.length > 1 && ti.includes(want), byArtist = !!first && (clean(x.artist).includes(first) || ti.includes(first)), byLen = !!(t.dur && x.dur && Math.abs(x.dur - t.dur) < 6);
+    let sc = byName ? 5 : 0; if (byArtist) sc += 4; if (byLen) sc += 3; if (bad.test(x.title) && !bad.test(t.title)) sc -= 6;
+    return { id: x.id, sc, ok: byName && (byArtist || byLen) };
+  }).filter(x => x.ok && x.sc >= 7).sort((a, b) => b.sc - a.sc);
+  if (!good.length) throw Object.assign(new Error('That song isn’t on SoundCloud.'), { code: 'none' });
+  muVid[key] = good.slice(0, 3).map(x => x.id); const ks = Object.keys(muVid); if (ks.length > 600) delete muVid[ks[0]]; muSave('vids', muVid); return muVid[key];
 }
 async function pipedStream(id) {
   const pick = a => a.filter(x => x.url).sort((x, y) => Math.abs((x.bitrate || 0) - 130000) - Math.abs((y.bitrate || 0) - 130000))[0];
@@ -128,7 +127,8 @@ async function pipedStream(id) {
 
 /* the engines: YT Music (YouTube player) and Piped (plain audio) */
 const muAudio = new Audio(); muAudio.preload = 'auto';
-const muPlain = () => mp.engine !== 'ytm';   /* Piped and Audius both play plain audio through one audio tag */
+const muPlain = () => mp.engine !== 'ytm';   /* every source except the YouTube player plays plain audio through one audio tag */
+const muSrv = () => mp.engine === 'ytdlp' || mp.engine === 'sc';   /* the two that go through the District server (yt-dlp) */
 muAudio.addEventListener('ended', () => { if (muPlain()) mpNext(true); });
 muAudio.addEventListener('error', () => { if (muPlain() && muAudio.src) { mp.playing = false; mpEmit(); } });
 function ytEnsure() {
@@ -152,7 +152,7 @@ async function engPlay(id, my) {
     await new Promise((res, rej) => { ytWait = { res, rej, tm: setTimeout(() => { ytWait = null; rej(new Error('timeout')); }, 9000) }; p.loadVideoById(id); });
   } else {
     if (ytP && ytP.pauseVideo) ytP.pauseVideo();
-    const src = mp.engine === 'audius' ? audStream(id) : mp.engine === 'ytdlp' ? await ytdlpUrl(id) : await pipedStream(id);
+    const src = muSrv() ? await ytdlpUrl(id) : await pipedStream(id);
     if (my !== undefined && my !== mp.run) return;   /* the listener already picked something else */
     DP.src(muAudio, src); muAudio.volume = mp.vol; await muAudio.play(); mp.playing = true; mp.loading = false;
   }
@@ -175,36 +175,36 @@ async function mpLoad(startAt) {
   mp.engine = mp.pref; const my = ++mp.run; mp.loading = true; mp.playing = false; mp.pos = 0; mp.dur = t.dur || 0; mpEmit(); muLyr = null; muLyrKey = '';
   if (prefs.musicRecent !== false) { muRecent = [t, ...muRecent.filter(x => tkey(x) !== tkey(t))].slice(0, 40); muSave('recent', muRecent); }
   try {
-    let vids;
-    if (t.aud && mp.engine !== 'audius') mp.engine = 'audius';   /* a song picked from Audius always plays from Audius */
-    if (t.yt && mp.engine !== 'ytdlp') mp.engine = 'ytdlp';      /* so does one picked from YouTube Music */
-    if (mp.engine === 'ytdlp') {
-      await muYtLoad(); if (my !== mp.run) return;
-      if (!muYt.ok) {
-        mp.engine = 'piped';
-        if (!muYt.said) { muYt.said = true; toast('yt-dlp isn’t set up on this server yet, so songs play through Piped. Docs → Music shows the one-line setup.'); }
-      } else {
-        try { vids = await ytdlpFind(t); if (my !== mp.run) return; }
-        catch (e) { if (my !== mp.run) return; mp.engine = 'piped'; toast((e.code && e.code !== 'failed' ? e.message + ' ' : 'yt-dlp couldn’t search just now. ') + '“' + t.title + '” plays through Piped.'); }   /* only for this song */
-      }
-    }
-    if (mp.engine === 'audius') {
-      try { vids = [await audFind(t)]; if (my !== mp.run) return; }
-      catch { if (my !== mp.run) return; mp.engine = 'piped'; toast('“' + t.title + '” isn’t on Audius, so it plays through Piped.'); }   /* only for this song */
-    }
-    if (!vids) vids = await muFind(t);
-    if (my !== mp.run) return;
-    let ok = false, why = null;
-    for (const id of vids) { try { await engPlay(id, my); ok = true; break; } catch (e) { if (my !== mp.run) return; why = e; if (mp.engine === 'ytdlp' && YT_STOP.test((e && e.code) || '')) break; } }
-    if (my !== mp.run) return;
-    if (!ok && mp.engine === 'ytdlp') delete muVid['yt|' + tkey(t)];
-    if (!ok && (mp.engine === 'audius' || mp.engine === 'ytdlp') && !t.aud && !t.yt) {
-      const from = mp.engine; mp.engine = 'piped';
-      toast(from === 'ytdlp' ? (why && why.code ? why.message + ' ' : 'yt-dlp couldn’t play “' + t.title + '”. ') + 'Trying Piped.' : 'Audius couldn’t play “' + t.title + '”, trying Piped.');
-      for (const id of await muFind(t)) { try { await engPlay(id, my); ok = true; break; } catch { if (my !== mp.run) return; } }
+    /* The sources to try, in order. A song picked straight from SoundCloud or YouTube Music stays there. Otherwise the chosen source goes first,
+       and yt-dlp's two sites back each other up before Piped is used. Piped and "YT Music (direct)" have no backup, as before. */
+    const pref = mp.pref, plan = t.sc ? ['sc'] : t.yt ? ['ytdlp'] : pref === 'ytdlp' ? ['ytdlp', 'sc', 'piped'] : pref === 'sc' ? ['sc', 'ytdlp', 'piped'] : [pref];
+    let ok = false, firstWhy = null;
+    for (const eng of plan) {
+      mp.engine = eng; let vids;
+      try {
+        if (eng === 'ytdlp' || eng === 'sc') {
+          await muYtLoad(); if (my !== mp.run) return;
+          if (!muYt.ok) {
+            if (!muYt.said) { muYt.said = true; toast('yt-dlp isn’t set up on this server yet, so songs play through Piped. Docs → Music shows the one-line setup.'); }
+            if (!plan.includes('piped')) plan.push('piped');   /* a saved song from YouTube or SoundCloud is looked up by name instead */
+            continue;
+          }
+          vids = eng === 'sc' ? await scFind(t) : await ytdlpFind(t);
+        } else vids = await muFind(t);
+        if (my !== mp.run) return;
+      } catch (e) { if (my !== mp.run) return; if (!firstWhy && muSrv()) firstWhy = e; if (plan.length === 1) throw e; continue; }
+      for (const id of vids) { try { await engPlay(id, my); ok = true; break; } catch (e) { if (my !== mp.run) return; if (!firstWhy && muSrv()) firstWhy = e; if (muSrv() && YT_STOP.test((e && e.code) || '')) break; } }
+      if (my !== mp.run) return;
+      if (ok) break;
+      if (eng === 'ytdlp') delete muVid['yt|' + tkey(t)]; else if (eng === 'sc') delete muVid['sc|' + tkey(t)];
     }
     if (my !== mp.run) return;
     if (!ok) throw new Error('unplayable');
+    /* said once per song, and only when the first choice did not work */
+    if (muYt.ok && plan.length > 1 && mp.engine !== plan[0]) {
+      const name = { ytdlp: 'YouTube Music', sc: 'SoundCloud', piped: 'Piped' };
+      toast((firstWhy && firstWhy.code && firstWhy.code !== 'failed' ? firstWhy.message + ' ' : 'Couldn’t get “' + t.title + '” from ' + name[plan[0]] + '. ') + 'Playing it from ' + name[mp.engine] + '.');
+    }
     if (startAt) engSeek(startAt);
   } catch { if (my === mp.run) { mp.loading = false; toast('Couldn’t play “' + t.title + '”. Skipping.'); mpNext(true); } }
   mpEmit();
@@ -222,9 +222,9 @@ function mpPrev() { if (!mp.q.length) return; if (mp.pos > 4) { engSeek(0); retu
 function mpToggle() { if (!mp.q.length) { openInternal(MUSIC_URL); return; } if (mp.loading && !mp.playing) return; mp.playing ? engPause() : engResume(); }
 async function mpSwitch(e) {
   if (e === mp.pref) return;
-  if (e === 'ytdlp') { await muYtLoad(true); if (!muYt.ok) { toast('yt-dlp isn’t installed on this server yet. In the District folder run “npm run music:install”, then restart. Docs → Music has the details.'); return; } }
+  if (e === 'ytdlp' || e === 'sc') { await muYtLoad(true); if (!muYt.ok) { toast('yt-dlp isn’t installed on this server yet. In the District folder run “npm run music:install”, then restart. Docs → Music has the details.'); return; } }
   const t = mp.q[mp.i], pos = mp.pos, was = mp.playing || mp.loading;
-  engPause(); mp.engine = mp.pref = e; muSave('engine', e); muSave('engineV2', true);
+  engPause(); mp.engine = mp.pref = e; muSave('engine', e); muSave('engineV3', true);   /* a hand-picked source is remembered and wins over the automatic one */
   if (t && was) mpLoad(pos);
 }
 const muIsLiked = t => muLiked.some(x => tkey(x) === tkey(t));

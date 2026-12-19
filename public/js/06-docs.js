@@ -267,23 +267,23 @@ function DOCS() {
         docP('An artist page shows **Popular**, **Albums**, **Singles & EPs** and **All songs**. Search returns up to 20 songs per query.'),
         docH2('Playback sources'),
         docTable(['Source', 'How it plays'], [
-          ['**yt-dlp** (default once installed)', 'Your District server asks the free program yt-dlp to find the song on YouTube Music and streams it to the page, with seeking. Search also gets an **On YouTube Music** list. Needs a one-time setup, below. It is the default only when it is installed and you haven’t picked a source yourself. If YouTube refuses a song, that song plays through Piped and a short message says why.'],
-          ['**Piped** (default until yt-dlp is installed)', 'Streams the audio through the proxy.'],
-          ['**YT Music (direct)**', 'Plays through YouTube’s own player, which loads straight from YouTube and is **not** proxied. It is only used if you pick it yourself.'],
-          ['**Audius**', 'A free service for independent artists. Pick it and the Music home page gets a **Trending on Audius** row and search adds an **On Audius** list. A song from iTunes’ catalog plays from Audius when it can be found there, and otherwise plays through Piped. Audio goes through the proxy. It is only used if you pick it yourself.']
+          ['**yt-dlp** (automatic once installed)', 'Your District server asks the free program yt-dlp to find the song on YouTube Music and streams it to the page, with seeking. Search also gets an **On YouTube Music** list. Needs a one-time setup, below. It is picked for you automatically as soon as the server has yt-dlp, until you click another source yourself. If YouTube Music can’t give a song, District tries SoundCloud, then Piped, and a short message says what happened.'],
+          ['**SoundCloud**', 'Also through yt-dlp, but it is a different website with its own search and its own checks, so it keeps working when YouTube is being difficult. Pick it and songs are looked up on SoundCloud first. While yt-dlp or SoundCloud is your source, search shows an **On SoundCloud** list next to the **On YouTube Music** one. Many songs there are re-uploads, remixes or DJ edits, so a song from iTunes’ catalog only plays from SoundCloud when its name and its artist (or its length) match. SoundCloud’s paid-only songs give a 30-second sample, which District skips.'],
+          ['**Piped** (used until yt-dlp is installed)', 'Streams the audio through the proxy.'],
+          ['**YT Music (direct)**', 'Plays through YouTube’s own player, which loads straight from YouTube and is **not** proxied. It is only used if you pick it yourself.']
         ]),
-        docP('Pick the source with the buttons at the bottom of the Music page. It is remembered. The **yt-dlp** button is dimmed when the server doesn’t have yt-dlp yet.'),
+        docP('Pick the source with the buttons at the bottom of the Music page. It is remembered. The **yt-dlp** and **SoundCloud** buttons are dimmed when the server doesn’t have yt-dlp yet.'),
         docH2('Turning on yt-dlp'),
-        docP('yt-dlp is a free, open program (public domain) that knows how to find a song on YouTube and get its audio. District runs it on the computer that runs District, so it does not depend on the free public Piped and Invidious servers that are often slow or down.'),
+        docP('yt-dlp is a free, open program (public domain) that knows how to find a song on YouTube or SoundCloud and get its audio. District runs it on the computer that runs District, so it does not depend on the free public Piped and Invidious servers that are often slow or down.'),
         docSteps([
           'Stop District: click the Terminal and press `Ctrl + C`.',
           'Run `cd ~/District && npm run music:install`. It downloads yt-dlp (about 40 MB), checks that the file is genuine, and keeps it in District’s `bin` folder.',
           'Start District again with `npm start`. The text it prints should include **Music: yt-dlp … is ready.**',
-          'Open Music. The **yt-dlp** button is lit. Search for a song and play it. The first song can take 5 to 10 seconds.'
+          'Open Music. The **yt-dlp** button is lit and already chosen. Search for a song and play it. The first song can take 5 to 10 seconds.'
         ]),
         docP('**Keep it fresh.** YouTube changes often, and an old yt-dlp is the usual reason songs stop playing. Run `npm run music:install` again and restart District to update it.'),
-        docCall('warn', 'If YouTube says it wants proof that this server is not a robot, that is YouTube blocking your internet address for a while. Wait and try again. If it keeps happening, point `YT_DLP_COOKIES` in `.env` at a `cookies.txt` file from a spare Google account (never your main one). GUIDE.md, Part 6, has the steps. After a few robot checks in a row District pauses yt-dlp for five minutes and uses Piped meanwhile.'),
-        docCall('note', 'District only streams a song while you listen. It never saves songs. YouTube’s rules limit using its videos outside its own apps, so this is meant for your own listening, not for a public music site. Most web hosts’ internet addresses are blocked by YouTube, so yt-dlp works best on your own computer.'),
+        docCall('warn', 'If YouTube says it wants proof that this server is not a robot, that is YouTube blocking your internet address for a while. Wait and try again. If it keeps happening, point `YT_DLP_COOKIES` in `.env` at a `cookies.txt` file from a spare Google account (never your main one). GUIDE.md, Part 6, has the steps. After a few robot checks in a row District pauses YouTube for five minutes and uses SoundCloud, then Piped, meanwhile. SoundCloud is paused separately if it ever blocks the server.'),
+        docCall('note', 'District only streams a song while you listen. It never saves songs. YouTube’s and SoundCloud’s rules limit using their content outside their own apps, so this is meant for your own listening, not for a public music site. Most web hosts’ internet addresses are blocked by YouTube, so yt-dlp works best on your own computer.'),
         docCall('tip', 'Music keeps playing even if you close the Music tab. The toolbar’s now-playing controls stay live, and reopening Music drops you right back into the same queue.')
       ] },
     { id: 'youtube', g: 'Apps', t: 'YouTube', icon: 's-youtube',
@@ -512,7 +512,7 @@ function DOCS() {
       lede: 'Fixes for the most common problems.',
       body: () => [
         docFaq([
-          ['A video or song won’t play', 'Switch the source (Piped or YouTube (direct) for video; yt-dlp, Piped, YT Music (direct) or Audius for audio) from the watch page or the Music page. If everything fails, check that the District server is running.'],
+          ['A video or song won’t play', 'Switch the source (Piped or YouTube (direct) for video; yt-dlp, SoundCloud, Piped or YT Music (direct) for audio) from the watch page or the Music page. If everything fails, check that the District server is running.'],
           ['Music says yt-dlp isn’t installed, or songs stopped playing from it', 'Stop District, run `cd ~/District && npm run music:install`, then start it with `npm start`. That installs or updates yt-dlp. See [[music|Music]].'],
           ['A site won’t load through the proxy', 'Try another **Proxy Engine** in Settings → Privacy (Scramjet or Ultraviolet). If neither works, use **Open without proxy** on the error screen, or turn **Use Proxy for Sites** off.'],
           ['Music, videos or sites say they need the server', 'Everything that goes through a proxy, plus the AI keys, comes from the District server. Start it with `npm start`, then open the address it prints.'],

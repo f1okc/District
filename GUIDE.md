@@ -116,7 +116,7 @@ Go through these in order. Each one tests a different piece.
 | 23 | On the home page, press **+** left of the search bar | A menu offers **Add image** and **AI model**. Add image is greyed out if no image-reading model is available. |
 | 24 | **Settings → Privacy → Study Page First**, switch it on, then open a new tab | A plain study page shows first, and District loads about one second later with no input. Switch on **Require an Input** next to it and the page waits until you triple-click its big heading (or type `district`). |
 | 25 | Open **Games** twice (go to Music in between) | The order of the games is different each time. Pick a source in the Source menu, click a game: it opens that source's copy. |
-| 26 | **Music**, then pick **Audius** at the top | The home page gets a Trending on Audius row. Search adds an On Audius list. A song Audius doesn't have plays through Piped, with a small message. |
+| 26 | **Music**, then click the **SoundCloud** button at the bottom, search for a song and click it under **On SoundCloud** | The song plays. Click **yt-dlp** again to go back to YouTube Music. |
 | 27 | On the home page, open the search-engine menu (the logo left of the search bar) | A compact two-column list opens right under the button and fits on short screens, with no scrolling of the page. |
 | 28 | **Contact → Send a message** | A form with what-it-is-about buttons, a subject and a message. There is no sign-in. |
 | 29 | Fill it in and press **Open in my email app** | Your email app opens with the subject and message already written. **Copy message** copies the same text. |
@@ -124,7 +124,7 @@ Go through these in order. Each one tests a different piece.
 | 31 | **Games → District Games → Word Guess**, type `zzzzz` and press Enter | It says that word isn't in the word list and doesn't use up a try. |
 | 32 | **Settings → Experiments → Light or Dark Mode → Light** | District turns light. It is no longer in the ⋮ menu. |
 | 33 | Stop District, run `cd ~/District && npm run music:install`, then `npm start` | The text it prints includes **Music: yt-dlp ... is ready.** |
-| 34 | **Music**, check that the **yt-dlp** button is lit, search for a song and click it | The song plays. Drag the progress bar and it jumps there. Under the results there is an **On YouTube Music** list. |
+| 34 | **Music**, check that the **yt-dlp** button is already lit (you don't have to pick it), search for a song and click it | The song plays. Drag the progress bar and it jumps there. Under the results there is an **On YouTube Music** list. |
 
 If a site won't load in one engine, try another. Different engines work on different sites. That is the whole point of having three.
 
@@ -203,9 +203,9 @@ Scramjet and Ultraviolet need a secure connection (`https://`) or `localhost`. H
 
 ---
 
-## Part 6: Turn on the YouTube Music source (optional, but it makes Music much better)
+## Part 6: Turn on the YouTube Music and SoundCloud sources (optional, but it makes Music much better)
 
-The Music page can play songs from YouTube Music using a free program called **yt-dlp**. District runs it on your own computer, finds the song, and plays it in the page. Without yt-dlp, Music still works, but only through free public servers (Piped) that are slow or down a lot.
+The Music page can play songs from YouTube Music and SoundCloud using a free program called **yt-dlp**. District runs it on your own computer, finds the song, and plays it in the page. Without yt-dlp, Music still works, but only through free public servers (Piped) that are slow or down a lot.
 
 Do this once:
 
@@ -223,7 +223,7 @@ npm start
 ```
 
 4. Look at the text it prints. You want to see **Music: yt-dlp 20XX.XX.XX is ready.**
-5. Open **Music**. The **yt-dlp** button at the bottom is lit. Search for a song and click it. The first song can take 5 to 10 seconds. After that it is quicker.
+5. Open **Music**. The **yt-dlp** button at the bottom is already chosen for you. Search for a song and click it. The first song can take 5 to 10 seconds. After that it is quicker.
 
 **Keep it fresh.** YouTube changes often, and an old yt-dlp is the number one reason songs stop playing. When that happens, stop District, run the same `npm run music:install` again, and start it again.
 
@@ -274,6 +274,6 @@ Scramjet and Ultraviolet work this way.
 | "The extension engine is not installed" | Run `npm install` again, or `node scripts/build-sapphire.mjs`. |
 | An extension installs but does nothing | Extensions only work in pages opened with the **Scramjet** engine, and only in tabs opened after you installed it. Try a new tab. |
 | After an update, a proxy stopped working | Proxy projects change fast. Try the other engines, and look for new versions with `npm update`. |
-| Music says yt-dlp isn't installed | Stop District (Ctrl + C), run `cd ~/District && npm run music:install`, then `npm start`. |
+| Music says yt-dlp isn't installed, or the yt-dlp and SoundCloud buttons look faded | Stop District (Ctrl + C), run `cd ~/District && npm run music:install`, then `npm start`. |
 | Songs stopped playing from yt-dlp | Update it: stop District, run `cd ~/District && npm run music:install`, then `npm start`. If the message mentions a robot check, see Part 6. |
 | You want to check your setup | Run `npm run check`. It lists anything that needs fixing. |
