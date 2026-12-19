@@ -27,7 +27,6 @@ dotenv.config({ quiet: true });
 const require = createRequire(import.meta.url);
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(ROOT, 'public');
-const DATA_DIR = process.env.DISTRICT_DATA_DIR || path.join(ROOT, 'data');
 const NM = (...p) => path.join(ROOT, 'node_modules', ...p);
 
 const PORT = Number(process.env.PORT || 3000);
@@ -84,15 +83,15 @@ app.get('/api/status', async () => ({
     ultraviolet: true
   },
   ai: { groq: !!env('GROQ_API_KEY'), gemini: !!env('GEMINI_API_KEY'), openrouter: !!env('OPENROUTER_API_KEY') },
-  accounts: accounts.status()
+  contact: contact.status()
 }));
 
 const { registerAI } = await import('./server/ai.js');
 registerAI(app, { env });
 
-/* Accounts and the contact inbox (server/accounts.js). Everything is kept in the data folder. */
-const { registerAccounts } = await import('./server/accounts.js');
-const accounts = registerAccounts(app, { env, dataDir: DATA_DIR });
+/* The Contact form sends an email (server/contact.js). Nothing is stored. */
+const { registerContact } = await import('./server/contact.js');
+const contact = registerContact(app, { env });
 
 
 app.setNotFoundHandler((req, reply) => {

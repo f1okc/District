@@ -118,10 +118,10 @@ Go through these in order. Each one tests a different piece.
 | 25 | Open **Games** twice (go to Music in between) | The order of the games is different each time. Pick a source in the Source menu, click a game: it opens that source's copy. |
 | 26 | **Music**, then pick **Audius** at the top | The home page gets a Trending on Audius row. Search adds an On Audius list. A song Audius doesn't have plays through Piped, with a small message. |
 | 27 | On the home page, open the search-engine menu (the logo left of the search bar) | A compact two-column list opens right under the button and fits on short screens, with no scrolling of the page. |
-| 28 | **Contact → Send a message** (not signed in) | You see a sign-in box, not the form. Sending needs an account. |
-| 29 | **Create account**, then send a message | The form shows, the message sends, and **Your messages** lists it. |
-| 30 | Sign in as the owner (Part 6) and open the **Inbox** tab | The message is there. Reply to it. |
-| 31 | Back in the normal account, open **Your messages** | The tab has a small number on it, and the owner's reply shows. |
+| 28 | **Contact → Send a message** | A form with what-it-is-about buttons, subject, an optional email box and the message. No sign-in. |
+| 29 | Fill it in with no `SMTP_` lines in `.env` and press the button | It says **Open in my email app**, and your email app opens with the message written. |
+| 30 | Set up email (Part 6), run `npm run contact-test`, restart, send a message | It says **Message sent**, and the email arrives in your inbox. |
+| 31 | Send four messages quickly | The fourth one says to wait a while (the limit per person). |
 | 32 | **Games → District Games** | The same header, genre chips, Popular row and cover cards (with initials) as the web games page. |
 | 33 | **Games → District Games → Word Guess**, type `zzzzz` and press Enter | It says that word isn't in the word list and doesn't use up a try. |
 | 34 | **Settings → Experiments → Light or Dark Mode → Light** | District turns light. It is no longer in the ⋮ menu. |
@@ -190,13 +190,13 @@ District needs a host that runs a Node.js server all the time. **GitHub Pages an
    - **Runtime:** Node
    - **Build command:** `npm install`
    - **Start command:** `npm start`
-4. Under **Environment**, add your AI keys, the same names as in `.env`. (Accounts and the contact inbox need extra setup on a host. Read Part 6 before you go live.)
+4. Under **Environment**, add your AI keys, the same names as in `.env`. (To get contact messages by email, also add the `SMTP_` lines. Read Part 6.)
 5. Press **Create Web Service**. When it finishes, Render gives you a link.
 
 Before you do this, remember:
 - **Check the host's rules.** Some hosts do not allow proxy sites. They may stop your site.
 - **Free hosts go to sleep** when nobody visits, so the first load after a break is slow.
-- **Free hosts often wipe their files** when they restart. If they do, every account and contact message is lost. Read Part 6 before you put the Contact page in front of real people.
+- **Contact messages by email** need the `SMTP_` lines in your host's Environment settings. Read Part 6. Nothing needs to be saved on the server for that.
 - **Anyone with the link can use your proxy and your AI key's free quota.** Keep the link private.
 
 Scramjet and Ultraviolet need a secure connection (`https://`) or `localhost`. Hosts like Render give you `https://` automatically.
@@ -204,47 +204,57 @@ Scramjet and Ultraviolet need a secure connection (`https://`) or `localhost`. H
 
 ---
 
-## Part 6: Accounts and the Contact inbox (what you have to do)
+## Part 6: The Contact form and email (what you have to do)
 
-The Contact page now needs an account to send a message. Everything is kept on **your** server, in two small files in the `data/` folder: `accounts.json` and `inbox.json`. There is no outside service and no email. You read and answer messages inside District, on an **Inbox** tab that only your owner account can see.
+The Contact page has a form. There are no accounts. When someone sends a message, District **emails it to you**. For that it needs a mail account it is allowed to send from. This part sets that up. It takes about ten minutes.
 
-### Set it up (about five minutes)
+**If you skip this part, nothing breaks.** The form still works: its button becomes **Open in my email app**, which opens the visitor's own email with the message already written. You just don't get messages sent straight to you.
 
-1. Open your `.env` file (copy `.env.example` to `.env` if you don't have one yet).
-2. Add two lines. Use your own username, and a long made-up code (a few random words is fine, at least 12 characters):
+### Set it up with Gmail (about ten minutes)
+
+Use a Gmail address that is only for the site if you can. Make a new one if you like (a free address is fine).
+
+1. Sign in to that Google account and turn on **2-Step Verification**: open `https://myaccount.google.com/security`. Google only gives out app passwords when it is on.
+2. Open `https://myaccount.google.com/apppasswords`. Type a name like `District` and press **Create**. Google shows a password of 16 letters. Copy it. (You can't see it again later, but you can make a new one.)
+3. In the Terminal, in the District folder, paste these lines **one block at a time**. Change `your-address@gmail.com` to the Gmail address, and `the-16-letters` to the app password with no spaces:
    ```
-   ADMIN_USERS=yourname
-   ADMIN_SETUP_CODE=pick-a-long-secret-code-here
+   cp -n .env.example .env
+   sed -i '/^SMTP_/d' .env
+   echo "SMTP_HOST=smtp.gmail.com" >> .env
+   echo "SMTP_PORT=465" >> .env
+   echo "SMTP_USER=your-address@gmail.com" >> .env
+   echo "SMTP_PASS=the-16-letters" >> .env
    ```
-3. Stop District (**Ctrl + C**) and start it again with `npm start`.
-4. Open **Contact → Account**. Press **Create account**, type your username (the same as `ADMIN_USERS`) and a password. Press **Are you the site owner?** and type the setup code. Press **Create account**.
-5. An **Inbox** tab now shows on the Contact page. Done. You never need the setup code again, so you can delete that line from `.env` if you like. (Then nobody can make another owner account.)
+   By default the messages arrive in that same Gmail inbox. To send them somewhere else, add `echo "CONTACT_TO=other-address@example.com" >> .env`.
+4. Test it:
+   ```
+   npm run contact-test
+   ```
+   It says **Done. A test email was sent.** Look in the inbox (and the spam folder). If it says something else, it explains what to fix. The usual cause is a wrong app password.
+5. Stop District (**Ctrl + C**) and start it again with `npm start`. Open **Contact → Send a message**. The button says **Send message** (not "Open in my email app"). Send yourself one to check.
 
-If you skip steps 1 to 4, nobody is an owner and nobody can read the messages, but people can still make accounts and send them.
+### Other mail services
+
+Any service that gives you SMTP details works (Outlook, Brevo, Mailgun, Resend and others). Put their values in the same four lines: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`. Port `465` goes with `SMTP_SECURE=true` (it is the default for 465). Port `587` needs `SMTP_SECURE=false`.
 
 ### If you put District online
 
-- **It needs a host that keeps files.** The `data/` folder must survive restarts. Free hosts that reset their disk (Render's free plan, for example) will **lose every account and message** when the site restarts. Use your own computer, or a host with a persistent disk, and point District at it: `DISTRICT_DATA_DIR=/path/to/the/disk` in `.env` or in the host's settings.
-- **Vercel and other "serverless" hosts can't do this.** They can't keep files, so accounts and messages won't work there. The Contact page will say so instead of pretending.
-- **Use `https://`.** Sign-in passwords travel from the browser to the server. Hosts like Render give you `https://` for free. On `localhost` it is fine as it is.
-- **Back up the `data/` folder** now and then. Copy `accounts.json` and `inbox.json` somewhere safe.
+- Put the same `SMTP_` lines into your host's **Environment** settings (Part 5), the same names as in `.env`. Nothing is stored on the server, so this works on hosts that don't keep files, too.
+- Anyone who finds the site can use the form, so District limits it: three messages per person per hour, ten per day, and 100 for the whole site per day (change that with `CONTACT_MAX_PER_DAY`). A hidden box on the form catches most robots.
+- Gmail lets a normal account send about 500 emails a day, so those limits keep you well under it.
 
-### Running the site means looking after people's information
+### Looking after people's information
 
-District stores usernames and the messages people send. Don't share the `data/` folder. If you run it for other people (especially children at a school), check what your school or country requires, and tell people what is stored. The Contact page already says so in plain words. People can delete their own account and messages under **Contact → Account**.
+The message goes through your mail provider to your inbox. District does not keep a copy and does not write it to a log. If a visitor typed their email address, it is in the email so you can answer them. If you run the site for other people (especially children at a school), tell them that, and check what your school or country requires.
 
-### Handy owner tools
+### If it doesn't work
 
-| You want to | Do this |
+| What you see | What to do |
 | --- | --- |
-| See every account | Inbox tab → **People**, or `npm run accounts -- list` |
-| Delete someone's account and messages | Inbox tab → **People** → **Delete**, or `npm run accounts -- delete theirname` |
-| Reset a forgotten password | `npm run accounts -- reset-password theirname`. It prints a temporary password to give them privately. |
-| Close or delete a conversation | Open it in the Inbox and use the buttons under the reply box |
-
-There is **no "forgot password" by email** because District has no way to send email. That is on purpose: it keeps things simple and means nothing about people leaves your server.
-
-What the server protects: passwords are never stored (only a salted scrypt hash), the sign-in cookie is `HttpOnly` and `SameSite=Lax`, there are limits on sign-ups, sign-in tries and message sending, and messages are shown as plain text. What it does **not** do: send email, check that a username belongs to a real person, or stop someone on a school network from guessing at a weak password beyond the limits. Pick a good owner password.
+| The button says **Open in my email app** | District doesn't have working mail settings. Run `npm run contact-test` and read what it says. Then restart District. |
+| `contact-test` says the login was refused | The app password is wrong, or 2-Step Verification is off. Make a new app password and redo step 3. |
+| `contact-test` works but nothing arrives | Look in the spam folder of the `CONTACT_TO` address (or the Gmail address, if you didn't set one). |
+| Someone says "You sent a few messages already" | That is the limit per person. It clears after an hour. |
 
 ---
 
@@ -275,9 +285,7 @@ Scramjet and Ultraviolet work this way.
 | `localhost:3000` doesn't open | In the Terminal press **Ctrl + C**, then run `HOST=0.0.0.0 npm start`. Open `http://localhost:3000` again. |
 | A site loads blank or broken | Try another **Proxy Engine** in Settings → Privacy. Some sites block proxies completely, and some work in only one engine. |
 | It says the proxy "needs the District server" | You opened the page without the server. Start it with `npm start` and open `http://localhost:3000`. |
-| The Contact page says messages aren’t available | The server can’t write to its data folder. Check the **Contact → Status and team** list: it says why. Put a folder you can write to in `DISTRICT_DATA_DIR` in `.env`. See Part 6. |
-| Someone forgot their password | There is no email reset. On the computer or server that runs District, type `npm run accounts -- reset-password theirname`. It prints a temporary password. Give it to them privately. |
-| The Inbox tab doesn’t show | Your username must be in `ADMIN_USERS` in `.env`, you must have restarted District, and the account must have been created with the setup code. See Part 6. |
+| The Contact button says "Open in my email app" | Email isn't set up yet. See Part 6, then run `npm run contact-test`. |
 | Ultraviolet is slow or breaks on a site | Its makers have retired it. Use Scramjet. If a page fails in Ultraviolet, the error screen has a **Try Scramjet** button. |
 | A Scratch Views game won't download | The game files are big. Check the server is running and try again. District tries three CDNs in turn. If your network blocks all of them, the game can't load. |
 | Music, videos or search hints say they can't load | They all go through the District server. Check that `npm start` is still running and that you opened `http://localhost:3000` (not a saved copy of the page). Piped and Invidious servers also go down sometimes, so try again later. |

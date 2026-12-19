@@ -26,7 +26,7 @@ const CT_FAQ = [
   ['A game won’t load', 'Try another source from the source menu at the top of the Games page. Some games only work in one source. If none load, check the Status tab here: it shows if the game library or the tunnel is down.', ['Open Games', 'district:games']],
   ['A website is blank or won’t open', 'Some sites block proxies. Switch the proxy engine in Settings, under Privacy, and try again. Scramjet is the best first choice, and Ultraviolet is the other one to try.', ['Open Settings', 'district:settings']],
   ['How do I add a Chrome extension?', 'Open the Extensions page, search for it, and press Add. You can also drop a .crx or .zip file there. Its button shows up on the toolbar, and you can pin or hide it from the puzzle menu. Some extensions need browser features District doesn’t have and won’t work.', ['Open Extensions', 'district:extensions']],
-  ['Does District keep my data on a server?', 'Very little. Your settings, bookmarks and history stay in this browser, and the server only passes your requests along. The one exception is the contact form: to send a message you make an account, and the server keeps your username, a scrambled copy of your password, and the messages you send. You can delete all of it on the Contact page, under Account. AI keys you type into Settings are saved in this browser only.', null],
+  ['Does District keep my data on a server?', 'Very little. Your settings, bookmarks and history stay in this browser, and the server only passes your requests along. The one exception is the contact form: when you send a message, the server emails it to the team and does not keep a copy. There are no accounts. AI keys you type into Settings are saved in this browser only.', null],
   ['How do I start over?', 'In Settings, open Advanced and press Reset All Settings. It clears everything District saved in this browser and reloads the page. You can run the Welcome Tour again from the same place.', ['Open Settings', 'district:settings']],
   ['Where can I find out how things work?', 'The docs explain every page, shortcut and setting, and they have a search box at the top of the side list.', ['Open the docs', DOCS_URL]]
 ];
@@ -35,31 +35,22 @@ function ctTech() {
   return ['District: ' + (document.documentElement.dataset.version || 'web'), 'Browser: ' + navigator.userAgent, 'Window: ' + innerWidth + 'x' + innerHeight + ' @' + (devicePixelRatio || 1) + 'x', 'Proxy engine: ' + prefs.proxyEngine, 'Search engine: ' + defEngine, 'Server checks: ' + t];
 }
 function buildContact() {
-  ['send', 'at-sign', 'circle-help', 'activity', 'bug', 'lightbulb', 'message-circle', 'circle-help', 'copy', 'check', 'external-link', 'refresh-cw', 'circle-check', 'circle-x', 'triangle-alert', 'mail', 'github', 'chevron-down', 'inbox', 'user-round', 'users'].forEach(luSym);
+  ['send', 'at-sign', 'circle-help', 'activity', 'bug', 'lightbulb', 'message-circle', 'circle-help', 'copy', 'check', 'external-link', 'refresh-cw', 'circle-check', 'circle-x', 'triangle-alert', 'mail', 'github', 'chevron-down'].forEach(luSym);
   const app = el.ctApp, rail = mk('nav', 'exa-rail'), main = mk('div', 'exa-main'), panels = {}, navs = {}, hooks = {};
   rail.setAttribute('aria-label', 'Contact sections');
   const h1 = mk('h1'), lead = mk('p', 'exa-lead'); h1.textContent = 'Contact'; lead.textContent = 'Questions, bugs and ideas are welcome. Here is the quickest way to reach the people behind District.'; rail.append(h1, lead);
-  const defs = [['message', 'Send a message', 'i-send'], ['mine', 'Your messages', 'i-inbox'], ['online', 'Find us online', 'i-at-sign'], ['faq', 'Quick answers', 'i-circle-help'], ['status', 'Status and team', 'i-activity'], ['account', 'Account', 'i-user-round'], ['inbox', 'Inbox', 'i-users']];
+  const defs = [['message', 'Send a message', 'i-send'], ['online', 'Find us online', 'i-at-sign'], ['faq', 'Quick answers', 'i-circle-help'], ['status', 'Status and team', 'i-activity']];
   const pick = id => { Object.entries(navs).forEach(([k, b]) => { b.classList.toggle('on', k === id); b.setAttribute('aria-current', k === id ? 'page' : 'false'); }); Object.entries(panels).forEach(([k, p]) => { p.hidden = k !== id; }); main.scrollTop = 0; if (id === 'status' && typeof checksRender === 'function') checksRender(); if (hooks[id]) hooks[id](); };
   defs.forEach(([id, label, ic]) => {
-    const b = mk('button', 'exa-nav'), bdg = mk('span', 'ct-badge'); b.type = 'button'; b.dataset.id = id; bdg.hidden = true; b.append(svg(ic), label, bdg); b.addEventListener('click', () => pick(id)); rail.append(b); navs[id] = b;
+    const b = mk('button', 'exa-nav'); b.type = 'button'; b.dataset.id = id; b.append(svg(ic), label); b.addEventListener('click', () => pick(id)); rail.append(b); navs[id] = b;
     const pn = mk('section', 'exa-panel'); pn.hidden = true; panels[id] = pn; main.append(pn);
   });
   const ph = (t, d) => { const x = mk('div', 'exa-ph'), a = mk('h2'), b = mk('p'); a.textContent = t; b.textContent = d; x.append(a, b); return x; };
 
-  /* send a message: it needs an account. The sign-in, the form, the replies and the owner's inbox are in 21-account.js */
-  const ctx = { kinds: CT_KINDS, tech: ctTech, go: (id, arg) => { pick(id); if (arg && hooks[id + 'Go']) hooks[id + 'Go'](arg); } };
-  const cmp = Acct.compose(ctx), mine = Acct.mine(ctx), acc = Acct.account(ctx), inb = Acct.inbox(ctx);
-  panels.message.append(ph('Send a message', 'Pick what it’s about and write it below. You need a free account so the team can send you an answer.'), cmp.el);
-  panels.mine.append(ph('Your messages', 'Everything you’ve sent, and the replies from the team.'), mine.el);
-  panels.account.append(ph('Account', 'Your sign-in for contact messages. Nothing else in District needs an account.'), acc.el);
-  panels.inbox.append(ph('Inbox', 'Messages sent through the Contact form. Only owner accounts can see this tab.'), inb.el);
-  Object.assign(hooks, { message: cmp.show, mine: mine.show, account: acc.show, inbox: inb.show, mineGo: mine.go });
-  Acct.watch(S => {
-    const owner = !!(S.user && S.user.owner), set = (id, n) => { const bd = navs[id].querySelector('.ct-badge'); bd.hidden = !n; bd.textContent = n > 9 ? '9+' : String(n || ''); };
-    set('mine', S.user ? S.unread : 0); set('inbox', owner ? S.inbox : 0); navs.inbox.hidden = !owner;
-    if (!owner && !panels.inbox.hidden) pick('message');
-  });
+  /* send a message: no account. The form is in 21-contact.js; it emails the team, or opens the visitor's own email app when the server can't send */
+  const cmp = ContactForm.build({ kinds: CT_KINDS, tech: ctTech });
+  panels.message.append(ph('Send a message', 'Pick what it’s about and write it below. No account is needed.'), cmp.el);
+  Object.assign(hooks, { message: cmp.show });
   const prefill = () => { if (!ctPrefill) return; cmp.prefill(ctPrefill); ctPrefill = null; pick('message'); };
   APP_PAGES.contact = { show: prefill };
 

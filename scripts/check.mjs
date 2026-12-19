@@ -15,15 +15,12 @@ say(fs.existsSync(path.join(root, 'public', 'index.html')), 'The website files a
 console.log(`  ${fs.existsSync(path.join(root, '.env')) ? 'OK  ' : 'INFO'}   ${fs.existsSync(path.join(root, '.env')) ? '.env found' : 'No .env file yet. That is fine. Copy .env.example to .env when you want AI keys.'}`);
 say(fs.existsSync(path.join(root, 'public', 'vendor', 'sapphire.js')), 'The browser-extension engine is built', 'Run:  npm install   (or: node scripts/build-sapphire.mjs)');
 
-/* Contact accounts: the data folder has to be writable, and an owner has to be set up to read the messages */
-const dataDir = process.env.DISTRICT_DATA_DIR || path.join(root, 'data');
-let writable = true;
-try { fs.mkdirSync(dataDir, { recursive: true }); const probe = path.join(dataDir, '.write-test'); fs.writeFileSync(probe, 'ok'); fs.rmSync(probe); } catch { writable = false; }
-say(writable, 'The data folder can be written to (accounts and contact messages)', `District can't write to ${dataDir}. Pick a folder you can write to with DISTRICT_DATA_DIR in .env.`);
+/* Contact form email: optional. Without it the form opens the visitor's own email app instead. */
 {
   let envText = ''; try { envText = fs.readFileSync(path.join(root, '.env'), 'utf8'); } catch { /* no .env */ }
   const set = (k) => new RegExp('^\\s*' + k + '\\s*=\\s*\\S', 'm').test(envText) || !!process.env[k];
-  console.log(`  ${set('ADMIN_USERS') && set('ADMIN_SETUP_CODE') ? 'OK  ' : 'INFO'}   ${set('ADMIN_USERS') && set('ADMIN_SETUP_CODE') ? 'Owner account is set up in .env (ADMIN_USERS and ADMIN_SETUP_CODE)' : 'No owner set for the Contact inbox yet. See GUIDE.md, Part 6, to read the messages people send.'}`);
+  const all = set('SMTP_HOST') && set('SMTP_USER') && set('SMTP_PASS');
+  console.log(`  ${all ? 'OK  ' : 'INFO'}   ${all ? 'Contact form email is set up (try it with: npm run contact-test)' : 'Contact form email is not set up. That is fine: the form opens the visitor\'s own email app instead. To get messages sent to you directly, see GUIDE.md, Part 6.'}`);
 }
 
 const free = (port) => new Promise((resolve) => {

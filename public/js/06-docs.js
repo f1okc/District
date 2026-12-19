@@ -446,25 +446,24 @@ function DOCS() {
         ]),
         docCall('tip', 'Export your data before a reset if you might want it back, or before moving to another browser or device.')
       ] },
-    { id: 'contact', g: 'Customize and privacy', t: 'Contact and accounts', icon: 'i-inbox',
-      lede: 'How to send the team a message, and what an account is for.',
+    { id: 'contact', g: 'Customize and privacy', t: 'Contact form', icon: 'i-mail',
+      lede: 'How to send the team a message, and what happens to it.',
       body: () => [
-        docCall('note', 'You only need an account to send a contact message. Browsing, games, music, AI and everything else work without one.'),
+        docCall('note', 'You don’t need an account to send a message. Nothing in District needs one.'),
         docH2('Send a message'),
-        docP('Open **Contact → Send a message**. If you aren’t signed in yet, pick **Create account**, choose a username and a password (at least 8 characters) and press the button. There is no email to confirm. Then pick what the message is about, add a short subject and your message, and press **Send message**. Ticking **Include technical details** adds your browser, window size and proxy engine, and nothing else.'),
-        docH2('Reading the answer'),
-        docP('**Contact → Your messages** lists everything you sent. The owner’s reply shows there, with a small number on the tab when something is new. You can answer back, and delete a conversation whenever you like.'),
-        docH2('What is stored'),
+        docP('Open **Contact → Send a message**. Pick what it’s about, add a short subject and your message, and press **Send message**. If you want an answer, put your email address in the **Your email** box. It is optional, and it is only used to answer you. Ticking **Include technical details** adds your browser, window size and proxy engine, which helps a lot with bug reports. It never includes your history or anything personal.'),
+        docH2('If the button says “Open in my email app”'),
+        docP('That means the site you are on can’t send email by itself. The button then opens your own email app with the message already written, and you press send there. **Copy message** copies the text in case your email app doesn’t open.'),
+        docH2('What happens to your message'),
         docTable(['What', 'Where'], [
-          ['**Your username**', 'On the District server, so you can sign in.'],
-          ['**Your password**', 'Never stored. Only a scrambled (hashed, salted) copy is.'],
-          ['**Your messages and the replies**', 'On the District server, where the owner can read them.'],
-          ['**That you are signed in**', 'A cookie in this browser. It lasts 30 days, or until you sign out.']
+          ['**Your message**', 'It is emailed to the team. The server does not keep a copy and does not write it to a log.'],
+          ['**Your email address**', 'Only in that email, if you chose to give one.'],
+          ['**Your settings and history**', 'Never sent. They stay in this browser.']
         ]),
-        docP('**Contact → Account** lets you change your password, sign out, or delete your account. Deleting removes your username and every message you sent, for good. District has no way to email you, so a forgotten password can only be reset by the owner.'),
+        docP('To stop robots, there is a limit of a few messages per person per hour, and a limit for the whole site per day.'),
         docCall('tip', 'Don’t put a password or anything private in a message. For something private, use the email on the **Find us online** tab.'),
         docH2('If you run District yourself'),
-        docP('You are the owner. Set `ADMIN_USERS` and `ADMIN_SETUP_CODE` in the `.env` file, restart, then create your account with the setup code. An **Inbox** tab appears on the Contact page, where you can read, answer, close and delete messages, and see and remove accounts. A gold **Owner** badge shows on the Account tab, on the Account page and next to your name when you send a message, so you always know you are signed in as the owner. The steps are in the guide that comes with District (GUIDE.md, Part 6).')
+        docP('The form sends email once you give District a mail account to send from. Add the `SMTP_` lines to your `.env` file and restart, then run `npm run contact-test` to send yourself a test email. The steps are in the guide that comes with District (GUIDE.md, Part 6). Until then, the form opens the visitor’s own email app instead, so it never just does nothing.')
       ] },
     { id: 'keys', g: 'Reference', t: 'Keyboard shortcuts', icon: 'i-keyboard',
       lede: 'Every keyboard shortcut in one place.',
