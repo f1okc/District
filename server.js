@@ -5,7 +5,7 @@
     1. Serves the website (the files in /public).
     2. Serves the Scramjet, Ultraviolet and bare-mux files straight from node_modules.
     3. Runs the Wisp tunnel at /wisp/. Scramjet and Ultraviolet send all page traffic through it.
-    4. Answers /api/* (status, AI chat).
+    4. Answers /api/* (status, AI chat, music through yt-dlp).
 
   License: AGPL-3.0-only (Scramjet and its transports are AGPL, so this site is too).
 */
@@ -75,6 +75,8 @@ await app.register(fastifyStatic, { root: PUBLIC, prefix: '/', maxAge: 0 });
 
 /* ---------- API ---------- */
 const env = (k) => (process.env[k] || '').trim();
+const { registerMusic } = await import('./server/music.js');
+const music = registerMusic(app, { env, root: ROOT });
 app.get('/api/status', async () => ({
   ok: true,
   name: 'District',
@@ -82,12 +84,12 @@ app.get('/api/status', async () => ({
     scramjet: true,
     ultraviolet: true
   },
-  ai: { groq: !!env('GROQ_API_KEY'), gemini: !!env('GEMINI_API_KEY'), openrouter: !!env('OPENROUTER_API_KEY') }
+  ai: { groq: !!env('GROQ_API_KEY'), gemini: !!env('GEMINI_API_KEY'), openrouter: !!env('OPENROUTER_API_KEY') },
+  music: await music.status()
 }));
 
 const { registerAI } = await import('./server/ai.js');
 registerAI(app, { env });
-
 
 
 app.setNotFoundHandler((req, reply) => {
@@ -109,3 +111,6 @@ try {
   process.exit(1);
 }
 console.log(`\n  District is running.\n  Open this in your browser:  http://localhost:${PORT}\n`);
+music.status().then((m) => {
+  console.log(m.ytdlp ? `  Music: yt-dlp ${m.version} is ready.\n` : '  Music: yt-dlp is not installed yet, so the YouTube Music source is off.\n         To turn it on, stop this (Ctrl+C), then run:  npm run music:install\n');
+}).catch(() => {});

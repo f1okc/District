@@ -9,6 +9,7 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "check": "node scripts/check.mjs",
+    "music:install": "node scripts/get-ytdlp.mjs",
     "games:scratch": "node scripts/scratch-index.mjs",
     "postinstall": "node scripts/build-sapphire.mjs"
   },

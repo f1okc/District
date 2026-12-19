@@ -50,6 +50,7 @@ Want AI chat with your own key? Copy `.env.example` to `.env`, fill in the keys 
 | **Word Guess dictionary** | Guesses are checked against about 12,600 five-letter English words, and answers come from about 2,200 common ones. |
 | **Study Page First** | Optional (off by default). New tabs open an original, made-up study page first, and District loads by itself one second later. Turn on **Require an Input** if you want to triple-click its heading or type `district` instead. |
 | **Tab Disguise** | Changes the browser tab's name and icon together (presets use plain symbols on color tiles, not real logos, or your own name and image). |
+| **YouTube Music source (yt-dlp)** | The main music source once you run `npm run music:install`. The server uses [yt-dlp](https://github.com/yt-dlp/yt-dlp) to search YouTube Music and stream a song's audio (with seeking) to the Music page. It is the default when it is installed and you haven't picked a source, shows an **On YouTube Music** list under search results, and falls back to Piped with a short message when YouTube says no. See GUIDE.md, Part 6. |
 | **Audius music source** | An optional third source on the Music page and in Settings → Music (never the default). It adds a Trending row and an On Audius search list, plays through the proxy, and falls back to Piped for songs Audius doesn't have. |
 | **+ button on the search bar** | Add up to four pictures for District AI (when a model that can read images is available) and pick the AI model. |
 
@@ -95,7 +96,7 @@ scripts/scratch-index.mjs   "npm run games:scratch": rebuilds the Scratch Views 
 
 - **nimbus-api is not included.** It creates throwaway accounts to get around a streaming site's free-trial limits.
 - **goose.ai is not included.** It copies a Chrome browser's network fingerprint to get past DuckDuckGo's bot protection. AI chat here uses the official free APIs instead.
-- **No YouTube audio downloading.** The music project you linked pulls audio from YouTube with yt-dlp and stores it, so it was not copied. The Music page uses iTunes for the catalog and Piped or Invidious for playback. Audius is the one extra source, and it is optional.
+- **Music is streamed, never saved.** The music project you linked (x8rr/music) keeps downloaded YouTube audio on disk and also uses Tidal API credentials baked into its code and third-party mirror servers that relay Tidal streams. District copies none of that. It uses the same tool, yt-dlp, but only to look a song up and stream it to the listener while it plays: nothing is stored, and there are no embedded accounts or mirrors. Without yt-dlp the Music page uses iTunes for the catalog and Piped or Invidious for playback, and Audius is an optional extra.
 
 ## Good to know
 
@@ -105,6 +106,7 @@ scripts/scratch-index.mjs   "npm run games:scratch": rebuilds the Scratch Views 
 - **Your own AI sources keep their key in the browser.** A key you type in Settings is saved in this browser's storage and only sent to the service it belongs to. A service on the internet is reached through the District tunnel. A service on your own computer, like Ollama, is reached straight from the browser and has to allow it (for Ollama, set `OLLAMA_ORIGINS`).
 - **The Contact form doesn't send anything itself.** It opens the visitor's own email app with the message filled in, so District never sees or keeps it. The address it writes to is the one in the Contact page's "Find us online" list.
 - **This server is a proxy.** Anyone who can open your site can send web traffic through it. On your own computer that is only you. If you put it online, think about who can find it, and check that your host allows proxy sites. Some hosts do not, and they may suspend the site.
+- **yt-dlp music uses your server.** Each song asks your server's internet connection and processor for help, and anyone who can open your site can ask. There is a per-visitor limit (`MUSIC_RATE_LIMIT` in `.env`), and `YT_DLP_MAX_JOBS` caps how many yt-dlp runs happen at once.
 - **Your AI keys use your free quota.** If the site is public, other people can use it. There is a small per-visitor limit (`AI_RATE_LIMIT` in `.env`), but keep the link to people you trust.
 - **Pages opened through the proxy share District's address.** That is how the proxy works. AI keys you type into Settings are stored in the browser and a page on the same address could read them. Keep keys in `.env` on the server when you can.
 - **Scratch games need their own storage.** They run in a frame that is allowed to use District's browser storage, because the Scratch player will not start without it.
@@ -120,6 +122,7 @@ District is released under the **GNU AGPL v3** (see [LICENSE](LICENSE)). That ma
 | [Ultraviolet](https://github.com/titaniumnetwork-dev/Ultraviolet) | AGPL-3.0 (its LICENSE file) |
 | [Wisp (wisp-js)](https://github.com/MercuryWorkshop/wisp-js) | LGPL-3.0 |
 | libcurl transport | AGPL-3.0 |
+| [yt-dlp](https://github.com/yt-dlp/yt-dlp) (downloaded by `npm run music:install`, not part of this repository) | Unlicense (public domain) |
 | [bare-mux](https://github.com/MercuryWorkshop/bare-mux) | MIT |
 | [Sapphire](https://github.com/x8rr/sapphire) (`@x8r/sapphire`) | none given |
 | [esbuild](https://esbuild.github.io) (builds Sapphire) | MIT |

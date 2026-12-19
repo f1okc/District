@@ -8,7 +8,7 @@ function muBuild() {
   el.muQ.addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(muSearchGo, 320); });
   el.muQ.addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(qt); muSearchGo(); } });
   el.muBack.addEventListener('click', () => { const p = muStack.pop(); if (p) { muCur = p; muRender(); } });
-  el.muEng.replaceChildren(...MU_ENGINES.map(([k, n]) => { const b = mk('button', 'mu-seg'); b.type = 'button'; b.textContent = n; b.dataset.k = k; b.title = k === 'ytm' ? 'Plays through the YouTube player' : k === 'audius' ? 'Independent artists from Audius (songs it does not have play through Piped)' : 'Plays audio streams directly'; b.addEventListener('click', () => { mpSwitch(k); muPaintBar(); }); return b; }));
+  el.muEng.replaceChildren(...MU_ENGINES.map(([k, n]) => { const b = mk('button', 'mu-seg'); b.type = 'button'; b.textContent = n; b.dataset.k = k; b.title = k === 'ytdlp' ? 'Plays songs from YouTube Music through yt-dlp on this District server' : k === 'ytm' ? 'Plays through the YouTube player' : k === 'audius' ? 'Independent artists from Audius (songs it does not have play through Piped)' : 'Plays audio streams directly'; b.addEventListener('click', () => { mpSwitch(k); muPaintBar(); }); return b; }));
   el.muNewlist.addEventListener('click', async () => { const n = await muAskName('New playlist', '', 'Create'); if (n) { const L = { id: 'p' + Date.now().toString(36), name: n, tracks: [] }; muPl.push(L); muSave('lists', muPl); muPaintLists(); muGo({ v: 'list', id: L.id }); } });
   el.muPlay.addEventListener('click', mpToggle); el.muPrev.addEventListener('click', mpPrev); el.muNext.addEventListener('click', () => mpNext(false));
   el.muShuf.addEventListener('click', () => { mp.shuffle = !mp.shuffle; muSave('shuffle', mp.shuffle); muPaintBar(); });
@@ -169,8 +169,13 @@ function muRender() {
       if ((muFilter === 'all' || muFilter === 'songs') && songs.length) parts.push(muSec('Songs', muRows(muFilter === 'all' ? songs.slice(0, 20) : songs)));
       if ((muFilter === 'all' || muFilter === 'artists') && artists.length) parts.push(muSec('Artists', muShelf(artists.map(x => muCard({ title: x.artistName, sub: x.primaryGenreName || 'Artist', round: true, name: x.artistName, img: (albums.find(y => y.artistName === x.artistName) || {}).artworkUrl100 ? art600(albums.find(y => y.artistName === x.artistName).artworkUrl100) : '', go: () => muGo({ v: 'artist', id: x.artistId, name: x.artistName }) })))));
       if ((muFilter === 'all' || muFilter === 'albums') && albums.length) parts.push(muSec('Albums', muShelf(albums.map(x => muCard({ title: x.collectionName, sub: x.artistName + (x.releaseDate ? ' · ' + x.releaseDate.slice(0, 4) : ''), img: art600(x.artworkUrl100), go: () => muGo({ v: 'album', id: x.collectionId }) })))));
-      if (parts.length < 3 && mp.pref !== 'audius') parts.push(muEmpty('No results', 'Check the spelling or try another search.'));
+      const more = mp.pref === 'audius' || (mp.pref === 'ytdlp' && muYt.ok), nada = () => { if (tok === muTok && parts.length < 3) box.append(muEmpty('No results', 'Check the spelling or try another search.')); };
+      if (parts.length < 3 && !more) parts.push(muEmpty('No results', 'Check the spelling or try another search.'));
       fill(...parts);
+      if (mp.pref === 'ytdlp' && muYt.ok && (muFilter === 'all' || muFilter === 'songs')) ytdApi('/api/music/search?limit=12&q=' + enc(v.q)).then(d => {
+        if (tok !== muTok) return; const list = (d.items || []).map(ytTrack);
+        if (list.length) { box.append(muSec('On YouTube Music', muRows(list))); muPaintRows(); } else nada();
+      }).catch(e => { if (tok !== muTok) return; if (parts.length < 3) nada(); else toast(e.code && e.code !== 'failed' ? e.message : 'YouTube Music didn’t answer, so only iTunes results are shown.'); });
       if (mp.pref === 'audius' && (muFilter === 'all' || muFilter === 'songs')) fjson(AUDIUS + '/tracks/search?' + AUD_APP + '&limit=12&query=' + enc(v.q)).then(d => {
         if (tok !== muTok) return; const list = (d.data || []).filter(x => x.id && x.title && x.is_streamable !== false).map(audTrack);
         if (list.length) { box.append(muSec('On Audius', muRows(list))); muPaintRows(); }
@@ -248,7 +253,7 @@ function muPaintBar() {
   el.muLike.setAttribute('aria-pressed', !!t && muIsLiked(t)); el.muLike.disabled = !t;
   el.muShuf.setAttribute('aria-pressed', mp.shuffle); el.muRep.setAttribute('aria-pressed', mp.repeat > 0); el.muRep.querySelector('use').setAttribute('href', mp.repeat === 2 ? '#i-repeat-1' : '#i-repeat'); luSym('repeat-1');
   el.muVol.value = Math.round(mp.vol * 100); el.muVol.style.setProperty('--p', el.muVol.value + '%'); el.muMute.querySelector('use').setAttribute('href', mp.vol === 0 ? '#i-volume-x' : mp.vol < .5 ? '#i-volume-1' : '#i-volume-2'); luSym('volume-x'); luSym('volume-1');
-  el.muEng.querySelectorAll('.mu-seg').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === mp.pref));
+  el.muEng.querySelectorAll('.mu-seg').forEach(b => { b.setAttribute('aria-pressed', b.dataset.k === mp.pref); b.classList.toggle('off', b.dataset.k === 'ytdlp' && muYt.known && !muYt.ok); });
   el.muBar.classList.toggle('playing', mp.playing); muTintNow();
   muPaintRows(); mpTick(); if (muPanel === 'queue') paintQueue();
 }

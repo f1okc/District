@@ -123,6 +123,8 @@ Go through these in order. Each one tests a different piece.
 | 30 | **Games → District Games** | The same header, genre chips, Popular row and cover cards (with initials) as the web games page. |
 | 31 | **Games → District Games → Word Guess**, type `zzzzz` and press Enter | It says that word isn't in the word list and doesn't use up a try. |
 | 32 | **Settings → Experiments → Light or Dark Mode → Light** | District turns light. It is no longer in the ⋮ menu. |
+| 33 | Stop District, run `cd ~/District && npm run music:install`, then `npm start` | The text it prints includes **Music: yt-dlp ... is ready.** |
+| 34 | **Music**, check that the **yt-dlp** button is lit, search for a song and click it | The song plays. Drag the progress bar and it jumps there. Under the results there is an **On YouTube Music** list. |
 
 If a site won't load in one engine, try another. Different engines work on different sites. That is the whole point of having three.
 
@@ -201,6 +203,44 @@ Scramjet and Ultraviolet need a secure connection (`https://`) or `localhost`. H
 
 ---
 
+## Part 6: Turn on the YouTube Music source (optional, but it makes Music much better)
+
+The Music page can play songs from YouTube Music using a free program called **yt-dlp**. District runs it on your own computer, finds the song, and plays it in the page. Without yt-dlp, Music still works, but only through free public servers (Piped) that are slow or down a lot.
+
+Do this once:
+
+1. If District is running, click the Terminal and press **Ctrl + C** to stop it.
+2. Copy and paste this, then press Enter. It downloads yt-dlp (about 40 MB), checks that the file is genuine, and puts it in the `bin` folder.
+
+```
+cd ~/District && npm run music:install
+```
+
+3. Start District again:
+
+```
+npm start
+```
+
+4. Look at the text it prints. You want to see **Music: yt-dlp 20XX.XX.XX is ready.**
+5. Open **Music**. The **yt-dlp** button at the bottom is lit. Search for a song and click it. The first song can take 5 to 10 seconds. After that it is quicker.
+
+**Keep it fresh.** YouTube changes often, and an old yt-dlp is the number one reason songs stop playing. When that happens, stop District, run the same `npm run music:install` again, and start it again.
+
+**If it says YouTube wants proof you're not a robot.** That is YouTube blocking your internet address for a while. Wait a bit and try again. If it keeps happening, you can give yt-dlp a `cookies.txt` file from a **spare** Google account (never your main one, because anything with that file can act as that account), save it as `~/District/cookies.txt`, and add this line to `.env`:
+
+```
+echo 'YT_DLP_COOKIES=/home/YOURNAME/District/cookies.txt' >> .env
+```
+
+(Replace `YOURNAME` with the name shown when you type `whoami`.) Then stop and start District again.
+
+**If you put District online.** YouTube blocks most hosting companies' internet addresses, so yt-dlp often does not work on a free host. It works best on your own computer. On a host that does allow it, add `&& npm run music:install` to the build command (so it reads `npm install && npm run music:install`).
+
+**What it does and doesn't do.** District only streams a song while you listen, like opening it in a player. It does not save songs. YouTube's rules limit using its videos outside its own apps, so keep this for your own listening and don't run a public music site on it.
+
+---
+
 ## Plan B: GitHub Codespaces (no Linux needed)
 
 Codespaces gives you the same Terminal, in a browser tab.
@@ -234,4 +274,6 @@ Scramjet and Ultraviolet work this way.
 | "The extension engine is not installed" | Run `npm install` again, or `node scripts/build-sapphire.mjs`. |
 | An extension installs but does nothing | Extensions only work in pages opened with the **Scramjet** engine, and only in tabs opened after you installed it. Try a new tab. |
 | After an update, a proxy stopped working | Proxy projects change fast. Try the other engines, and look for new versions with `npm update`. |
+| Music says yt-dlp isn't installed | Stop District (Ctrl + C), run `cd ~/District && npm run music:install`, then `npm start`. |
+| Songs stopped playing from yt-dlp | Update it: stop District, run `cd ~/District && npm run music:install`, then `npm start`. If the message mentions a robot check, see Part 6. |
 | You want to check your setup | Run `npm run check`. It lists anything that needs fixing. |

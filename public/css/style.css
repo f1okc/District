@@ -720,6 +720,7 @@ svg.crown{position:absolute;left:-.1em;top:-.34em;width:.4em;height:.4em;transfo
 .mu-eng{display:flex;margin-left:auto;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
 .mu-seg{height:32px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--muted);font-size:.84rem;font-weight:600;white-space:nowrap}
 .mu-seg[aria-pressed=true]{background:var(--on);color:var(--text)}
+.mu-seg.off{opacity:.5}
 .mu-view{flex:1;min-height:0;overflow-y:auto;padding:6px 24px 28px}
 .mu-view.in>*{animation:rise .4s var(--ease) backwards}
 .mu-head h1{margin:10px 0 4px;font-size:clamp(1.6rem,4cqw,2.4rem);letter-spacing:-.02em}

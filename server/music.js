@@ -1,0 +1,315 @@
+/*
+  Music from YouTube Music, played through yt-dlp.
+
+  yt-dlp is a free program (public domain, "Unlicense") that knows how to find a song on YouTube / YouTube Music
+  and work out where its audio lives. District asks it on the server, then hands the sound to your browser, so the
+  Music page does not depend on free public "Piped" or "Invidious" servers that come and go.
+  The idea (and the yt-dlp approach) follows x8rr's music API: https://github.com/x8rr/music. The code here is District's own.
+
+    GET /api/music/search?q=...&limit=10   -> { items: [{ id, title, artist, dur, art }] }   (songs first, then any video)
+    GET /api/music/stream?id=<video id>    -> the audio itself. It understands "Range" requests, so seeking works.
+
+  Setting it up (see GUIDE.md, Part 6):   npm run music:install      (downloads yt-dlp into the "bin" folder)
+  Everything else is optional and lives in .env (see .env.example):
+    YT_DLP_PATH            where yt-dlp is, if it is somewhere unusual
+    YT_DLP_COOKIES         a cookies.txt file, for when YouTube says "confirm you're not a bot"
+    YT_DLP_ARGS            extra yt-dlp options, separated by spaces (for example:  --proxy http://127.0.0.1:8080)
+    YT_DLP_CLIENTS         YouTube "player" clients to try, in order (default: default,web_safari,mweb,tv)
+    YT_DLP_MAX_JOBS        how many yt-dlp runs at once (default 2; each one uses about 75 MB of memory)
+    YT_DLP_PARK_MS         pause after repeated bot checks (default 300000 = 5 minutes)
+    YTM_BASE               the YouTube Music address (default https://music.youtube.com)
+    MUSIC_RATE_LIMIT       songs/searches per visitor per 10 minutes (default 150)
+
+  Only a plain 11-character YouTube video id ever reaches yt-dlp, and the audio address it returns is used only by the server.
+*/
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const ID_RE = /^[A-Za-z0-9_-]{11}$/;
+const NEEDS_JS = '2025.11.12';                 // from this yt-dlp version on, YouTube needs a JavaScript runtime (we lend it Node)
+const CHUNK = 10 * 1024 * 1024;                // YouTube slows big un-ranged downloads, so the audio is fetched in 10 MB pieces
+const THUMB = /^https:\/\/[a-z0-9.-]+\.(ytimg\.com|googleusercontent\.com|ggpht\.com)\//i;
+const FORMAT = 'bestaudio[ext=m4a][protocol=https]/bestaudio[protocol=https]/bestaudio';
+
+const fail = (code, message, http = 502) => Object.assign(new Error(message), { code, http });
+const MSG = {
+  missing: 'yt-dlp isn’t installed on this server yet. In the District folder run “npm run music:install”, then restart the site.',
+  blocked: 'YouTube is asking this server to prove it isn’t a robot. This usually passes after a while. If it keeps happening, see Docs → Music.',
+  parked: 'YouTube blocked this server a few times in a row, so music from yt-dlp is paused for a few minutes.',
+  unavailable: 'YouTube says this one can’t be played.',
+  outdated: 'yt-dlp can’t get past YouTube’s latest checks. Update it with “npm run music:install”.',
+  failed: 'yt-dlp couldn’t get this song.',
+  busy: 'The music engine is busy. Try again in a moment.',
+  limit: 'That is a lot of songs very quickly. Wait a minute and try again.'
+};
+const HTTP = { missing: 503, blocked: 503, parked: 503, unavailable: 404, outdated: 502, failed: 502, busy: 503, limit: 429 };
+const oops = (code) => fail(code, MSG[code], HTTP[code]);
+
+/* Turns yt-dlp's complaint into one of the plain messages above. */
+function explain(text) {
+  const t = String(text || '');
+  if (/age[- ]restricted|confirm your age|inappropriate for some users/i.test(t)) return oops('unavailable');
+  if (/video unavailable|private video|has been removed|no longer available|not available in your country|blocked it in your country|this video is not available|copyright|members-only|premiere/i.test(t)) return oops('unavailable');
+  if (/not a bot|sign in to confirm|HTTP Error 429|Too Many Requests|captcha/i.test(t)) return oops('blocked');
+  if (/JavaScript runtime|n challenge|signature solving|requested format is not available|No video formats|unable to extract|\bnsig\b/i.test(t)) return oops('outdated');
+  return oops('failed');
+}
+const firstError = (text) => { const l = String(text || '').split('\n').find((x) => /ERROR/i.test(x)) || String(text || '').trim().split('\n')[0] || ''; return l.replace(/\s+/g, ' ').slice(0, 220); };
+
+/* Runs a program and gives back what it printed. Never goes through a shell. */
+function run(bin, args, { timeout = 30000, max = 12_000_000 } = {}) {
+  return new Promise((resolve) => {
+    let out = '', err = '', done = false, size = 0, child;
+    const end = (code, extra = {}) => { if (done) return; done = true; clearTimeout(tm); resolve({ code, out, err, ...extra }); };
+    const stop = () => { try { child.kill('SIGTERM'); } catch { /* already gone */ } setTimeout(() => { try { child.kill('SIGKILL'); } catch { /* already gone */ } }, 2000).unref(); };   // the stand-alone yt-dlp passes SIGTERM on to its inner program
+    const tm = setTimeout(() => { stop(); end(-1, { timedOut: true }); }, timeout);
+    try { child = spawn(bin, args, { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true }); } catch (e) { end(-1, { spawnError: e.message }); return; }
+    child.stdout.setEncoding('utf8'); child.stderr.setEncoding('utf8');
+    child.stdout.on('data', (d) => { size += d.length; if (size > max) { stop(); end(-1, { tooBig: true }); return; } out += d; });
+    child.stderr.on('data', (d) => { if (err.length < 30000) err += d; });
+    child.on('error', (e) => end(-1, { spawnError: e.message }));
+    child.on('close', (code) => end(code));
+  });
+}
+
+/* A small waiting line, so a burst of songs can't start dozens of yt-dlp programs at once. */
+function gate(max, maxQueue) {
+  let active = 0; const queue = [];
+  const next = () => { while (active < max && queue.length) { active++; const { fn, res, rej } = queue.shift(); fn().then(res, rej).finally(() => { active--; next(); }); } };
+  return { run: (fn) => new Promise((res, rej) => { if (queue.length >= maxQueue) { rej(oops('busy')); return; } queue.push({ fn, res, rej }); next(); }) };
+}
+
+const versionAtLeast = (v, min) => {
+  const a = String(v).split('.').map((x) => parseInt(x, 10) || 0), b = min.split('.').map(Number);
+  for (let i = 0; i < b.length; i++) { if ((a[i] || 0) !== b[i]) return (a[i] || 0) > b[i]; }
+  return true;
+};
+
+export function registerMusic(app, { env, root }) {
+  const exe = process.platform === 'win32' ? 'yt-dlp.exe' : 'yt-dlp';
+  const state = { bin: '', version: '', at: 0, p: null };
+  const ytBase = () => { const b = env('YTM_BASE').replace(/\/+$/, ''); return /^https?:\/\//i.test(b) ? b : 'https://music.youtube.com'; };
+  const clients = (env('YT_DLP_CLIENTS') || 'default,web_safari,mweb,tv').split(',').map((s) => s.trim()).filter((s) => /^[a-z_]+$/.test(s));
+  const PARK_MS = Number(env('YT_DLP_PARK_MS')) || 300000;
+  const jobs = gate(Math.max(1, Math.min(8, Number(env('YT_DLP_MAX_JOBS')) || 2)), 24);
+
+  /* ---- finding yt-dlp ---- */
+  const places = () => {
+    const list = [];
+    if (env('YT_DLP_PATH')) list.push(env('YT_DLP_PATH'));
+    list.push(path.join(root, 'bin', exe));
+    for (const d of (process.env.PATH || '').split(path.delimiter)) if (d) list.push(path.join(d, exe));
+    list.push('/usr/local/bin/yt-dlp', '/usr/bin/yt-dlp', path.join(os.homedir(), '.local', 'bin', 'yt-dlp'));
+    return [...new Set(list)].filter((p) => { try { fs.accessSync(p, fs.constants.X_OK); return fs.statSync(p).isFile(); } catch { return false; } });
+  };
+  async function detect() {
+    state.bin = ''; state.version = '';
+    for (const p of places()) {
+      const r = await run(p, ['--version'], { timeout: 30000 });   // the stand-alone build unpacks itself first, which can take a few seconds
+      const v = r.out.trim().split(/\s+/)[0] || '';
+      if (r.code === 0 && /^\d{4}\.\d{1,2}\.\d{1,2}/.test(v)) { state.bin = p; state.version = v; return; }
+    }
+  }
+  /* Looks again every 10 minutes when it is there, and every 15 seconds when it is not (so installing it later just works). */
+  async function status() {
+    const age = Date.now() - state.at;
+    if (!state.p && (!state.at || age > (state.bin ? 600_000 : 15_000))) state.p = detect().catch(() => {}).finally(() => { state.at = Date.now(); state.p = null; });
+    if (state.p) await state.p;
+    return { ytdlp: !!state.bin, version: state.version };
+  }
+
+  /* ---- what we hand to yt-dlp every time ---- */
+  const baseArgs = () => {
+    const a = ['--ignore-config', '--no-warnings', '--no-playlist', '--socket-timeout', '20'];
+    if (versionAtLeast(state.version, NEEDS_JS)) a.push('--js-runtimes', 'node:' + process.execPath);
+    const cache = path.join(root, 'data', 'yt-dlp-cache');
+    try { fs.mkdirSync(cache, { recursive: true }); a.push('--cache-dir', cache); } catch { /* use yt-dlp's own folder */ }
+    const cookies = env('YT_DLP_COOKIES');
+    if (cookies && fs.existsSync(cookies)) a.push('--cookies', cookies);
+    const extra = env('YT_DLP_ARGS'); if (extra) a.push(...extra.split(/\s+/).filter(Boolean));
+    return a;
+  };
+
+  /* ---- a small per-visitor limit ---- */
+  const LIMIT = { per: 10 * 60_000, max: Number(env('MUSIC_RATE_LIMIT')) || 150 };
+  const hits = new Map();
+  function limited(ip) {
+    const now = Date.now(), list = (hits.get(ip) || []).filter((t) => now - t < LIMIT.per);
+    if (list.length >= LIMIT.max) { hits.set(ip, list); return true; }
+    list.push(now); hits.set(ip, list);
+    if (hits.size > 5000) hits.delete(hits.keys().next().value);
+    return false;
+  }
+
+  /* ---- search ---- */
+  const searches = new Map();
+  const thumbOf = (e, id) => {
+    const list = Array.isArray(e.thumbnails) ? e.thumbnails.filter((x) => x && typeof x.url === 'string' && THUMB.test(x.url)) : [];
+    const best = list.slice().sort((a, b) => (b.width || 0) - (a.width || 0))[0];
+    return best ? best.url : `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+  };
+  function toItem(e) {
+    if (!e || typeof e !== 'object') return null;
+    const fromUrl = typeof e.url === 'string' ? (/[?&]v=([A-Za-z0-9_-]{11})/.exec(e.url) || [])[1] : '';
+    const id = ID_RE.test(String(e.id || '')) ? String(e.id) : fromUrl;
+    const title = String(e.track || e.title || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+    if (!id || !title) return null;
+    const names = Array.isArray(e.artists) ? e.artists.map((a) => (typeof a === 'string' ? a : a && a.name)).filter(Boolean) : [];
+    const who = names.length ? names.join(', ') : e.artist || e.creator || e.uploader || e.channel || '';
+    return { id, title, artist: String(who).replace(/\s*-\s*Topic$/i, '').replace(/\s+/g, ' ').trim().slice(0, 100), dur: Math.round(Number(e.duration) || 0), art: thumbOf(e, id) };
+  }
+  async function search(q, limit) {
+    const key = limit + '|' + q.toLowerCase(), hit = searches.get(key);
+    if (hit && hit.until > Date.now()) return hit.items;
+    const st = await status(); if (!st.ytdlp) throw oops('missing');
+    const tries = [
+      [ytBase() + '/search?q=' + encodeURIComponent(q) + '#songs', ['--playlist-end', String(limit)]],   // YouTube Music's "Songs" results
+      ['ytsearch' + limit + ':' + q, []]                                                                // plain YouTube search, if that found nothing
+    ];
+    let last = null;
+    for (const [target, extra] of tries) {
+      const r = await jobs.run(() => run(state.bin, [...baseArgs(), '--flat-playlist', '-J', ...extra, '--', target], { timeout: 35000 }));
+      if (r.code === 0) {
+        let j = null; try { j = JSON.parse(r.out.trim().split('\n').filter((l) => l.startsWith('{')).pop() || ''); } catch { /* no JSON */ }
+        const seen = new Set(), items = ((j && j.entries) || []).map(toItem).filter((x) => x && !seen.has(x.id) && seen.add(x.id)).slice(0, limit);
+        if (items.length) { searches.set(key, { items, until: Date.now() + 600_000 }); if (searches.size > 200) searches.delete(searches.keys().next().value); return items; }
+      } else { last = explain(r.err || r.spawnError || (r.timedOut ? 'timed out' : '')); console.warn('  [music] search: ' + firstError(r.err || r.spawnError || 'timed out')); }
+    }
+    if (last) throw last;
+    return [];
+  }
+
+  /* ---- finding where a song's audio is ---- */
+  const urls = new Map(), pending = new Map(), failed = new Map();
+  let streak = 0, parkedUntil = 0;
+  const pick = (h) => { const o = {}; for (const k of ['User-Agent', 'Accept', 'Accept-Language', 'Origin', 'Referer', 'Sec-Fetch-Mode']) { const v = h && (h[k] || h[k.toLowerCase()]); if (typeof v === 'string' && v.length < 400) o[k] = v; } return o; };
+  function readInfo(out) {
+    let j; try { j = JSON.parse(out.trim().split('\n').filter((l) => l.startsWith('{')).pop() || ''); } catch { return null; }
+    const f = j && (j.url ? j : (j.requested_formats || []).find((x) => x && x.url));
+    if (!f || !/^https?:\/\//i.test(f.url)) return null;
+    if (f.protocol && !/^https?$/i.test(f.protocol)) return null;   // streaming playlists (m3u8) can't be handed over as one file
+    const exp = Number((/[?&]expire=(\d+)/.exec(f.url) || [])[1]) * 1000;
+    const until = Math.min(Date.now() + 30 * 60_000, exp ? exp - 120_000 : Infinity);
+    return { url: f.url, headers: pick(f.http_headers), ext: f.ext || '', size: Number(f.filesize || f.filesize_approx) || 0, until };
+  }
+  async function doResolve(id) {
+    const st = await status(); if (!st.ytdlp) throw oops('missing');
+    const errs = [], deadline = Date.now() + 60_000;
+    for (const client of clients) {
+      if (Date.now() > deadline) break;
+      const args = [...baseArgs(), '-j', '-f', FORMAT, ...(client === 'default' ? [] : ['--extractor-args', 'youtube:player_client=' + client]), '--', ytBase() + '/watch?v=' + id];
+      const r = await run(state.bin, args, { timeout: 45000 });
+      if (r.code === 0) { const info = readInfo(r.out); if (info) { streak = 0; urls.set(id, info); if (urls.size > 300) urls.delete(urls.keys().next().value); return info; } errs.push(oops('failed')); continue; }
+      const why = r.err || r.spawnError || (r.timedOut ? 'timed out' : '');
+      console.warn('  [music] ' + id + ' (' + client + '): ' + firstError(why));
+      const e = explain(why); errs.push(e);
+      if (e.code === 'unavailable') break;                           // no other client will fix a removed video
+    }
+    const e = errs.find((x) => x.code === 'unavailable') || errs.find((x) => x.code === 'blocked') || errs.find((x) => x.code === 'outdated') || errs[0] || oops('failed');
+    if (e.code === 'blocked' && ++streak >= 4) { parkedUntil = Date.now() + PARK_MS; streak = 0; console.warn('  [music] YouTube keeps blocking this server. Pausing yt-dlp for ' + Math.round(PARK_MS / 60000) + ' minutes.'); }
+    failed.set(id, { at: Date.now(), err: e }); if (failed.size > 300) failed.delete(failed.keys().next().value);
+    throw e;
+  }
+  function resolve(id) {
+    const hit = urls.get(id); if (hit && hit.until > Date.now()) return Promise.resolve(hit);
+    const bad = failed.get(id); if (bad && Date.now() - bad.at < 60_000) return Promise.reject(bad.err);
+    if (Date.now() < parkedUntil) return Promise.reject(oops('parked'));
+    if (pending.has(id)) return pending.get(id);
+    const p = jobs.run(() => doResolve(id)).finally(() => pending.delete(id));
+    pending.set(id, p); return p;
+  }
+
+  /* ---- sending the audio, a piece at a time ---- */
+  const fetchPart = (info, start, end, signal) => fetch(info.url, { headers: { ...info.headers, 'Accept-Encoding': 'identity', Range: `bytes=${start}-${end}` }, signal, redirect: 'follow' });
+  const drain = (res, signal) => new Promise((ok, no) => { const off = () => { res.off('drain', y); res.off('close', n); signal.removeEventListener('abort', n); }, y = () => { off(); ok(); }, n = () => { off(); no(new Error('closed')); }; res.once('drain', y); res.once('close', n); signal.addEventListener('abort', n); });
+  const mime = (info, up) => (info.ext === 'm4a' || info.ext === 'mp4' ? 'audio/mp4' : info.ext === 'webm' ? 'audio/webm' : info.ext === 'opus' || info.ext === 'ogg' ? 'audio/ogg' : (up && up.headers.get('content-type')) || 'audio/mpeg');
+  function readRange(h) {
+    if (!h) return null;
+    const m = /^bytes=(\d*)-(\d*)$/.exec(String(h).trim());
+    if (!m || (m[1] === '' && m[2] === '')) return 'bad';
+    if (m[1] !== '' && m[2] !== '' && Number(m[2]) < Number(m[1])) return 'bad';
+    return m[1] === '' ? { suffix: Number(m[2]) } : { start: Number(m[1]), end: m[2] === '' ? Infinity : Number(m[2]) };
+  }
+  const totalOf = (r) => {
+    if (r.status === 206) { const m = /bytes (\d+)-(\d+)\/(\d+|\*)/.exec(r.headers.get('content-range') || ''); return m ? { from: +m[1], total: m[3] === '*' ? 0 : +m[3] } : { from: 0, total: 0 }; }
+    return { from: 0, total: Number(r.headers.get('content-length')) || 0 };
+  };
+
+  app.get('/api/music/search', async (req, reply) => {
+    const q = String((req.query && req.query.q) || '').replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, 120);
+    const limit = Math.max(1, Math.min(25, Number(req.query && req.query.limit) || 10));
+    if (!q) return reply.code(400).send({ error: 'Type something to search for.', code: 'bad_query' });
+    if (limited(req.ip)) { const e = oops('limit'); return reply.code(e.http).send({ error: e.message, code: e.code }); }
+    try { const items = await search(q, limit); reply.header('Cache-Control', 'private, max-age=300'); return { items }; }
+    catch (e) { return reply.code(e.http || 502).send({ error: e.message || MSG.failed, code: e.code || 'failed' }); }
+  });
+
+  app.get('/api/music/stream', async (req, reply) => {
+    const id = String((req.query && req.query.id) || '');
+    if (!ID_RE.test(id)) return reply.code(400).send({ error: 'That is not a song id.', code: 'bad_id' });
+    const range = readRange(req.headers.range);
+    if (range === 'bad') return reply.code(416).send({ error: 'Bad range', code: 'bad_range' });
+    const cached = urls.get(id);
+    if (!(cached && cached.until > Date.now()) && limited(req.ip)) { const e = oops('limit'); return reply.code(e.http).send({ error: e.message, code: e.code }); }
+    let info;
+    try { info = await resolve(id); } catch (e) { return reply.code(e.http || 502).send({ error: e.message || MSG.failed, code: e.code || 'failed' }); }
+
+    const res = reply.raw, ac = new AbortController();
+    res.on('close', () => ac.abort());
+    let start = range ? range.start || 0 : 0, end = range && range.end !== undefined ? range.end : Infinity, first = null, upFrom = 0, total = 0;
+    try {
+      if (range && range.suffix !== undefined) {                       // "the last N bytes": learn the size first
+        const probe = await fetchPart(info, 0, 0, ac.signal); total = totalOf(probe).total; await probe.body?.cancel();
+        if (!total) return reply.code(416).send({ error: 'Cannot seek in this file.', code: 'bad_range' });
+        start = Math.max(0, total - range.suffix); end = total - 1;
+      }
+      for (let attempt = 0; attempt < 2; attempt++) {
+        first = await fetchPart(info, start, Math.min(end, start + CHUNK - 1), ac.signal);
+        if (first.ok) break;
+        await first.body?.cancel();
+        if (first.status === 416) { const cr = first.headers.get('content-range'); if (cr) reply.header('Content-Range', cr); return reply.code(416).send({ error: 'Out of range', code: 'bad_range' }); }
+        if (attempt === 0 && [403, 404, 410].includes(first.status)) { urls.delete(id); info = await resolve(id); continue; }   // the address went stale: ask for a fresh one
+        return reply.code(502).send({ error: 'YouTube would not hand over the audio (' + first.status + ').', code: 'failed' });
+      }
+      ({ from: upFrom, total } = totalOf(first));
+      if (total && start >= total) { await first.body?.cancel(); reply.hijack(); res.writeHead(416, { 'Content-Range': 'bytes */' + total }); res.end(); return; }
+    } catch (e) {
+      if (ac.signal.aborted) return reply;
+      const x = oops('failed'); return reply.code(x.http).send({ error: x.message, code: x.code });
+    }
+
+    const last = total ? Math.min(end, total - 1) : Infinity;
+    const head = { 'Content-Type': mime(info, first), 'Accept-Ranges': 'bytes', 'Cache-Control': 'private, no-cache', 'X-Content-Type-Options': 'nosniff' };
+    if (total) { head['Content-Length'] = String(last - start + 1); if (range) head['Content-Range'] = `bytes ${start}-${last}/${total}`; }
+    reply.hijack();
+    res.writeHead(range && total ? 206 : 200, head);
+    if (req.method === 'HEAD') { await first.body?.cancel(); res.end(); return; }
+
+    let pos = start, cur = first, curFrom = upFrom, stalls = 0;
+    try {
+      while (pos <= last) {
+        const before = pos;
+        for await (const piece of cur.body) {
+          let buf = Buffer.from(piece); const from = curFrom; curFrom += buf.length;
+          if (curFrom <= pos) continue;                                     // the server ignored our range: skip what we already sent
+          if (from < pos) buf = buf.subarray(pos - from);
+          if (pos + buf.length - 1 > last) buf = buf.subarray(0, last - pos + 1);
+          if (!res.write(buf)) await drain(res, ac.signal);
+          pos += buf.length;
+          if (pos > last) break;
+        }
+        if (pos > last || !total) break;
+        stalls = pos === before ? stalls + 1 : 0; if (stalls > 1) throw new Error('stalled');
+        cur = await fetchPart(info, pos, Math.min(last, pos + CHUNK - 1), ac.signal);
+        if (!cur.ok) throw new Error('upstream ' + cur.status);
+        curFrom = totalOf(cur).from;
+      }
+      res.end();
+    } catch { res.destroy(); }                                              // the browser notices and asks again from where it got to
+    return reply;
+  });
+
+  return { status };
+}

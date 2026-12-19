@@ -13,6 +13,13 @@ say(major >= 20, `Node.js ${process.versions.node}`, 'Install Node.js 20 or newe
 say(fs.existsSync(path.join(root, 'node_modules', 'fastify')), 'Packages are installed', 'Run:  npm install');
 say(fs.existsSync(path.join(root, 'public', 'index.html')), 'The website files are here', 'Run this from inside the district folder.');
 console.log(`  ${fs.existsSync(path.join(root, '.env')) ? 'OK  ' : 'INFO'}   ${fs.existsSync(path.join(root, '.env')) ? '.env found' : 'No .env file yet. That is fine. Copy .env.example to .env when you want AI keys.'}`);
+{
+  // yt-dlp is optional: it is what plays songs from YouTube Music. Look where the server looks.
+  const exe = process.platform === 'win32' ? 'yt-dlp.exe' : 'yt-dlp';
+  const spots = [process.env.YT_DLP_PATH, path.join(root, 'bin', exe), ...(process.env.PATH || '').split(path.delimiter).filter(Boolean).map((d) => path.join(d, exe)), '/usr/local/bin/yt-dlp', '/usr/bin/yt-dlp'].filter(Boolean);
+  const found = spots.find((p) => { try { return fs.statSync(p).isFile(); } catch { return false; } });
+  console.log(`  ${found ? 'OK  ' : 'INFO'}   ${found ? 'yt-dlp found (YouTube Music source is on)' : 'yt-dlp is not installed, so the YouTube Music source is off. To turn it on run:  npm run music:install'}`);
+}
 say(fs.existsSync(path.join(root, 'public', 'vendor', 'sapphire.js')), 'The browser-extension engine is built', 'Run:  npm install   (or: node scripts/build-sapphire.mjs)');
 
 const free = (port) => new Promise((resolve) => {
