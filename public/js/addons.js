@@ -2,7 +2,7 @@
   Site add-ons: small scripts (JS) and styles (CSS) that run inside the websites you open through District.
 
   They work on pages opened with Scramjet or Ultraviolet, because those pages live on the same address as District,
-  so District is allowed to reach inside them. They can't reach pages opened with Rammerhead or the old Cloudflare proxy.
+  so District is allowed to reach inside them. They can't reach pages opened any other way.
 
   A script can be a normal userscript (the kind with a "// ==UserScript==" header). The header lines @name, @match,
   @include and @exclude are understood, and these helpers are provided: GM_addStyle, GM_getValue, GM_setValue,
@@ -42,7 +42,7 @@ function addonRealUrl(f) {
     const loc = f.contentWindow.location;
     if (f._sj) { const pre = f._sj.prefix; if (loc.pathname.startsWith(pre)) return decodeURIComponent(loc.pathname.slice(pre.length)) + loc.search + loc.hash; }
     if (typeof __uv$config !== 'undefined' && loc.pathname.startsWith(__uv$config.prefix)) return __uv$config.decodeUrl(loc.pathname.slice(__uv$config.prefix.length) + loc.search + loc.hash);
-  } catch { /* a frame we can't see into (Rammerhead, the Cloudflare proxy, or still loading) */ }
+  } catch { /* a frame we can't see into, or still loading */ }
   return '';
 }
 

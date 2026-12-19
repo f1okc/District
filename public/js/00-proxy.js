@@ -2,7 +2,6 @@
   Proxy engines for District.
     scramjet     the newest engine, best on modern sites (needs the District server)
     ultraviolet  the older, widely used engine (needs the District server)
-    rammerhead   a different design that works on some sites the others don't (needs the District server)
 
   Everything here loads on first use, so a visitor who never opens a proxied site downloads none of it.
 
@@ -33,7 +32,7 @@ const DP = (() => {
     .then(r => (r.ok ? r.json() : null)).then(j => (status = j && j.ok ? j : { ok: false })).catch(() => (status = { ok: false })));
 
   const needServer = () => new Error('This needs the District server. Start it with npm start and open the address it prints (see GUIDE.md).');
-  const pick = pref => (pref && pref !== 'auto' ? pref : 'scramjet');
+  const pick = pref => (pref === 'ultraviolet' ? 'ultraviolet' : 'scramjet');   // anything else (including a saved 'rammerhead') means Scramjet
 
   /* The tunnel both Scramjet and Ultraviolet use. */
   const tunnel = once(async () => {
@@ -48,8 +47,7 @@ const DP = (() => {
      tame() runs inside a proxied page and changes that:
        - a link or form that wants a new window opens in the same tab instead
        - Ctrl/Cmd/middle-click, and window.open() from the page's own scripts, open a new District tab
-     The Scramjet and Ultraviolet pages live on District's own address, so District can reach into them.
-     Rammerhead pages are on another port, so they send a message instead (see server/rammerhead.cjs). */
+     The Scramjet and Ultraviolet pages live on District's own address, so District can reach into them. */
   let openHandler = null;   // set by District: (url) => open it in a new District tab
   const wantsNewWindow = (el, doc) => {
     let t = (el.getAttribute('target') || '').toLowerCase();
@@ -83,15 +81,6 @@ const DP = (() => {
       };
     } catch { /* read-only window */ }
   }
-  /* Rammerhead pages tell District to open a tab (the message comes from the Rammerhead origin only). */
-  addEventListener('message', ev => {
-    const d = ev.data; if (!d || d.district !== 'open' || typeof d.url !== 'string' || !openHandler) return;
-    const rh = status && status.engines && status.engines.rammerhead; if (!rh) return;
-    let o; try { o = new URL(ev.origin); } catch { return; }
-    if (o.hostname !== location.hostname || ![rh.port, rh.cross].includes(Number(o.port))) return;
-    if (/^https?:\/\//i.test(d.url)) openHandler(d.url);
-  });
-
   /* Scramjet */
   let controller = null;
   const scramjetInit = once(async () => {
@@ -148,25 +137,6 @@ const DP = (() => {
     f.src = __uv$config.prefix + __uv$config.encodeUrl(url);
   }
 
-  /* Rammerhead keeps one session per browser, so logins stay put */
-  async function rammerheadLoad(f, url) {
-    let saved = ''; try { saved = localStorage.getItem('district.rh') || ''; } catch { /* storage blocked */ }
-    const r = await fetch('/api/rammerhead/session' + (saved ? '?id=' + encodeURIComponent(saved) : ''), { cache: 'no-store' });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.error || 'Rammerhead is not available on this server. Pick another proxy in Settings.');
-    try { localStorage.setItem('district.rh', j.id); } catch { /* storage blocked */ }
-    /* Rammerhead lives on two extra ports. If this browser cannot reach them (a firewall, or a host that only opens one port), say so plainly. */
-    const origin = j.base.replace(/\/+$/, ''), cross = new URL(origin); cross.port = String((status.engines.rammerhead && status.engines.rammerhead.cross) || (Number(j.port) + 1));
-    for (const o of [origin, cross.origin]) {
-      try { await within(fetch(o + '/needpassword', { mode: 'no-cors', cache: 'no-store' }), 6000, 'timeout'); }
-      catch { throw new Error('Your browser cannot reach Rammerhead at ' + o + '. Rammerhead needs ports ' + j.port + ' and ' + (Number(j.port) + 1) + ' to be open on this address. Use Scramjet instead.'); }
-    }
-    /* Rammerhead pages live on another port, so District cannot reach into them. A frame that is not allowed to open pop-ups
-       keeps every page inside this tab; links and Ctrl-click are handled by the script Rammerhead loads (server/rammerhead.cjs). */
-    f.setAttribute('sandbox', 'allow-same-origin allow-scripts allow-forms allow-modals allow-downloads allow-pointer-lock allow-presentation allow-orientation-lock allow-top-navigation-by-user-activation');
-    f.src = j.base.replace(/\/+$/, '') + '/' + j.id + '/' + url;
-  }
-
   /* District's own traffic. A hidden Scramjet frame gives every address a proxied twin that anything on the page can use:
      fetch(), <img>, <audio> and <video> (range requests work, so seeking does too). */
   let svc = null;
@@ -196,17 +166,14 @@ const DP = (() => {
     svcInit().then(() => { if (node._dpTok === tok) node.src = twin(u); }).catch(() => { if (node._dpTok === tok) node.dispatchEvent(new Event('error')); });
   }
 
-  /* Opens `url` in iframe `f` using the engine named by `pref` ('auto', 'scramjet', 'ultraviolet' or 'rammerhead'). */
+  /* Opens `url` in iframe `f` using the engine named by `pref` ('auto', 'scramjet' or 'ultraviolet'). */
   async function load(f, pref, url) {
     await detect();
     const eng = /\.sapphire-extension\.invalid(\/|$)/.test(url.split('/')[2] || '') ? 'scramjet' : pick(pref);   // extension pages only work on Scramjet
     if (!status.ok) throw needServer();
     if (eng === 'scramjet') await scramjetLoad(f, url);
     else if (eng === 'ultraviolet') await uvLoad(f, url);
-    else if (eng === 'rammerhead') {
-      if (!status.engines.rammerhead) throw new Error((status.rammerheadWhy || 'Rammerhead is not running on this server.') + ' Pick another proxy in Settings.');
-      await rammerheadLoad(f, url);
-    } else throw new Error('Unknown proxy: ' + eng);
+    else throw new Error('Unknown proxy: ' + eng);
     return eng;
   }
 

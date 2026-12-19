@@ -10,7 +10,8 @@
     "dev": "node --watch server.js",
     "check": "node scripts/check.mjs",
     "games:scratch": "node scripts/scratch-index.mjs",
-    "postinstall": "node scripts/build-sapphire.mjs"
+    "postinstall": "node scripts/build-sapphire.mjs",
+    "accounts": "node scripts/accounts.mjs"
   },
   "engines": {
     "node": ">=20"
@@ -31,7 +32,6 @@
     "libcurl-transport-bare": "npm:@mercuryworkshop/libcurl-transport@^1.5.2"
   },
   "optionalDependencies": {
-    "dotenv-flow": "^4.1.0",
-    "rammerhead": "^1.2.64"
+    "dotenv-flow": "^4.1.0"
   }
 }

@@ -1,8 +1,8 @@
 /* District Games: small games that run inside District itself (no outside sites, no tunnel).
    The Games page has a switch at the top: Web games (the big libraries) or District Games (this section).
    The game code lives in js/play/*.js and is only loaded the first time you open this section. Each game calls Play.add({...}). */
-const PL_BEST = 'district.pl.best', PL_SECS = 'district.pl.secs', PL_SND = 'district.pl.sound', PL_MODE = 'district.games.mode', PL_STATS = 'district.pl.stats';
-const PLAY_FILES = ['/js/play/arcade.js', '/js/play/puzzle.js', '/js/play/word.js', '/js/play/brain.js', '/js/play/board.js', '/js/play/casual.js'];
+const PL_FAV = 'district.pl.fav', PL_RECENT = 'district.pl.recent', PL_BEST = 'district.pl.best', PL_SECS = 'district.pl.secs', PL_SND = 'district.pl.sound', PL_MODE = 'district.games.mode', PL_STATS = 'district.pl.stats';
+const PLAY_FILES = ['/js/play/arcade.js', '/js/play/puzzle.js', '/js/play/words5.js', '/js/play/word.js', '/js/play/brain.js', '/js/play/board.js', '/js/play/casual.js'];
 const PL_CATS = [['all', 'All'], ['arcade', 'Arcade'], ['puzzle', 'Puzzle'], ['word', 'Word'], ['brain', 'Brain'], ['board', 'Board'], ['casual', 'Casual']];
 
 const Play = (() => {
@@ -131,54 +131,87 @@ const Play = (() => {
     run.api.cleanup(); run = null; if (!keepView && ui) ui.stage.replaceChildren();
   }
 
-  /* ----- the section ----- */
-  let cat = 'all', q = '';
-  function card(g) {
-    const b = mk('button', 'pl-card'), ic = mk('span', 'pl-ic'), t = mk('span', 'pl-ct'), n = mk('b'), s = mk('small'), bs = mk('em');
-    b.type = 'button'; b.style.setProperty('--h', hue(g.id)); luSym(g.icon || 'gamepad-2'); ic.append(svg('i-' + (LUCIDE[g.icon] ? g.icon : 'gamepad-2')));
-    n.textContent = g.name; s.textContent = g.desc; bs.textContent = best[g.id] != null ? 'Best ' + fmtBest(g, best[g.id]) : (PL_CATS.find(c => c[0] === g.cat) || [0, ''])[1];
-    t.append(n, s, bs); b.append(ic, t); b.addEventListener('click', () => open(g.id)); return b;
+  /* ----- the section: the same layout as the Web games page (header, genre chips, rails and cards) ----- */
+  let cat = 'all', q = '', sortBy = 'rnd', recent = store.get(PL_RECENT, []).filter(x => typeof x === 'string'), favs = new Set(store.get(PL_FAV, []));
+  const POPULAR = ['g2048', 'snake', 'wordguess', 'minesweeper', 'mines', 'breakout', 'connect4', 'flap', 'memory', 'hangman', 'tictactoe', 'simon', 'typing', 'reaction'];
+  const initials = n => n.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?';
+  const saveFav = () => store.set(PL_FAV, [...favs]);
+  /* a card that looks like the ones on the Web games page: a coloured cover with the game's initials */
+  function card(g, i, small) {
+    const c = mk('div', 'gcard'), b = mk('button', 'gplay'), img = mk('div', 'gimg nothumb'), ov = mk('div', 'gov'), meta = mk('div', 'gmeta'), n = mk('b'), sm = mk('small'), f = mk('button', 'gfav');
+    c.style.setProperty('--i', small ? 0 : i % 14);
+    b.type = 'button'; b.setAttribute('aria-label', 'Play ' + g.name);
+    img.style.setProperty('--h', hue(g.id)); img.dataset.i = initials(g.name); ov.append(svg('s-play')); img.append(ov);
+    n.textContent = g.name; sm.textContent = best[g.id] != null ? 'Best ' + fmtBest(g, best[g.id]) : (PL_CATS.find(x => x[0] === g.cat) || [0, ''])[1]; meta.append(n, sm); b.append(img, meta);
+    b.addEventListener('click', () => open(g.id));
+    f.type = 'button'; f.setAttribute('aria-label', 'Save ' + g.name + ' to favorites'); f.setAttribute('aria-pressed', favs.has(g.id)); f.append(svg('s-star'));
+    f.addEventListener('click', () => { if (favs.has(g.id)) favs.delete(g.id); else favs.add(g.id); saveFav(); f.setAttribute('aria-pressed', favs.has(g.id)); chipsPaint(); if (cat === 'fav') render(); });
+    c.append(b, f); return c;
+  }
+  const chipsPaint = () => {
+    if (!ui) return;
+    const n = {}; games.forEach(g => { n[g.cat] = (n[g.cat] || 0) + 1; });
+    ui.chips.querySelectorAll('.gchip').forEach(c => { c.setAttribute('aria-pressed', c.dataset.c === cat); const s = c.querySelector('small'); if (s) s.textContent = (c.dataset.c === 'all' ? games.length : c.dataset.c === 'fav' ? favs.size : n[c.dataset.c] || 0).toLocaleString(); });
+  };
+  let shuffled = null, shufN = -1;
+  function view() {
+    let list = games.filter(g => (cat === 'all' || (cat === 'fav' ? favs.has(g.id) : g.cat === cat)) && (!q || (g.name + ' ' + g.desc + ' ' + g.cat).toLowerCase().includes(q)));
+    if (sortBy === 'az') list = list.slice().sort((a, b) => a.name.localeCompare(b.name));
+    else if (sortBy === 'za') list = list.slice().sort((a, b) => b.name.localeCompare(a.name));
+    else { if (!shuffled || shufN !== games.length) { shuffled = new Map(games.map(g => [g, Math.random()])); shufN = games.length; } list = list.slice().sort((a, b) => (shuffled.get(a) || 0) - (shuffled.get(b) || 0)); }
+    return list;
   }
   function render() {
     if (!ui) return;
-    const list = games.filter(g => (cat === 'all' || g.cat === cat) && (!q || (g.name + ' ' + g.desc + ' ' + g.cat).toLowerCase().includes(q)));
-    ui.grid.replaceChildren(...list.map(card));
-    ui.empty.hidden = !!list.length;
+    const list = view(), filtered = !!q || cat !== 'all';
+    ui.grid.replaceChildren(...list.map((g, i) => card(g, i)));
+    ui.empty.hidden = !!list.length; ui.empty.textContent = cat === 'fav' && !q ? 'You haven’t saved any mini-games yet. Click the star on a card to save it.' : 'No mini-games match that. Try another search or filter.';
+    ui.gridTitle.textContent = filtered ? list.length.toLocaleString() + ' result' + (list.length === 1 ? '' : 's') : 'All games';
     ui.count.textContent = games.length + ' mini-game' + (games.length === 1 ? '' : 's') + ' · everything runs inside District';
-    ui.chips.querySelectorAll('.gchip').forEach(c => c.setAttribute('aria-pressed', c.dataset.c === cat));
-    const pick = games.length ? games[Math.floor(new Date().getDate() * 7 % games.length)] : null;
-    ui.daily.replaceChildren(); if (pick && cat === 'all' && !q) { const h = mk('div', 'pl-dh'), l = mk('small'), b = mk('b'), p = mk('span'), go = mk('button', 'cta'); l.textContent = 'Today’s pick'; b.textContent = pick.name; p.textContent = pick.desc; go.type = 'button'; go.textContent = 'Play'; go.addEventListener('click', () => open(pick.id)); const ic = mk('span', 'pl-ic'); ic.style.setProperty('--h', hue(pick.id)); ic.append(svg('i-' + (LUCIDE[pick.icon] ? pick.icon : 'gamepad-2'))); const tx = mk('div'); tx.append(l, b, p); h.append(ic, tx, go); ui.daily.append(h); }
+    chipsPaint();
+    const rec = recent.map(id => games.find(g => g.id === id)).filter(Boolean), pop = POPULAR.map(id => games.find(g => g.id === id)).filter(Boolean).filter((g, i, a) => a.indexOf(g) === i);
+    ui.recSec.hidden = filtered || !rec.length; ui.rec.replaceChildren(...rec.map(g => card(g, 0, true)));
+    ui.popSec.hidden = filtered || !pop.length; ui.pop.replaceChildren(...pop.slice(0, 14).map(g => card(g, 0, true)));
   }
   function build(host) {
-    const root = mk('div', 'pl'), list = mk('div', 'pl-list'), play = mk('div', 'pl-play'); play.hidden = true;
-    /* list view */
-    const head = mk('header', 'pl-head'), hd = mk('div'), h1 = mk('h1'), count = mk('p'), tools = mk('div', 'pl-tools'), search = mk('label', 'gm-search'), inp = mk('input');
+    const root = mk('div', 'gm-inner pl'), list = mk('div', 'pl-list');
+    /* list view: the same header, tools and chips as the Web games page */
+    const head = mk('header', 'gm-head'), hd = mk('div'), h1 = mk('h1'), count = mk('p'), tools = mk('div', 'gm-tools'), search = mk('label', 'gm-search'), inp = mk('input'), sortW = mk('div'), rnd = mk('button', 'icon-btn');
     h1.textContent = 'District Games'; hd.append(h1, count);
     inp.type = 'search'; inp.placeholder = 'Search mini-games'; inp.setAttribute('aria-label', 'Search mini-games'); inp.autocomplete = 'off'; search.append(svg('s-search'), inp);
-    tools.append(Play.modeBtn(), search); head.append(hd, tools);
-    const chips = mk('div', 'gm-chips'); chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Categories');
-    PL_CATS.forEach(([id, label]) => { const b = mk('button', 'gchip'); b.type = 'button'; b.dataset.c = id; b.textContent = label; b.addEventListener('click', () => { cat = id; render(); }); chips.append(b); });
-    const daily = mk('div', 'pl-daily'), grid = mk('div', 'pl-grid'), empty = mk('p', 'gm-empty'); empty.textContent = 'No mini-games match that.'; empty.hidden = true;
+    const ws = dropdown({ k: 'plsort', t: 'Sort', o: [['rnd', 'Random'], ['az', 'A to Z'], ['za', 'Z to A']], onPick: v => { sortBy = v; render(); } }); ws.paint(sortBy); sortW.append(ws);
+    rnd.type = 'button'; rnd.setAttribute('aria-label', 'Play a random mini-game'); rnd.title = 'Random game'; rnd.append(svg('s-shuffle'));
+    rnd.addEventListener('click', () => { const L = view(); const pool = L.length ? L : games; if (pool.length) open(pool[Math.floor(Math.random() * pool.length)].id); });
+    tools.append(Play.modeBtn(), search, sortW, rnd); head.append(hd, tools);
+    const chips = mk('div', 'gm-chips'); chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Genres');
+    [...PL_CATS.slice(0, 1), ['fav', '★ Saved'], ...PL_CATS.slice(1)].forEach(([id, label]) => {
+      const b = mk('button', 'gchip'), s = mk('small'); b.type = 'button'; b.dataset.c = id; b.append(label, s); b.addEventListener('click', () => { cat = id; render(); }); chips.append(b);
+    });
+    const sec = (t, id, hidden) => { const s = mk('section', 'gm-sec'), h = mk('h2'), body = mk('div', id === 'grid' ? 'gm-grid' : 'gm-rail'); h.textContent = t; s.hidden = !!hidden; s.append(h, body); return [s, body, h]; };
+    const [recSec, rec] = sec('Continue playing', 'rail', true), [popSec, pop] = sec('Popular', 'rail', true), [gridSec, grid, gridTitle] = sec('All games', 'grid'), empty = mk('p', 'gm-empty');
+    empty.hidden = true; gridSec.append(empty);
     inp.addEventListener('input', () => { q = inp.value.trim().toLowerCase(); render(); });
-    list.append(head, chips, daily, grid, empty);
-    /* play view */
-    const pbar = mk('div', 'pl-bar'), back = mk('button', 'icon-btn'), title = mk('b'), sc = mk('span', 'pl-st'), bst = mk('span', 'pl-st'), status = mk('span', 'pl-stat'), rs = mk('button', 'icon-btn'), snd = mk('button', 'icon-btn'), fs = mk('button', 'icon-btn');
-    back.type = 'button'; back.setAttribute('aria-label', 'Back to District Games'); back.append(svg('s-left')); back.addEventListener('click', leave);
+    list.append(head, chips, recSec, popSec, gridSec);
+    /* play view: the same top bar as a web game, with the mini-game in the space below it */
+    const play = mk('div', 'gm-play pl-play'); play.hidden = true;
+    const pbar = mk('div', 'gm-bar pl-bar'), back = mk('button', 'icon-btn'), ttl = mk('div', 'gm-ttl'), title = mk('b'), sc = mk('span', 'pl-st'), bst = mk('span', 'pl-st'), status = mk('span', 'pl-stat'), rs = mk('button', 'icon-btn'), snd = mk('button', 'icon-btn'), fs = mk('button', 'icon-btn');
+    back.type = 'button'; back.setAttribute('aria-label', 'Back to games'); back.append(svg('s-left')); back.addEventListener('click', leave);
     luSym('rotate-ccw'); luSym('volume-2'); luSym('volume-x'); rs.type = 'button'; rs.setAttribute('aria-label', 'Restart'); rs.title = 'Restart'; rs.append(svg('i-rotate-ccw')); rs.addEventListener('click', () => { if (run) start(run.g); });
     snd.type = 'button'; snd.append(svg(sound ? 'i-volume-2' : 'i-volume-x')); snd.setAttribute('aria-label', 'Sound'); snd.title = 'Sound on or off'; snd.addEventListener('click', () => { sound = !sound; store.set(PL_SND, sound); snd.replaceChildren(svg(sound ? 'i-volume-2' : 'i-volume-x')); });
     fs.type = 'button'; fs.setAttribute('aria-label', 'Full screen'); fs.title = 'Full screen'; fs.append(svg('s-max')); fs.addEventListener('click', () => { (document.fullscreenElement ? document.exitFullscreen() : play.requestFullscreen()).catch(() => {}); });
-    sc.innerHTML = 'Score <b></b>'; bst.innerHTML = 'Best <b></b>';
-    pbar.append(back, title, status, sc, bst, rs, snd, fs);
-    const stage = mk('div', 'pl-root'), help = mk('p', 'pl-help'); play.append(pbar, stage, help);
-    root.append(list, play); host.append(root);
-    ui = { root, list, play, grid, chips, daily, empty, count, stage, help, bar: { title, score: sc.querySelector('b'), best: bst.querySelector('b'), status } };
+    sc.innerHTML = 'Score <b></b>'; bst.innerHTML = 'Best <b></b>'; ttl.append(title);
+    pbar.append(back, ttl, status, sc, bst, rs, snd, fs);
+    const stage = mk('div', 'pl-root'), help = mk('p', 'pl-help'), area = mk('div', 'pl-area'), inner = mk('div', 'pl-inner'); inner.append(stage, help); area.append(inner); play.append(pbar, area);
+    root.append(list); host.append(root); (el.gmPlay.parentNode || host).append(play);
+    ui = { root, list, play, grid, gridTitle, chips, empty, count, rec, recSec, pop, popSec, area, stage, help, bar: { title, score: sc.querySelector('b'), best: bst.querySelector('b'), status } };
     render();
   }
   function open(id) {
     const g = games.find(x => x.id === id); if (!g || !ui) return;
-    ui.list.hidden = true; ui.play.hidden = false; start(g); const sc = el.gmScroll; if (sc) sc.scrollTop = 0;
+    recent = [id, ...recent.filter(x => x !== id)].slice(0, 14); store.set(PL_RECENT, recent);
+    ui.root.hidden = true; ui.play.hidden = false; start(g); ui.area.scrollTop = 0;
   }
-  function leave() { stop(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (ui) { ui.play.hidden = true; ui.list.hidden = false; render(); } }
+  function leave() { stop(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (ui) { ui.play.hidden = true; ui.root.hidden = false; render(); } }
 
   function load() {
     if (!loading) loading = Promise.all(PLAY_FILES.map(f => DP.script(f))).then(() => games.sort((a, b) => PL_CATS.findIndex(c => c[0] === a.cat) - PL_CATS.findIndex(c => c[0] === b.cat) || a.name.localeCompare(b.name))).catch(e => { loading = null; throw e; });

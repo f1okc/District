@@ -24,17 +24,19 @@ function parseDistrict(v) {
 const THEMES = { gray: ['#c9ccd3', '#62666f', '#474a52'], indigo: ['#b9beff', '#4f5cec', '#7c4fe8'], sakura: ['#ffb4d2', '#d6336c', '#e0457f'], ocean: ['#9bdcff', '#0284c7', '#2563eb'], forest: ['#a7f3c0', '#15803d', '#0f766e'], sunset: ['#ffc59a', '#c2410c', '#be123c'], amber: ['#ffd98a', '#b45309', '#c2410c'] };
 const FONTS = { system: 'ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif', humanist: 'Optima,Candara,"Segoe UI",Seravek,"Gill Sans",sans-serif', geometric: '"Avenir Next",Avenir,Montserrat,"Century Gothic",Futura,sans-serif', rounded: 'ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",system-ui,sans-serif', serif: 'Georgia,"Times New Roman",serif', classic: 'Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif', mono: 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace', typewriter: '"Courier New",Courier,"Lucida Console",monospace', casual: '"Comic Sans MS","Chalkboard SE","Marker Felt","Segoe Print",cursive', condensed: '"Arial Narrow","Roboto Condensed","Helvetica Neue Condensed","Franklin Gothic Medium",sans-serif' };
 const SITE_TITLES = { classroom: 'Classroom', docs: 'Untitled document - Google Docs', drive: 'My Drive - Google Drive' };
-const PREF_DEFAULTS = { v: 2, skin: 'district', lightMode: 'dark', serverChecks: true, pageAnim: true, voiceBtn: true, preCloak: false, preCloakPage: 'elements', favCloak: false, favPreset: 'notes', favTitle: '', favIcon: '', aiBtn: 'auto', aiBtnUrl: '', theme: 'gray', font: 'system', bg: 'waves', navScale: '1', tabsBar: true, shortcuts: true, compact: false, incognito: false, siteTitle: 'default', startCloak: false, panic: false, panicKey: '', panicUrl: SAFE_URL, calm: false, noBm: false, aiAnim: true, aiSave: true, aiStats: true, aiEnter: true, closePrev: false, proxyOn: true, proxyEngine: 'auto', ytRegion: 'auto', accent: '', textSize: '1', corner: 'default', tileSize: 'md', searchW: 'md', wmStyle: 'gradient', crown: true, aiModeBtn: true, quickBar: true, tileLabels: true, userName: '', ytHistory: true, ytPlayer: 'direct', splashOn: true, loadAnim: true, musicRecent: true, exp: {}, cloakOn: false, cloakPct: 30, cloakMethod: 'blank', gamesSaves: false, gamesRecent: true, gamesAnim: true };
+const PREF_DEFAULTS = { v: 2, skin: 'district', lightMode: 'dark', serverChecks: true, pageAnim: true, voiceBtn: true, preCloak: false, preCloakAsk: false, preCloakPage: 'elements', favCloak: false, favPreset: 'notes', favTitle: '', favIcon: '', aiBtn: 'auto', aiBtnUrl: '', theme: 'gray', font: 'system', bg: 'waves', navScale: '1', tabsBar: true, shortcuts: true, compact: false, incognito: false, siteTitle: 'default', startCloak: false, panic: false, panicKey: '', panicUrl: SAFE_URL, calm: false, noBm: false, aiAnim: true, aiSave: true, aiStats: true, aiEnter: true, closePrev: false, proxyOn: true, proxyEngine: 'auto', ytRegion: 'auto', accent: '', textSize: '1', corner: 'default', tileSize: 'md', searchW: 'md', wmStyle: 'gradient', crown: true, aiModeBtn: true, quickBar: true, tileLabels: true, userName: '', ytHistory: true, ytPlayer: 'direct', splashOn: true, loadAnim: true, musicRecent: true, exp: {}, cloakOn: false, cloakPct: 30, cloakMethod: 'blank', gamesSaves: false, gamesRecent: true, gamesAnim: true };
 const saved0 = store.get('district.prefs', {});
 if (saved0 && typeof saved0 === 'object' && (!saved0.exp || typeof saved0.exp !== 'object')) saved0.exp = {};
 let prefs = { ...PREF_DEFAULTS, ...(saved0 && typeof saved0 === 'object' ? saved0 : {}) };
 if (prefs.v !== 2) { prefs.theme = 'gray'; prefs.v = 2; }
-if (prefs.proxyEngine === 'worker') prefs.proxyEngine = 'auto';   // the Cloudflare worker proxy is gone
+if (prefs.proxyEngine === 'worker' || prefs.proxyEngine === 'rammerhead') prefs.proxyEngine = 'auto';   // the Cloudflare worker proxy and Rammerhead are gone
 const SCHEMA = {
+  experiments: [
+    { k: 'lightMode', t: 'Light or Dark Mode', d: 'Switch District between its dark look and a light look. Some pages may still look rough in light mode. The start-up screen always stays dark.', type: 'select', o: [['dark', 'Dark (default)'], ['light', 'Light (experimental)']] }
+  ],
   customize: [
     { k: 'engine', t: 'Default Search Engine', d: 'Used when you type a search query into the address bar.', type: 'select', o: Object.entries(ENGINES).map(([k, g]) => [k, g.label]) },
     { k: 'theme', t: 'Site Theme', d: 'Pick an accent color for the whole browser, including the home screen.', type: 'select', o: [['gray', 'Gray (default)'], ['indigo', 'Indigo'], ['sakura', 'Sakura'], ['ocean', 'Ocean'], ['forest', 'Forest'], ['sunset', 'Sunset'], ['amber', 'Amber']] },
-    { k: 'lightMode', t: 'Light or Dark Mode', d: 'Experimental. Switch District between its dark look and a light look. Some pages may still look rough in light mode. The start-up screen always stays dark.', type: 'select', o: [['dark', 'Dark (default)'], ['light', 'Light (experimental)']] },
     { k: 'font', t: 'Font', d: 'Applies across the whole site.', type: 'select', o: [['system', 'Default'], ['humanist', 'Humanist'], ['geometric', 'Geometric'], ['rounded', 'Rounded'], ['serif', 'Serif'], ['classic', 'Classic'], ['mono', 'Monospace'], ['typewriter', 'Typewriter'], ['casual', 'Casual'], ['condensed', 'Condensed']] },
     { k: 'bg', t: 'Background Design', d: 'Customize the start page background.', type: 'select', o: [['waves', 'Waves'], ['glow', 'Glow'], ['aurora', 'Aurora'], ['spotlight', 'Spotlight'], ['horizon', 'Horizon'], ['grid', 'Grid'], ['dots', 'Dots'], ['stripes', 'Stripes'], ['rings', 'Rings'], ['solid', 'Solid']] },
     { k: 'accent', t: 'Custom Accent Color', d: 'Pick any color for buttons and highlights. It overrides the theme. Press Reset to go back to the theme.', type: 'color' },
@@ -63,7 +65,8 @@ const SCHEMA = {
   privacy: [
     { k: 'incognito', t: 'Incognito', d: 'Don’t save the pages you visit or the searches you make to history.', type: 'toggle' },
     { k: 'siteTitle', t: 'Site Title', d: 'Change the browser tab’s title to disguise the site. Tab Disguise above does this and the icon too, and wins when it is on.', type: 'select', o: [['default', 'Default'], ['classroom', 'Google Classroom'], ['docs', 'Google Docs'], ['drive', 'Google Drive']] },
-    { k: 'preCloak', t: 'Study Page First', d: 'Opens a plain study page in this tab before District loads. To get into District, triple-click the page’s big heading, or type the word district. It shows once for each tab. To skip it one time, add ?nodecoy to the address.', type: 'toggle' },
+    { k: 'preCloak', t: 'Study Page First', d: 'Opens a plain study page in this tab first. One second later District loads by itself, so you don’t have to type or click anything. It shows once for each tab. To skip it one time, add ?nodecoy to the address.', type: 'toggle' },
+    { k: 'preCloakAsk', t: 'Require an Input', d: 'Off by default. Turn it on to stay on the study page until you triple-click its big heading, or type the word district.', type: 'toggle' },
     { k: 'preCloakPage', t: 'Study Page', d: 'Which study page opens first. The pages are original and live inside District, so they load without the tunnel.', type: 'select', o: STUDY_PAGES },
     { k: 'favCloak', t: 'Tab Disguise', d: 'Changes this tab’s icon and name. It only changes the tab of the District page itself, not the sites you open in it.', type: 'toggle' },
     { k: 'favPreset', t: 'Tab Look', d: 'The icon and name the tab shows. Pick Custom to use your own name and icon below.', type: 'select', o: TAB_PRESET_OPTS },
@@ -75,7 +78,7 @@ const SCHEMA = {
     { k: 'panicUrl', t: 'Safe Page', d: 'Where the panic key sends you.', type: 'text', ph: SAFE_URL },
     { k: 'serverChecks', t: 'Server Checks', d: 'When District opens, it checks in the background that everything it needs has loaded. If something is wrong, a pop-up tells you what and says a fix is in progress. See the results on the Contact page.', type: 'toggle' },
     { k: 'proxyOn', t: 'Use Proxy for Sites', d: 'Sites you open or type in, and Google and Bing results, load through the proxy so more of them can show inside District. Turn this off only if you want pages to load directly.', type: 'toggle' },
-    { k: 'proxyEngine', t: 'Proxy Engine', d: 'Which proxy opens sites, search results and links. Automatic uses Scramjet, which is the best on modern sites. Ultraviolet is older and its makers have retired it, so some big sites load slowly or break there. Rammerhead needs two extra ports. If a site won’t load, try another engine.', type: 'select', o: [['auto', 'Automatic'], ['scramjet', 'Scramjet'], ['ultraviolet', 'Ultraviolet (older)'], ['rammerhead', 'Rammerhead']] },
+    { k: 'proxyEngine', t: 'Proxy Engine', d: 'Which proxy opens sites, search results and links. Automatic uses Scramjet, which is the best on modern sites. Ultraviolet is older and its makers have retired it, so some big sites load slowly or break there. If a site won’t load, try the other engine.', type: 'select', o: [['auto', 'Automatic'], ['scramjet', 'Scramjet'], ['ultraviolet', 'Ultraviolet (older)']] },
     { k: 'closePrev', t: 'Close Prevention', d: 'Ask “Are you sure you would like to close this tab?” before this District tab is closed or reloaded. Your browser decides the exact wording of its prompt.', type: 'toggle' },
     { k: 'cloakOn', t: 'Text Cloaking', d: 'Swaps letters on District’s own screens for look-alike Unicode characters. The slider sets how many letters change, from some to all. It can’t reach inside websites that load in frames.', type: 'cloak' },
     { k: 'cloakMethod', t: 'Cloak Method', d: 'The window type used by the cloak button and the startup cloak setting.', type: 'select', o: [['blank', 'about:blank'], ['blob', 'Blob URL']] }
@@ -126,7 +129,7 @@ function applyPrefs() {
   { /* light mode: the accent gets darker so it still reads on a light page; the start-up screen keeps the dark values through --acc-d */
     const light = prefs.lightMode === 'light', dk = acc || th[0];
     r.style.setProperty('--acc-d', dk); r.style.setProperty('--acc', light ? (acc ? 'color-mix(in srgb,' + acc + ' 58%,#000)' : th[1]) : dk);
-    r.dataset.mode = light ? 'light' : 'dark'; if (typeof paintMode === 'function') paintMode();
+    r.dataset.mode = light ? 'light' : 'dark';
   }
   r.dataset.skin = skinOk(prefs.skin) ? prefs.skin : 'district';
   r.style.fontSize = (Number(prefs.textSize) || 1) * 100 + '%'; r.dataset.corner = prefs.corner || 'default'; r.dataset.tile = prefs.tileSize || 'md'; r.dataset.sw = prefs.searchW || 'md'; r.dataset.wm = prefs.wmStyle || 'gradient';
@@ -479,7 +482,6 @@ const CREDITS = [
     ['Google and Bing', 'Search results, suggestions and logos belong to Google and Microsoft. Results open through the proxy.', ['Proxied'], 'b-google'],
     ['Scramjet', 'The main proxy engine that opens sites inside District, from Mercury Workshop.', ['AGPL-3.0'], 'b-github'],
     ['Ultraviolet', 'The second proxy engine, from Titanium Network.', ['AGPL-3.0'], 'b-github'],
-    ['Rammerhead', 'The third proxy engine, built on testcafe-hammerhead.', ['MIT'], 'b-github'],
     ['Wisp, libcurl.js and bare-mux', 'The tunnel that carries proxied traffic from the District server to the sites.', ['Open source'], 'b-github'],
     ['Sapphire', 'Runs Chrome extensions inside proxied pages, by x8rr. Installed from npm. It has no license file yet.', ['No license'], 'b-github'],
     ['Fastify', 'The small web server that runs District.', ['MIT'], 'b-github']
@@ -495,6 +497,7 @@ const CREDITS = [
     ['ChiliBowl, FGD, Offline HTML', 'CBGamesdev/chilibowlflash, AmmarSAA/Flash-Games-Directory and CoolDude2349/Offline-HTML-Games-Pack.', ['GitHub'], 'b-github'],
     ['Ruffle', 'The Flash emulator that runs .swf games in the browser.', ['MIT', 'Apache 2.0'], 'i-zap'],
     ['jsDelivr and raw.githack', 'The CDNs that serve game files and the file lists of each library.', ['CDN'], 'b-jsdelivr'],
+    ['SCOWL word lists', 'The English words that Word Guess checks guesses against and picks answers from, by Kevin Atkinson, through the wordlist-english package.', ['Free to use'], 'i-spell-check'],
     ['Game creators', 'Every game belongs to its creators. District only loads them.', ['Not affiliated'], 'i-gamepad-2']
   ] },
   { t: 'AI', i: 'i-sparkles', c: [

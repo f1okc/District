@@ -1,6 +1,7 @@
-/* Shared by the Campus Notes pages. Unlock: triple-click the page heading, or type the word "district" anywhere on the page. */
+/* Shared by the Campus Notes pages. District opens by itself one second after this page shows. If "Require an input" is on in Settings, it waits instead: triple-click the page heading, or type the word "district" anywhere on the page. */
 (function () {
-  function enter() { try { sessionStorage.setItem('district.in', '1'); } catch (e) { /* storage blocked */ } location.replace('/'); }
+  function enter() { var ok = true; try { sessionStorage.setItem('district.in', '1'); } catch (e) { ok = false; /* storage blocked: ?nodecoy stops the page sending us back here */ } location.replace(ok ? '/' : '/?nodecoy'); }
+  try { var pf = JSON.parse(localStorage.getItem('district.prefs') || '{}'); if (pf && pf.preCloak && pf.preCloakAsk !== true) setTimeout(enter, 1000); } catch (e) { /* no saved settings */ }
   var clicks = 0, t = 0, h = document.querySelector('h1');
   if (h) h.addEventListener('click', function () { clearTimeout(t); clicks++; if (clicks >= 3) { enter(); return; } t = setTimeout(function () { clicks = 0; }, 600); });
   var typed = '';

@@ -24,59 +24,43 @@ let ctPrefill = null;
 const CT_KINDS = [['question', 'Question', 'i-circle-help'], ['bug', 'Bug report', 'i-bug'], ['idea', 'Idea', 'i-lightbulb'], ['other', 'Something else', 'i-message-circle']];
 const CT_FAQ = [
   ['A game won’t load', 'Try another source from the source menu at the top of the Games page. Some games only work in one source. If none load, check the Status tab here: it shows if the game library or the tunnel is down.', ['Open Games', 'district:games']],
-  ['A website is blank or won’t open', 'Some sites block proxies. Switch the proxy engine in Settings, under Privacy, and try again. Scramjet is the best first choice. Sites that need you to sign in often work better with Rammerhead.', ['Open Settings', 'district:settings']],
+  ['A website is blank or won’t open', 'Some sites block proxies. Switch the proxy engine in Settings, under Privacy, and try again. Scramjet is the best first choice, and Ultraviolet is the other one to try.', ['Open Settings', 'district:settings']],
   ['How do I add a Chrome extension?', 'Open the Extensions page, search for it, and press Add. You can also drop a .crx or .zip file there. Its button shows up on the toolbar, and you can pin or hide it from the puzzle menu. Some extensions need browser features District doesn’t have and won’t work.', ['Open Extensions', 'district:extensions']],
-  ['Does District keep my data on a server?', 'No. There are no accounts. Your settings, bookmarks and history stay in this browser. The server only passes your requests along. AI keys you type into Settings are saved in this browser only.', null],
+  ['Does District keep my data on a server?', 'Very little. Your settings, bookmarks and history stay in this browser, and the server only passes your requests along. The one exception is the contact form: to send a message you make an account, and the server keeps your username, a scrambled copy of your password, and the messages you send. You can delete all of it on the Contact page, under Account. AI keys you type into Settings are saved in this browser only.', null],
   ['How do I start over?', 'In Settings, open Advanced and press Reset All Settings. It clears everything District saved in this browser and reloads the page. You can run the Welcome Tour again from the same place.', ['Open Settings', 'district:settings']],
   ['Where can I find out how things work?', 'The docs explain every page, shortcut and setting, and they have a search box at the top of the side list.', ['Open the docs', DOCS_URL]]
 ];
-function ctReport(kind, name, from, text, tech) {
-  const label = (CT_KINDS.find(k => k[0] === kind) || CT_KINDS[0])[1];
-  const lines = [text.trim(), ''];
-  if (name) lines.push('From: ' + name);
-  if (from) lines.push('Reply to: ' + from);
-  if (tech) lines.push('', '--- Technical details ---', ...ctTech());
-  return { subject: 'District: ' + label, body: lines.join('\n') };
-}
 function ctTech() {
   const t = (typeof checksSummary === 'function' ? checksSummary() : '') || 'not run yet';
   return ['District: ' + (document.documentElement.dataset.version || 'web'), 'Browser: ' + navigator.userAgent, 'Window: ' + innerWidth + 'x' + innerHeight + ' @' + (devicePixelRatio || 1) + 'x', 'Proxy engine: ' + prefs.proxyEngine, 'Search engine: ' + defEngine, 'Server checks: ' + t];
 }
 function buildContact() {
-  ['send', 'at-sign', 'circle-help', 'activity', 'bug', 'lightbulb', 'message-circle', 'circle-help', 'copy', 'check', 'external-link', 'refresh-cw', 'circle-check', 'circle-x', 'triangle-alert', 'mail', 'github', 'chevron-down'].forEach(luSym);
-  const app = el.ctApp, rail = mk('nav', 'exa-rail'), main = mk('div', 'exa-main'), panels = {}, navs = {};
+  ['send', 'at-sign', 'circle-help', 'activity', 'bug', 'lightbulb', 'message-circle', 'circle-help', 'copy', 'check', 'external-link', 'refresh-cw', 'circle-check', 'circle-x', 'triangle-alert', 'mail', 'github', 'chevron-down', 'inbox', 'user-round', 'users'].forEach(luSym);
+  const app = el.ctApp, rail = mk('nav', 'exa-rail'), main = mk('div', 'exa-main'), panels = {}, navs = {}, hooks = {};
   rail.setAttribute('aria-label', 'Contact sections');
   const h1 = mk('h1'), lead = mk('p', 'exa-lead'); h1.textContent = 'Contact'; lead.textContent = 'Questions, bugs and ideas are welcome. Here is the quickest way to reach the people behind District.'; rail.append(h1, lead);
-  const defs = [['message', 'Send a message', 'i-send'], ['online', 'Find us online', 'i-at-sign'], ['faq', 'Quick answers', 'i-circle-help'], ['status', 'Status and team', 'i-activity']];
-  const pick = id => { Object.entries(navs).forEach(([k, b]) => { b.classList.toggle('on', k === id); b.setAttribute('aria-current', k === id ? 'page' : 'false'); }); Object.entries(panels).forEach(([k, p]) => { p.hidden = k !== id; }); main.scrollTop = 0; if (id === 'status' && typeof checksRender === 'function') checksRender(); };
+  const defs = [['message', 'Send a message', 'i-send'], ['mine', 'Your messages', 'i-inbox'], ['online', 'Find us online', 'i-at-sign'], ['faq', 'Quick answers', 'i-circle-help'], ['status', 'Status and team', 'i-activity'], ['account', 'Account', 'i-user-round'], ['inbox', 'Inbox', 'i-users']];
+  const pick = id => { Object.entries(navs).forEach(([k, b]) => { b.classList.toggle('on', k === id); b.setAttribute('aria-current', k === id ? 'page' : 'false'); }); Object.entries(panels).forEach(([k, p]) => { p.hidden = k !== id; }); main.scrollTop = 0; if (id === 'status' && typeof checksRender === 'function') checksRender(); if (hooks[id]) hooks[id](); };
   defs.forEach(([id, label, ic]) => {
-    const b = mk('button', 'exa-nav'); b.type = 'button'; b.append(svg(ic), label); b.addEventListener('click', () => pick(id)); rail.append(b); navs[id] = b;
+    const b = mk('button', 'exa-nav'), bdg = mk('span', 'ct-badge'); b.type = 'button'; b.dataset.id = id; bdg.hidden = true; b.append(svg(ic), label, bdg); b.addEventListener('click', () => pick(id)); rail.append(b); navs[id] = b;
     const pn = mk('section', 'exa-panel'); pn.hidden = true; panels[id] = pn; main.append(pn);
   });
-  const mail = CONTACT_WAYS.find(w => w.href.startsWith('mailto:')), ph = (t, d) => { const x = mk('div', 'exa-ph'), a = mk('h2'), b = mk('p'); a.textContent = t; b.textContent = d; x.append(a, b); return x; };
+  const ph = (t, d) => { const x = mk('div', 'exa-ph'), a = mk('h2'), b = mk('p'); a.textContent = t; b.textContent = d; x.append(a, b); return x; };
 
-  /* send a message */
-  const f = mk('form', 'ct-form'), kinds = mk('div', 'ct-kinds'), name = mk('input', 'txt'), from = mk('input', 'txt'), text = mk('textarea', 'txt'), techBox = chk('Include technical details (browser, window size, proxy engine). No history or personal data.', false), tech = techBox.input, prev = mk('pre', 'ct-prev'), acts = mk('div', 'ct-acts'), note = mk('p', 'ct-note'), err = mk('p', 'ct-err');
-  let kind = 'question'; kinds.setAttribute('role', 'radiogroup'); kinds.setAttribute('aria-label', 'What is this about?');
-  const kindBtns = CT_KINDS.map(([id, label, ic]) => { const b = mk('button', 'exa-chip'); b.type = 'button'; b.setAttribute('role', 'radio'); b.append(svg(ic), label); b.addEventListener('click', () => setKind(id)); b.dataset.k = id; kinds.append(b); return b; });
-  const setKind = id => { kind = id; kindBtns.forEach(b => { const on = b.dataset.k === id; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); if (id === 'bug') tech.checked = true; paintPrev(); };
-  name.type = 'text'; name.placeholder = 'Your name (optional)'; name.maxLength = 60; name.setAttribute('aria-label', 'Your name'); name.autocomplete = 'off';
-  from.type = 'email'; from.placeholder = 'Your email, if you want a reply (optional)'; from.maxLength = 100; from.setAttribute('aria-label', 'Your email'); from.autocomplete = 'off';
-  text.placeholder = 'What would you like to tell us? For a bug, say what you did and what happened.'; text.maxLength = 3000; text.rows = 7; text.setAttribute('aria-label', 'Your message');
-  techBox.classList.add('ct-check');
-  const paintPrev = () => { prev.hidden = !tech.checked; prev.textContent = ctTech().join('\n'); };
-  tech.addEventListener('change', paintPrev);
-  const make = () => { const t = text.value.trim(); if (t.length < 5) { err.textContent = 'Write a few words about what you need first.'; text.focus(); return null; } err.textContent = ''; return ctReport(kind, name.value.trim(), from.value.trim(), t, tech.checked); };
-  const email = mk('button', 'cta'), gh = mk('button', 'btn'), copy = mk('button', 'btn');
-  email.type = gh.type = copy.type = 'button'; email.append(svg('i-mail'), 'Email it'); gh.append(svg('i-github'), 'Open on GitHub'); copy.append(svg('i-copy'), 'Copy');
-  email.addEventListener('click', () => { const r = make(); if (r && mail) { const a = mk('a'); a.href = 'mailto:' + mail.copy + '?subject=' + encodeURIComponent(r.subject) + '&body=' + encodeURIComponent(r.body); document.body.append(a); a.click(); a.remove(); toast('Your email app should open with the message ready.'); } });
-  gh.addEventListener('click', () => { const r = make(); if (r) openLinkInTab('https://github.com/nineloavesstudios-hash/District/issues/new?title=' + encodeURIComponent(r.subject) + '&body=' + encodeURIComponent(r.body)); });
-  copy.addEventListener('click', () => { const r = make(); if (r) copyText(r.subject + '\n\n' + r.body, () => toast('Message copied.')); });
-  acts.append(email, gh, copy); note.textContent = 'District has no inbox of its own. These buttons open your email app or GitHub with the message filled in, and nothing is sent until you press Send there.';
-  f.append(kinds, ctField('Name', name), ctField('Email', from), ctField('Message', text), techBox, prev, err, acts, note); f.addEventListener('submit', e => e.preventDefault());
-  panels.message.append(ph('Send a message', 'Pick what it’s about and write it below. You can email it or file it on GitHub.'), f);
-  setKind('question');
-  const prefill = () => { if (!ctPrefill) return; setKind(ctPrefill.kind || 'question'); text.value = ctPrefill.text || ''; ctPrefill = null; pick('message'); text.focus(); text.setSelectionRange(text.value.length, text.value.length); };
+  /* send a message: it needs an account. The sign-in, the form, the replies and the owner's inbox are in 21-account.js */
+  const ctx = { kinds: CT_KINDS, tech: ctTech, go: (id, arg) => { pick(id); if (arg && hooks[id + 'Go']) hooks[id + 'Go'](arg); } };
+  const cmp = Acct.compose(ctx), mine = Acct.mine(ctx), acc = Acct.account(ctx), inb = Acct.inbox(ctx);
+  panels.message.append(ph('Send a message', 'Pick what it’s about and write it below. You need a free account so the team can send you an answer.'), cmp.el);
+  panels.mine.append(ph('Your messages', 'Everything you’ve sent, and the replies from the team.'), mine.el);
+  panels.account.append(ph('Account', 'Your sign-in for contact messages. Nothing else in District needs an account.'), acc.el);
+  panels.inbox.append(ph('Inbox', 'Messages sent through the Contact form. Only owner accounts can see this tab.'), inb.el);
+  Object.assign(hooks, { message: cmp.show, mine: mine.show, account: acc.show, inbox: inb.show, mineGo: mine.go });
+  Acct.watch(S => {
+    const owner = !!(S.user && S.user.owner), set = (id, n) => { const bd = navs[id].querySelector('.ct-badge'); bd.hidden = !n; bd.textContent = n > 9 ? '9+' : String(n || ''); };
+    set('mine', S.user ? S.unread : 0); set('inbox', owner ? S.inbox : 0); navs.inbox.hidden = !owner;
+    if (!owner && !panels.inbox.hidden) pick('message');
+  });
+  const prefill = () => { if (!ctPrefill) return; cmp.prefill(ctPrefill); ctPrefill = null; pick('message'); };
   APP_PAGES.contact = { show: prefill };
 
   /* find us online */
@@ -99,7 +83,6 @@ function buildContact() {
 
   app.append(rail, main); main.scrollTop = 0; pick('message');
 }
-function ctField(label, input) { const l = mk('label', 'ct-field'), s = mk('span'); s.textContent = label; l.append(s, input); return l; }
 function buildSettings() {
   luSym('panel-top');
   const ents = []; let cur = 'customize', query = '';
@@ -153,7 +136,7 @@ function buildSettings() {
   hlistEl = mk('div', 'hlist');
   el.spInner.append(
     sec('customize', 'Customize', 's-palette', 'Change how District looks and what the start page shows.', [
-      lbl('Look'), ...pickRows('customize', ['theme', 'lightMode', 'accent', 'font', 'textSize', 'corner', 'wmStyle', 'crown']),
+      lbl('Look'), ...pickRows('customize', ['theme', 'accent', 'font', 'textSize', 'corner', 'wmStyle', 'crown']),
       lbl('Start page'), ...pickRows('customize', ['engine', 'bg', 'userName', 'splashOn', 'shortcuts', 'tileSize', 'tileLabels', 'searchW', 'quickBar']),
       lbl('Layout'), ...pickRows('customize', ['navScale', 'tabsBar', 'compact', 'noBm', 'loadAnim', 'pageAnim']),
       lbl('AI button and voice'), ...pickRows('customize', ['aiModeBtn', 'aiBtn', 'aiBtnUrl', 'voiceBtn']), ...restRows('customize')
@@ -162,7 +145,7 @@ function buildSettings() {
     sec('toolbar', 'Toolbar', 'i-panel-top', 'Pick which buttons show in the toolbar, and add your own.', [toolbarCards()]),
     sec('privacy', 'Privacy', 's-shield', 'Useful on shared or school computers. Everything here stays on this device.', [
       lbl('Browsing'), ...pickRows('privacy', ['incognito', 'proxyOn', 'proxyEngine']),
-      lbl('Study page first'), ...pickRows('privacy', ['preCloak', 'preCloakPage']),
+      lbl('Study page first'), ...pickRows('privacy', ['preCloak', 'preCloakAsk', 'preCloakPage']),
       lbl('Tab disguise'), ...pickRows('privacy', ['favCloak', 'favPreset', 'favTitle', 'favIcon']),
       lbl('Other disguises'), ...pickRows('privacy', ['siteTitle', 'cloakOn', 'cloakMethod', 'startCloak']),
       lbl('Quick exit'), ...pickRows('privacy', ['panic', 'panicKey', 'panicUrl', 'closePrev']),
@@ -194,6 +177,7 @@ function buildSettings() {
       row('Clear Favorite Games', 'Remove every game from your saved list.', btn('Clear', () => { gmFav.clear(); store.set('district.games.fav', []); if (gmReady) { gmBuildChips(); gmApply(true); } toast('Favorites cleared.'); }, true))]),
     sec('experiments', 'Experiments', 's-flask', 'Things that are still being tried out. Each one starts off, and they can change.', [
       para('Switch these on whenever you like. They may look odd on some content.'),
+      ...pickRows('experiments', ['lightMode']),
       row('Dynamic Music Colors', 'Tints the Music page with colors taken from the album art that is playing.', toggleNode(!!(prefs.exp && prefs.exp.musicTint), v => { prefs.exp = { ...prefs.exp, musicTint: v }; store.set('district.prefs', prefs); if (typeof muTintNow === 'function') muTintNow(); }, 'Dynamic Music Colors'))
     ]),
     sec('history', 'History', 's-history', 'Pages you opened recently. Click one to open it again.', [row('Recent pages', 'Click any entry to reopen it. Stored on this device only and capped at 200 entries. Also clears recent search suggestions.', btn('Clear all', clearHistory)), hlistEl]),
@@ -204,7 +188,7 @@ function buildSettings() {
       lbl('This app'),
       row('About District', 'Smarter Tools. Better Learning.', badge('s-bookopen', 'Version ' + APP_VERSION)),
       row('Welcome Tour', 'Run the start-up screen again to change how District looks and which features are on.', btn('Open', () => openWelcome())),
-      row('Check Now', 'Run the checks again and see the results on the Contact page.', btn('Check', () => { openInternal(CONTACT_URL); setTimeout(() => { const b = document.querySelector('#ct-app .exa-nav:nth-of-type(4)'); if (b) b.click(); if (typeof Checks !== 'undefined') Checks.run().catch(() => {}); }, 60); })),
+      row('Check Now', 'Run the checks again and see the results on the Contact page.', btn('Check', () => { openInternal(CONTACT_URL); setTimeout(() => { const b = document.querySelector('#ct-app .exa-nav[data-id=status]'); if (b) b.click(); if (typeof Checks !== 'undefined') Checks.run().catch(() => {}); }, 60); })),
       lbl('Your data'),
       row('Clear All Tabs', 'Close all open tabs and return to the new tab page.', btn('Clear Tabs', clearTabs)),
       row('Export Data', 'Download your settings, shortcuts, bookmarks and history as a file.', btn('Export', exportData)),
@@ -266,7 +250,7 @@ el.appMenu.addEventListener('keydown', e => {
 el.appMenu.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   closeAppMenu();
-  ({ newtab: () => prefs.tabsBar ? newTab() : goHome(), dup: dupTab, reopen: reopenTab, clear: clearTabs, exts: openExtPanel, history: () => openSettings('history'), bm: () => { setv('noBm', !prefs.noBm); syncSettings(); }, link: copyLink, full: () => el.fs.click(), mode: () => { setv('lightMode', prefs.lightMode === 'light' ? 'dark' : 'light'); syncSettings(); }, settings: openSettings, about: () => openInternal(ABOUT) })[b.dataset.act]();
+  ({ newtab: () => prefs.tabsBar ? newTab() : goHome(), dup: dupTab, reopen: reopenTab, clear: clearTabs, exts: openExtPanel, history: () => openSettings('history'), bm: () => { setv('noBm', !prefs.noBm); syncSettings(); }, link: copyLink, full: () => el.fs.click(), settings: openSettings, about: () => openInternal(ABOUT) })[b.dataset.act]();
 });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#app-menu,#menu-btn')) closeAppMenu(); });
 addEventListener('blur', () => { // focus moved into a page frame (or another window)

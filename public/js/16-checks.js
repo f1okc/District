@@ -31,8 +31,8 @@ const Checks = (() => {
       throw new Error(why);
     } },
     { id: 'ext', label: 'Chrome extensions engine', effect: 'Chrome extensions won’t run.', level: 'warn', run: async () => { await files(['/vendor/sapphire.js', '/vendor/sapphire-sw-router.js']); return 'Ready'; } },
-    { id: 'rh', label: 'Rammerhead', effect: 'Only the Rammerhead engine is affected. The others still work.', level: 'warn', run: async () => { if (!status) throw new Error('Not checked yet.'); if (!status.engines || !status.engines.rammerhead) throw new Error(status.rammerheadWhy || 'It is off on this server.'); return 'Running'; } },
     { id: 'ai', label: 'AI servers', effect: 'The hosted AI models won’t answer. On-device models still work.', level: 'warn', run: async () => { if (!status) throw new Error('Not checked yet.'); const a = status.ai || {}; if (!Object.values(a).some(Boolean)) throw new Error('No AI key is set on this server.'); return 'At least one is set up'; } },
+    { id: 'accounts', label: 'Contact accounts and inbox', effect: 'People can’t make an account or send a contact message.', level: 'warn', run: async () => { if (!status) throw new Error('Not checked yet.'); const a = status.accounts; if (!a) throw new Error('This server doesn’t have accounts.'); if (!a.ready) throw new Error(a.reason || 'The data folder isn’t ready.'); return a.admin ? 'Ready, owner set up' : 'Ready (no owner set yet)'; } },
     { id: 'store', label: 'Saved settings', effect: 'Your settings, bookmarks and history can’t be saved.', run: async () => { localStorage.setItem('district.check', '1'); localStorage.removeItem('district.check'); return 'Working'; } }
   ];
   let last = null, running = null, popup = null;

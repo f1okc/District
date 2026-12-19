@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/css/app.css">
 <link rel="stylesheet" href="/css/skins.css">
 <link rel="stylesheet" href="/css/play.css">
+<link rel="stylesheet" href="/css/account.css">
 <script>/* light mode (experimental): set it before the page paints so there is no dark flash. Not before the first-run screen, which stays dark. */
 (function(){try{var p=JSON.parse(localStorage.getItem('district.prefs')||'{}');if(p&&p.lightMode==='light'&&localStorage.getItem('district.onboarded'))document.documentElement.dataset.mode='light'}catch(e){}})();</script>
 <script>/* "Study Page First": if it is on, send this tab to a plain study page before District loads (see /study/ and js/04b-disguise.js) */
@@ -585,6 +586,7 @@ if(p&&p.preCloak&&!sessionStorage.getItem('district.in')&&window.name!=='distric
 <script src="/js/13-extensions-page.js"></script>
 <script src="/js/15-toolbar.js"></script>
 <script src="/js/16-checks.js"></script>
+<script src="/js/21-account.js"></script>
 <script src="/js/17-welcome.js"></script>
 <script src="/js/18-custom.js"></script>
 <script src="/data/sounds.js"></script>
@@ -593,7 +595,6 @@ if(p&&p.preCloak&&!sessionStorage.getItem('district.in')&&window.name!=='distric
 <script src="/js/24-skins.js"></script>
 <script src="/js/25-playables.js"></script>
 <script src="/js/26-mirror.js"></script>
-<script src="/js/27-mode.js"></script>
 <script src="/js/12-init.js"></script>
 </body>
 </html>

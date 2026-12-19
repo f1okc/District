@@ -26,7 +26,6 @@ Want AI chat with your own key? Copy `.env.example` to `.env`, fill in the keys 
 | **Website** | The District page itself (`public/`): HTML, one CSS file, and a set of script files that load in order. |
 | **Scramjet** | The main proxy engine. Opens websites inside District's tabs. |
 | **Ultraviolet** | An older proxy engine. Its makers have retired it, so it is slower than Scramjet. It is kept for the few pages that still prefer it. |
-| **Rammerhead** | A third proxy engine with a different design. It needs two open ports on the same address (8080 and 8081), so it switches itself off, and says why, on hosts like Codespaces, Replit, Render, Railway and Fly. |
 | **Everything through the proxy** | Google and Bing results, the Music and YouTube pages (Piped, Invidious, iTunes, Deezer), search suggestions, the hosted AI models and links in District's own pages all go through the same tunnel. There is no Cloudflare proxy any more. |
 | **Search engines** | Google, DuckDuckGo, Bing, Brave, Startpage and Ecosia, each with its own suggestions. Clicking a result stays in the same tab. |
 | **Extensions page** | `district://extensions`: search the Chrome Web Store (with each extension's icon) and add real Chrome extensions (or use a .crx, .zip or link). Run by [Sapphire](https://github.com/x8rr/sapphire), on pages opened with Scramjet. |
@@ -46,8 +45,10 @@ Want AI chat with your own key? Copy `.env.example` to `.env`, fill in the keys 
 | **Internet Archive game source** | About 2,700 classic DOS and arcade games from the Internet Archive's free Software Library and Internet Arcade, listed through its search API and played in the Archive's own in-browser emulator. District hosts none of it. |
 | **Game list order** | The Games page is shuffled every time it opens. Picking a source in the Source menu makes a clicked game open that source's copy. Games that show code or a black screen are handled: wrapper pages are unwrapped, nested pages are filled in, locked frames get temporary storage, and a globe button loads a stubborn game through the proxy. |
 | **Skins** | Seven full looks for the browser (District, Classic, Vertical tabs, Islands, Dock, Retro, Focus), picked in Settings → Skins. |
-| **Light mode (experimental)** | Settings → Customize, or the ⋮ menu. The first-run screen always stays dark. |
-| **Study Page First** | Optional (off by default). New tabs open an original, made-up study page first. Triple-click its heading or type `district` to continue. |
+| **Light mode (experimental)** | Settings → Experiments. The first-run screen always stays dark. |
+| **Contact accounts and inbox** | The Contact form needs a free account (username and password, no email). People read replies under **Your messages**. The owner (set in `.env`) reads and answers everything on an **Inbox** tab. See GUIDE.md, Part 6. |
+| **Word Guess dictionary** | Guesses are checked against about 12,600 five-letter English words, and answers come from about 2,200 common ones. |
+| **Study Page First** | Optional (off by default). New tabs open an original, made-up study page first, and District loads by itself one second later. Turn on **Require an Input** if you want to triple-click its heading or type `district` instead. |
 | **Tab Disguise** | Changes the browser tab's name and icon together (presets use plain symbols on color tiles, not real logos, or your own name and image). |
 | **Audius music source** | An optional third source on the Music page and in Settings → Music (never the default). It adds a Trending row and an On Audius search list, plays through the proxy, and falls back to Piped for songs Audius doesn't have. |
 | **+ button on the search bar** | Add up to four pictures for District AI (when a model that can read images is available) and pick the AI model. |
@@ -62,14 +63,14 @@ Your browser ──► server.js ──┬─ serves the website (public/)
                              ├─ /wisp/         tunnel that carries proxied traffic to the internet
                              │                 (pages, search results, music, video and AI requests)
                              ├─ /api/ai/*      Groq, Gemini and OpenRouter chat
-                             └─ starts Rammerhead on its own port (server/rammerhead.cjs)
+                             └─ /api/account/*  /api/contact/*  /api/inbox/*   accounts and the Contact inbox
 ```
 
 The site is split into folders so it is easy to work on:
 
 ```
 server.js            the web server
-server/              ai.js and the Rammerhead starter
+server/              ai.js (AI chat) and accounts.js (accounts and the contact inbox)
 public/
   index.html         the page
   css/style.css      the main styling
@@ -89,7 +90,8 @@ public/
 scripts/check.mjs    "npm run check" health check
 scripts/build-sapphire.mjs   builds the extension engine from its npm package
 scripts/scratch-index.mjs   "npm run games:scratch": rebuilds the Scratch Views game list
-data/                made on first run, never committed: Rammerhead's session files
+scripts/accounts.mjs   "npm run accounts": list, delete or reset accounts (for the site owner)
+data/                made on first run, never committed: accounts.json and inbox.json (accounts and contact messages)
 ```
 
 ## Things that are not here, and why
@@ -104,11 +106,10 @@ data/                made on first run, never committed: Rammerhead's session fi
 - **Sapphire has no license.** It is installed from npm as a normal dependency, and District builds it into `public/vendor/` on your machine instead of copying its code into this repository. Its author did not include a license file, so ask them before you rely on it for anything public. Extensions only work in Scramjet pages, and some (those that need a side panel, for example) will not fully work.
 - **Extensions and add-ons can read and change the pages they run on.** Only install ones you trust. Chrome extensions that block or rewrite network requests (most ad blockers) will not fully work in Sapphire.
 - **Your own AI sources keep their key in the browser.** A key you type in Settings is saved in this browser's storage and only sent to the service it belongs to. A service on the internet is reached through the District tunnel. A service on your own computer, like Ollama, is reached straight from the browser and has to allow it (for Ollama, set `OLLAMA_ORIGINS`).
-- **The Contact page has no inbox.** District does not run a mail server. The form opens your email app or a ready-made GitHub issue, and nothing is sent until you send it.
+- **The Contact page needs an account, and the server keeps what people send.** Visitors make a username and password (no email), and only then can they send a message. The server stores the username, a salted scrypt hash of the password, and the messages, in `data/accounts.json` and `data/inbox.json`. You read and answer messages on the Inbox tab of the Contact page. This needs a host that keeps files between restarts. See GUIDE.md, Part 6, for everything you have to set up. District has no email sending, so there is no password reset by email: use `npm run accounts -- reset-password <name>`.
 - **This server is a proxy.** Anyone who can open your site can send web traffic through it. On your own computer that is only you. If you put it online, think about who can find it, and check that your host allows proxy sites. Some hosts do not, and they may suspend the site.
 - **Your AI keys use your free quota.** If the site is public, other people can use it. There is a small per-visitor limit (`AI_RATE_LIMIT` in `.env`), but keep the link to people you trust.
-- **Rammerhead needs two ports on one address** (8080 and 8081). Hosts that give every port its own web address cannot run it, and District turns it off there. `RAMMERHEAD=off` switches it off yourself, `RAMMERHEAD_FORCE=1` makes it try anyway.
-- **Pages opened through the proxy share District's address.** That is how the proxy works. District keeps no accounts or passwords on the server, so there is nothing for a hostile page to steal there, but AI keys you type into Settings are stored in the browser and a page on the same address could read them. Keep keys in `.env` on the server when you can.
+- **Pages opened through the proxy share District's address.** That is how the proxy works. The sign-in cookie for the Contact page is `HttpOnly`, so a page can't read it, but AI keys you type into Settings are stored in the browser and a page on the same address could read them. Keep keys in `.env` on the server when you can.
 - **Scratch games need their own storage.** They run in a frame that is allowed to use District's browser storage, because the Scratch player will not start without it.
 - The proxy files come from npm packages, so `npm update` gets newer versions. Scramjet and Ultraviolet change quickly, so after an update, test each engine.
 
@@ -120,7 +121,6 @@ District is released under the **GNU AGPL v3** (see [LICENSE](LICENSE)). That ma
 | --- | --- |
 | [Scramjet](https://github.com/MercuryWorkshop/scramjet) and its controller | AGPL-3.0 |
 | [Ultraviolet](https://github.com/titaniumnetwork-dev/Ultraviolet) | AGPL-3.0 (its LICENSE file) |
-| [Rammerhead](https://github.com/binary-person/rammerhead) | MIT |
 | [Wisp (wisp-js)](https://github.com/MercuryWorkshop/wisp-js) | LGPL-3.0 |
 | libcurl transport | AGPL-3.0 |
 | [bare-mux](https://github.com/MercuryWorkshop/bare-mux) | MIT |
@@ -128,5 +128,7 @@ District is released under the **GNU AGPL v3** (see [LICENSE](LICENSE)). That ma
 | [esbuild](https://esbuild.github.io) (builds Sapphire) | MIT |
 | [Fastify](https://fastify.dev) | MIT |
 | [Lucide icons](https://lucide.dev) | ISC |
+| [SCOWL word lists](http://wordlist.aspell.net/) by Kevin Atkinson (through the [wordlist-english](https://www.npmjs.com/package/wordlist-english) package) | free to use and copy; the notice is kept in `public/js/play/words5.js` and `THIRD-PARTY.md` |
+| [an-array-of-english-words](https://www.npmjs.com/package/an-array-of-english-words) and [word-list](https://www.npmjs.com/package/word-list) | MIT (used only to decide which extra words are valid guesses in Word Guess) |
 
 Every game belongs to its creators. District only loads them.

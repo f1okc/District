@@ -94,7 +94,7 @@ Go through these in order. Each one tests a different piece.
 | 1 | Open `http://localhost:3000` | The District home page. |
 | 2 | Click the address bar, type `wikipedia.org`, press Enter | Wikipedia opens **inside** District. This is Scramjet. |
 | 3 | **Settings → Privacy → Proxy Engine → Ultraviolet.** Open a new tab and go to `wikipedia.org` again | It opens again, this time through Ultraviolet. |
-| 4 | Switch the engine to **Rammerhead** and try again | It opens through Rammerhead. (If it says Rammerhead isn't running, see Troubleshooting.) |
+| 4 | Look at the **Proxy Engine** choices again | There are only Automatic, Scramjet and Ultraviolet (older). Rammerhead was removed. If you had picked it before, District switches you to Automatic by itself. |
 | 5 | **Music**, search for a song and click it | The song plays. It is looked up and streamed through the proxy. |
 | 6 | Click **Extensions** in the quick links row, then the **Site add-ons** tab. Paste `h1{color:red!important}` into the box, type `*://example.com/*` into "Run on", press **Add add-on**. Open `example.com` | The page heading is red. |
 | 7 | Open the **Docs** page from the home screen and click a link in it | The docs open. The link opens in a new District tab, through the proxy. |
@@ -111,13 +111,20 @@ Go through these in order. Each one tests a different piece.
 | 18 | **Games**, then click the small square button next to the search bar (hover first to read what it does). Open **2048** and press an arrow key | The page switches to District Games. The tiles slide. The count says 33 mini-games. Click the button again to go back to the big library. |
 | 19 | **Games → Source → Mirror**, or search for `doom` | Mirror results appear last in the source menu. Opening one plays it inside the Games page, through the proxy, with no new tab. |
 | 20 | **Settings → Skins** and pick **Vertical tabs** | The tabs move to a column on the left straight away. |
-| 21 | **⋮ menu → Light mode (experimental)** | District switches to a light look. The menu item now reads **Dark mode**. Reload: it stays light. The start-up screen stays dark. |
+| 21 | **Settings → Experiments → Light or Dark Mode → Light** | District switches to a light look. Reload: it stays light. (It is no longer in the ⋮ menu.) The start-up screen stays dark. |
 | 22 | **Settings → Privacy → Tab Disguise**: switch it on, then pick **Classroom** as the preset | The browser tab's name and icon change together. |
 | 23 | On the home page, press **+** left of the search bar | A menu offers **Add image** and **AI model**. Add image is greyed out if no image-reading model is available. |
-| 24 | **Settings → Privacy → Study Page First**, switch it on, then open a new tab | A plain study page shows first. Triple-click its big heading to get into District. |
+| 24 | **Settings → Privacy → Study Page First**, switch it on, then open a new tab | A plain study page shows first, and District loads about one second later with no input. Switch on **Require an Input** next to it and the page waits until you triple-click its big heading (or type `district`). |
 | 25 | Open **Games** twice (go to Music in between) | The order of the games is different each time. Pick a source in the Source menu, click a game: it opens that source's copy. |
 | 26 | **Music**, then pick **Audius** at the top | The home page gets a Trending on Audius row. Search adds an On Audius list. A song Audius doesn't have plays through Piped, with a small message. |
 | 27 | On the home page, open the search-engine menu (the logo left of the search bar) | A compact two-column list opens right under the button and fits on short screens, with no scrolling of the page. |
+| 28 | **Contact → Send a message** (not signed in) | You see a sign-in box, not the form. Sending needs an account. |
+| 29 | **Create account**, then send a message | The form shows, the message sends, and **Your messages** lists it. |
+| 30 | Sign in as the owner (Part 6) and open the **Inbox** tab | The message is there. Reply to it. |
+| 31 | Back in the normal account, open **Your messages** | The tab has a small number on it, and the owner's reply shows. |
+| 32 | **Games → District Games** | The same header, genre chips, Popular row and cover cards (with initials) as the web games page. |
+| 33 | **Games → District Games → Word Guess**, type `zzzzz` and press Enter | It says that word isn't in the word list and doesn't use up a try. |
+| 34 | **Settings → Experiments → Light or Dark Mode → Light** | District turns light. It is no longer in the ⋮ menu. |
 
 If a site won't load in one engine, try another. Different engines work on different sites. That is the whole point of having three.
 
@@ -165,7 +172,7 @@ To get updated proxy versions later:
 npm update
 ```
 
-Then test all three engines again (Part 2).
+Then test both engines again (Part 2).
 
 ---
 
@@ -173,7 +180,7 @@ Then test all three engines again (Part 2).
 
 District needs a host that runs a Node.js server all the time. **GitHub Pages and Netlify (static) will not work.**
 
-**Vercel is not supported.** Vercel runs your code in short bursts, one request at a time. Vercel added WebSocket support in beta in mid-2026, but each connection is cut off when the function's time limit is reached, and District's server (the tunnel plus Rammerhead) is built to run non-stop. It has not been tested on Vercel, so treat it as unsupported. Use your Chromebook, Codespaces or Render instead.
+**Vercel is not supported.** Vercel runs your code in short bursts, one request at a time. Vercel added WebSocket support in beta in mid-2026, but each connection is cut off when the function's time limit is reached, and District's server (the tunnel and the accounts files) is built to run non-stop. It has not been tested on Vercel, so treat it as unsupported. Use your Chromebook, Codespaces or Render instead.
 
 **Render** is the easiest place to start:
 
@@ -183,15 +190,61 @@ District needs a host that runs a Node.js server all the time. **GitHub Pages an
    - **Runtime:** Node
    - **Build command:** `npm install`
    - **Start command:** `npm start`
-4. Under **Environment**, add your AI keys, the same names as in `.env`. (Rammerhead turns itself off on Render, because Render gives each port its own address. You don't need to do anything.)
+4. Under **Environment**, add your AI keys, the same names as in `.env`. (Accounts and the contact inbox need extra setup on a host. Read Part 6 before you go live.)
 5. Press **Create Web Service**. When it finishes, Render gives you a link.
 
 Before you do this, remember:
 - **Check the host's rules.** Some hosts do not allow proxy sites. They may stop your site.
 - **Free hosts go to sleep** when nobody visits, so the first load after a break is slow.
+- **Free hosts often wipe their files** when they restart. If they do, every account and contact message is lost. Read Part 6 before you put the Contact page in front of real people.
 - **Anyone with the link can use your proxy and your AI key's free quota.** Keep the link private.
 
 Scramjet and Ultraviolet need a secure connection (`https://`) or `localhost`. Hosts like Render give you `https://` automatically.
+
+
+---
+
+## Part 6: Accounts and the Contact inbox (what you have to do)
+
+The Contact page now needs an account to send a message. Everything is kept on **your** server, in two small files in the `data/` folder: `accounts.json` and `inbox.json`. There is no outside service and no email. You read and answer messages inside District, on an **Inbox** tab that only your owner account can see.
+
+### Set it up (about five minutes)
+
+1. Open your `.env` file (copy `.env.example` to `.env` if you don't have one yet).
+2. Add two lines. Use your own username, and a long made-up code (a few random words is fine, at least 12 characters):
+   ```
+   ADMIN_USERS=yourname
+   ADMIN_SETUP_CODE=pick-a-long-secret-code-here
+   ```
+3. Stop District (**Ctrl + C**) and start it again with `npm start`.
+4. Open **Contact → Account**. Press **Create account**, type your username (the same as `ADMIN_USERS`) and a password. Press **Are you the site owner?** and type the setup code. Press **Create account**.
+5. An **Inbox** tab now shows on the Contact page. Done. You never need the setup code again, so you can delete that line from `.env` if you like. (Then nobody can make another owner account.)
+
+If you skip steps 1 to 4, nobody is an owner and nobody can read the messages, but people can still make accounts and send them.
+
+### If you put District online
+
+- **It needs a host that keeps files.** The `data/` folder must survive restarts. Free hosts that reset their disk (Render's free plan, for example) will **lose every account and message** when the site restarts. Use your own computer, or a host with a persistent disk, and point District at it: `DISTRICT_DATA_DIR=/path/to/the/disk` in `.env` or in the host's settings.
+- **Vercel and other "serverless" hosts can't do this.** They can't keep files, so accounts and messages won't work there. The Contact page will say so instead of pretending.
+- **Use `https://`.** Sign-in passwords travel from the browser to the server. Hosts like Render give you `https://` for free. On `localhost` it is fine as it is.
+- **Back up the `data/` folder** now and then. Copy `accounts.json` and `inbox.json` somewhere safe.
+
+### Running the site means looking after people's information
+
+District stores usernames and the messages people send. Don't share the `data/` folder. If you run it for other people (especially children at a school), check what your school or country requires, and tell people what is stored. The Contact page already says so in plain words. People can delete their own account and messages under **Contact → Account**.
+
+### Handy owner tools
+
+| You want to | Do this |
+| --- | --- |
+| See every account | Inbox tab → **People**, or `npm run accounts -- list` |
+| Delete someone's account and messages | Inbox tab → **People** → **Delete**, or `npm run accounts -- delete theirname` |
+| Reset a forgotten password | `npm run accounts -- reset-password theirname`. It prints a temporary password to give them privately. |
+| Close or delete a conversation | Open it in the Inbox and use the buttons under the reply box |
+
+There is **no "forgot password" by email** because District has no way to send email. That is on purpose: it keeps things simple and means nothing about people leaves your server.
+
+What the server protects: passwords are never stored (only a salted scrypt hash), the sign-in cookie is `HttpOnly` and `SameSite=Lax`, there are limits on sign-ups, sign-in tries and message sending, and messages are shown as plain text. What it does **not** do: send email, check that a username belongs to a real person, or stop someone on a school network from guessing at a weak password beyond the limits. Pick a good owner password.
 
 ---
 
@@ -209,7 +262,7 @@ Codespaces gives you the same Terminal, in a browser tab.
    ```
 5. A pop-up says "Your application running on port 3000 is available". Click **Open in Browser**.
 
-Scramjet and Ultraviolet work this way. **Rammerhead does not work in Codespaces**, because it needs a second port with the same address, so District turns it off there and says why. Use Scramjet. (`RAMMERHEAD_FORCE=1` makes it try anyway.)
+Scramjet and Ultraviolet work this way.
 
 ---
 
@@ -222,7 +275,9 @@ Scramjet and Ultraviolet work this way. **Rammerhead does not work in Codespaces
 | `localhost:3000` doesn't open | In the Terminal press **Ctrl + C**, then run `HOST=0.0.0.0 npm start`. Open `http://localhost:3000` again. |
 | A site loads blank or broken | Try another **Proxy Engine** in Settings → Privacy. Some sites block proxies completely, and some work in only one engine. |
 | It says the proxy "needs the District server" | You opened the page without the server. Start it with `npm start` and open `http://localhost:3000`. |
-| Rammerhead gives an error | Read the message: it now says what is wrong. Rammerhead needs ports **8080 and 8081** both free, and both reachable from your browser at the same address. If one is busy, put `RAMMERHEAD_PORT=8090` in `.env` (it then uses 8090 and 8091). On Codespaces, Replit, Render, Railway and Fly it can't work and switches itself off. Scramjet is the better choice there. |
+| The Contact page says messages aren’t available | The server can’t write to its data folder. Check the **Contact → Status and team** list: it says why. Put a folder you can write to in `DISTRICT_DATA_DIR` in `.env`. See Part 6. |
+| Someone forgot their password | There is no email reset. On the computer or server that runs District, type `npm run accounts -- reset-password theirname`. It prints a temporary password. Give it to them privately. |
+| The Inbox tab doesn’t show | Your username must be in `ADMIN_USERS` in `.env`, you must have restarted District, and the account must have been created with the setup code. See Part 6. |
 | Ultraviolet is slow or breaks on a site | Its makers have retired it. Use Scramjet. If a page fails in Ultraviolet, the error screen has a **Try Scramjet** button. |
 | A Scratch Views game won't download | The game files are big. Check the server is running and try again. District tries three CDNs in turn. If your network blocks all of them, the game can't load. |
 | Music, videos or search hints say they can't load | They all go through the District server. Check that `npm start` is still running and that you opened `http://localhost:3000` (not a saved copy of the page). Piped and Invidious servers also go down sometimes, so try again later. |

@@ -80,7 +80,7 @@ function DOCS() {
     { id: 'overview', g: 'Get started', t: 'Welcome', icon: 's-bookopen',
       lede: 'District is a start page that works like a small browser inside your browser. These docs cover every part of it, from tabs and search to games, music and privacy.',
       body: () => [
-        docStats([[tabs, 'tabs at once'], [sources, 'game sources'], ['0', 'accounts needed']]),
+        docStats([[tabs, 'tabs at once'], [sources, 'game sources'], ['0', 'accounts to browse']]),
         docH2('Start here'),
         docCards([
           ['start', 'i-rocket', 'Getting started', 'What District is and where your data lives.'],
@@ -178,7 +178,7 @@ function DOCS() {
         docH2('Search engines'),
         docP('The little engine icon on the left of the address bar picks the search engine: Google (most results), DuckDuckGo (private, Bing-backed), Bing (Microsoft), Brave (independent index), Startpage (Google results, no tracking) or Ecosia (plants trees). The suggestions under the box come from the engine you picked. Results open like any other page, through the proxy, so they load right inside District. The **AI** button at the right of the home page’s search bar opens the AI of the engine you picked: Google AI Mode, Bing Copilot, Duck.ai, Ask Brave, Vanish (Startpage) or Ecosia AI. Its name changes with the engine. **Settings → Customize → AI Button Opens** can point it at one engine, at District’s own AI page, or at an address of your own, where `{q}` stands for your search words.'),
         docCall('note', 'Each engine decides what its AI page does with your search words. Some open with your question already filled in, others open an empty chat. Startpage and Ecosia don’t publish an AI address that takes a question.'),
-        docCall('note', 'Clicking a result stays in the same tab. A link that wants a new window (`target="_blank"`) loads in place, and `Ctrl` or middle-click opens it in a new District tab instead. The address bar only knows about pages District itself navigates to, so it doesn’t follow clicks inside a proxied page. Rammerhead blocks pop-ups quietly instead of opening a tab.')
+        docCall('note', 'Clicking a result stays in the same tab. A link that wants a new window (`target="_blank"`) loads in place, and `Ctrl` or middle-click opens it in a new District tab instead. The address bar only knows about pages District itself navigates to, so it doesn’t follow clicks inside a proxied page.')
       ] },
     { id: 'shortcuts', g: 'Get started', t: 'Shortcuts and quick links', icon: 's-bookmark',
       lede: 'The tiles on the home page, the icons in the sidebar, and the quick links row under the search bar.',
@@ -242,8 +242,8 @@ function DOCS() {
       lede: 'Thirty-three small games that run inside District, with scores that stay on your device.',
       body: () => [
         docH2('Opening them'),
-        docP('On the Games page, use the switch at the top and pick **District Games**. The page changes into a shelf of mini-games in District’s own style. Nothing is downloaded from another site and nothing goes through the proxy, so they work as soon as District has loaded. The game code is only loaded the first time you open the shelf.'),
-        docP('Search the shelf, filter by category, or try **Today’s pick**. A game’s card shows your best score once you have one.'),
+        docP('On the Games page, use the switch at the top and pick **District Games**. The page changes into the same kind of shelf as the web games: the same header, genre chips, a Popular row and cover cards with each game’s initials. Nothing is downloaded from another site and nothing goes through the proxy, so they work as soon as District has loaded. The game code is only loaded the first time you open the shelf.'),
+        docP('Search the shelf, sort it, filter by category, press the shuffle button for a random game, or click the star on a card to save it under **★ Saved**. A game’s card shows your best score once you have one, and the games you played last show up under **Continue playing**.'),
         docH2('What’s there'),
         docTable(['Category', 'Games'], [
           ['**Arcade**', 'Snake, Brick Breaker, Pong Rally, Flap, Hurdle Run, Tower Stack, Meteor Dodge, Aim Trainer'],
@@ -256,7 +256,7 @@ function DOCS() {
         docP('Each game shows how to play under the board, and has its own keys (arrow keys or WASD for most, number keys where they fit). On a touch screen you can tap, drag or swipe instead.'),
         docH2('Scores and sound'),
         docP('The bar above a game shows your **Score** and **Best**. **Restart** starts a new round, the speaker button turns sound effects on or off, and **Full screen** fills the screen. Best scores are saved in this browser. For games where a lower number wins (moves, tries or time), the lowest is kept.'),
-        docCall('note', 'Word Guess accepts any five letters, because District has no dictionary to check against. Pocket Mint saves its coins and machines in this browser, and it only earns while the page is open.'),
+        docCall('note', 'Word Guess checks your guess against a dictionary of about 12,600 five-letter English words, and picks the answer from about 2,200 common ones, so a made-up word is turned down and doesn’t use up a try. Pocket Mint saves its coins and machines in this browser, and it only earns while the page is open.'),
         docCall('tip', 'More games are added over time. A game is one file with a short description, so adding one means adding a file to `public/js/play/` and listing it in `PLAY_FILES` in `public/js/25-playables.js`.', 'Adding your own')
       ] },
     { id: 'music', g: 'Apps', t: 'Music', icon: 's-music',
@@ -352,7 +352,7 @@ function DOCS() {
         docH2('Incognito'),
         docP('Incognito stops new entries from being added to history or search suggestions while it’s on.'),
         docH2('Study page first'),
-        docP('Turn on **Study Page First** in Settings → Privacy and each new tab opens a plain study page (a periodic table, times tables, flash cards and so on) instead of District. The pages are made up for this and don’t copy any real school site. Pick which one to show under **Study page**.'),
+        docP('Turn on **Study Page First** in Settings → Privacy and each new tab opens a plain study page (a periodic table, times tables, flash cards and so on) instead of District. The pages are made up for this and don’t copy any real school site. Pick which one to show under **Study page**. One second after it shows, District loads by itself, so you don’t have to click or type anything. If you would rather stay on the study page until you choose, turn on **Require an Input**, then triple-click the page’s big heading or type the word **district**.'),
         docP('To get into District, **triple-click the page’s big heading**, or type `district` anywhere on the page. It only shows once per tab, so a reload goes straight to District. Add `?nodecoy` to the address to skip it once.'),
         docCall('note', 'It is off by default. The page can’t hide District from anyone who goes looking: it is only a first screen.'),
         docH2('Disguising the tab'),
@@ -371,7 +371,6 @@ function DOCS() {
         docTable(['Engine', 'Good to know'], [
           ['**Scramjet** (Automatic)', 'The newest engine and the best choice for modern sites. Needs the District server.'],
           ['**Ultraviolet (older)**', 'Its makers have retired it in favor of Scramjet, so it is slower and struggles with heavy sites. It is kept for the few pages that still prefer it. If a page fails in it, the error screen has a **Try Scramjet** button.'],
-          ['**Rammerhead**', 'A different design that works on some sites the others can’t. It needs the District server **and two open ports on the same address** (8080 and 8081). On hosts that give every port its own web address, such as Codespaces, Replit, Render, Railway and Fly, it is switched off and says why. Set `RAMMERHEAD_FORCE=1` to try anyway.']
         ]),
         docP('District’s own requests (music and video lookups, cover pictures, search suggestions and the hosted AI models) always go through the same tunnel, whichever engine you pick. Links in District’s own pages open in a new District tab through the proxy too.'),
         docP('If a page fails, the error screen offers **Try again**, **Open without proxy**, **Open in a new tab**, **Home**, and a one-click link to turn the proxy off.')
@@ -392,7 +391,7 @@ function DOCS() {
           ['**Private tunnel**', 'That the connection that carries proxied traffic opens.'],
           ['**Internet through the tunnel**', 'That a request can reach the web through that tunnel.'],
           ['**Saved settings**', 'That this browser lets District save your settings.'],
-          ['Chrome extensions engine, Rammerhead, AI servers', 'Optional parts. If one is missing it shows as a warning on the Contact page, without a pop-up.']
+          ['Chrome extensions engine, AI servers', 'Optional parts. If one is missing it shows as a warning on the Contact page, without a pop-up.']
         ]),
         docP('If something that matters isn’t working, a pop-up says what it is, what it affects, and that a fix is in progress. **Check again** runs the checks again, and **Close** hides that pop-up for an hour. Smaller warnings, such as an optional extra being unavailable, don’t pop up, but they show on **Contact → Status and team**.'),
         docCall('note', 'The checks only look at what your browser can see. They can’t tell whether someone is already fixing a problem on the server, so the pop-up’s wording is the same every time. Turn them off with **Server Checks** in Settings → Privacy.')
@@ -412,7 +411,7 @@ function DOCS() {
           ['**Focus**', 'Almost no chrome: just the page and a slim bar.']
         ]),
         docH2('Light mode (experimental)'),
-        docP('**Settings → Customize → Light or Dark Mode**, or **⋮ → Light mode**, switches District to a light look. The accent color gets darker so it still reads. The first-run start-up screen always stays dark.'),
+        docP('**Settings → Experiments → Light or Dark Mode** switches District to a light look. The accent color gets darker so it still reads. The first-run start-up screen always stays dark.'),
         docCall('warn', 'Light mode is new. Pages loaded from other sites keep whatever colors they have, and a few of District’s own screens may look rough. If something is hard to read, switch back to dark and tell us on the Contact page (`district://contact`).', 'Experimental')
       ] },
     { id: 'extensions', g: 'Customize and privacy', t: 'Extensions', icon: 's-puzzle',
@@ -428,7 +427,7 @@ function DOCS() {
         docH2('Site add-ons'),
         docP('On the **Site add-ons** tab you can add a script or a style that runs inside the websites you open. Paste it, pick a file, or load it from a link. A script can be a normal userscript with a `// ==UserScript==` header, and `@match` lines decide which sites it runs on. You can also type the sites yourself, using `*` as a wildcard.'),
         docCall('warn', 'An add-on can read and change every page it runs on. Only add code you trust.'),
-        docCall('note', 'Add-ons run on pages opened with Scramjet or Ultraviolet. They can’t reach pages opened with Rammerhead, and they run once the page has finished loading. They are small scripts and styles, not Chrome extensions. For those, use the **Discover** tab above.')
+        docCall('note', 'Add-ons run on pages opened with Scramjet or Ultraviolet. They run once the page has finished loading. They are small scripts and styles, not Chrome extensions. For those, use the **Discover** tab above.')
       ] },
     { id: 'data', g: 'Customize and privacy', t: 'Your data', icon: 's-folder',
       lede: 'Where District keeps things, and how to back up, move or clear them.',
@@ -446,6 +445,26 @@ function DOCS() {
           ['**Clear AI Chats**', 'Removes your saved AI chats.']
         ]),
         docCall('tip', 'Export your data before a reset if you might want it back, or before moving to another browser or device.')
+      ] },
+    { id: 'contact', g: 'Customize and privacy', t: 'Contact and accounts', icon: 'i-inbox',
+      lede: 'How to send the team a message, and what an account is for.',
+      body: () => [
+        docCall('note', 'You only need an account to send a contact message. Browsing, games, music, AI and everything else work without one.'),
+        docH2('Send a message'),
+        docP('Open **Contact → Send a message**. If you aren’t signed in yet, pick **Create account**, choose a username and a password (at least 8 characters) and press the button. There is no email to confirm. Then pick what the message is about, add a short subject and your message, and press **Send message**. Ticking **Include technical details** adds your browser, window size and proxy engine, and nothing else.'),
+        docH2('Reading the answer'),
+        docP('**Contact → Your messages** lists everything you sent. The owner’s reply shows there, with a small number on the tab when something is new. You can answer back, and delete a conversation whenever you like.'),
+        docH2('What is stored'),
+        docTable(['What', 'Where'], [
+          ['**Your username**', 'On the District server, so you can sign in.'],
+          ['**Your password**', 'Never stored. Only a scrambled (hashed, salted) copy is.'],
+          ['**Your messages and the replies**', 'On the District server, where the owner can read them.'],
+          ['**That you are signed in**', 'A cookie in this browser. It lasts 30 days, or until you sign out.']
+        ]),
+        docP('**Contact → Account** lets you change your password, sign out, or delete your account. Deleting removes your username and every message you sent, for good. District has no way to email you, so a forgotten password can only be reset by the owner.'),
+        docCall('tip', 'Don’t put a password or anything private in a message. For something private, use the email on the **Find us online** tab.'),
+        docH2('If you run District yourself'),
+        docP('You are the owner. Set `ADMIN_USERS` and `ADMIN_SETUP_CODE` in the `.env` file, restart, then create your account with the setup code. An **Inbox** tab appears on the Contact page, where you can read, answer, close and delete messages, and see and remove accounts. The steps are in the guide that comes with District (GUIDE.md, Part 6).')
       ] },
     { id: 'keys', g: 'Reference', t: 'Keyboard shortcuts', icon: 'i-keyboard',
       lede: 'Every keyboard shortcut in one place.',
@@ -492,7 +511,7 @@ function DOCS() {
       body: () => [
         docFaq([
           ['A video or song won’t play', 'Switch the source (Piped or YouTube (direct) for video; Piped, YT Music (direct) or Audius for audio) from the watch page, the Music player, or Settings. If everything fails, check that the District server is running.'],
-          ['A site won’t load through the proxy', 'Try another **Proxy Engine** in Settings → Privacy (Scramjet, Ultraviolet or Rammerhead). If none of them work, use **Open without proxy** on the error screen, or turn **Use Proxy for Sites** off.'],
+          ['A site won’t load through the proxy', 'Try another **Proxy Engine** in Settings → Privacy (Scramjet or Ultraviolet). If neither works, use **Open without proxy** on the error screen, or turn **Use Proxy for Sites** off.'],
           ['Music, videos or sites say they need the server', 'Everything that goes through a proxy, plus the AI keys, comes from the District server. Start it with `npm start`, then open the address it prints.'],
           ['The games library looks smaller than it should', 'A few sources are read straight from GitHub, which can briefly rate-limit requests. **Refresh Game Libraries** in Settings → Games after a minute usually brings the rest back.'],
           ['A pop-up says something isn’t working', 'That is Server Checks. It lists what failed and what it affects. Press **Check again** after a minute, or look at **Contact → Status and team**. If “Internet through the tunnel” fails, the server can’t reach the web, which usually means the host is blocking outgoing connections.'],
