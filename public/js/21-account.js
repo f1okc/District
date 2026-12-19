@@ -4,7 +4,7 @@
 const Acct = (() => {
   const HINT = 'district.acct.hint', KINDS = { question: 'Question', bug: 'Bug report', idea: 'Idea', account: 'Account', other: 'Something else' };
   const S = { ready: null, user: null, unread: 0, inbox: 0, reason: '' }, subs = new Set();
-  const emit = () => subs.forEach(f => { try { f(S); } catch (e) { console.error(e); } });
+  const emit = () => { subs.forEach(f => { try { f(S); } catch (e) { console.error(e); } }); setTimeout(() => { try { tagNav(); } catch { /* page not built yet */ } }, 0); };
 
   async function api(method, url, body) {
     try {
@@ -20,7 +20,7 @@ const Acct = (() => {
     else { S.ready = j.ready !== false; S.reason = j.reason || ''; S.user = j.user || null; S.unread = j.unread || 0; S.inbox = j.inboxUnread || 0; }
     store.set(HINT, S.user ? S.user.name : ''); emit(); return S;
   }
-  const watch = f => { subs.add(f); f(S); return () => subs.delete(f); };
+  const watch = f => { subs.add(f); f(S); setTimeout(() => { try { tagNav(); } catch { /* ignore */ } }, 50); return () => subs.delete(f); };
 
   /* ---------- small helpers ---------- */
   const when = ts => {
@@ -31,6 +31,12 @@ const Acct = (() => {
   const field = (label, input, hint) => { const l = mk('label', 'ct-field'), s = mk('span'); s.textContent = label; l.append(s, input); if (hint) { const h = mk('small', 'ac-hint'); h.textContent = hint; l.append(h); } return l; };
   const input = (type, ph, ac, max) => { const i = mk('input', 'txt'); i.type = type; i.placeholder = ph; i.setAttribute('aria-label', ph); i.autocomplete = ac || 'off'; if (max) i.maxLength = max; if (type === 'text') { i.autocapitalize = 'none'; i.spellcheck = false; } return i; };
   const btn = (text, cls, fn, icon) => { const b = mk('button', cls || 'btn'); b.type = 'button'; if (icon) { luSym(icon); b.append(svg('i-' + icon)); } b.append(text); if (fn) b.addEventListener('click', fn); return b; };
+  const ownerTag = () => { const t = mk('span', 'ac-ownertag'); t.append(svg('i-shield-check'), 'Owner'); t.title = 'You are signed in as the site owner'; return t; };
+  /* a small "Owner" tag on the Account tab of the Contact page's sidebar, so it is always visible who you are signed in as */
+  const tagNav = () => document.querySelectorAll('#contact-page .exa-nav[data-id=account]').forEach(n => {
+    let t = n.querySelector('.ac-navtag'); const o = !!(S.user && S.user.owner);
+    if (o && !t) { t = mk('span', 'ac-navtag'); t.textContent = 'Owner'; n.insertBefore(t, n.querySelector('.ct-badge')); } else if (!o && t) t.remove();
+  });
   const pill = (text, cls) => { const s = mk('span', 'ac-pill' + (cls ? ' ' + cls : '')); s.textContent = text; return s; };
   const busy = async (b, fn) => { b.disabled = true; try { return await fn(); } finally { b.disabled = false; } };
   const note = (t, cls) => { const p = mk('p', cls || 'ct-note'); p.textContent = t; return p; };
@@ -114,7 +120,7 @@ const Acct = (() => {
     const send = mk('button', 'cta'); send.type = 'submit'; send.append(svg('i-send'), 'Send message'); acts.append(send);
     form.append(kinds, field('Subject', subject), field('Message', text), techBox, prev, err, acts, note('Your message goes to the District owner, and you’ll see the answer under Your messages. Don’t put passwords or private details in it.'));
     const bar = mk('div', 'ac-whoin'), nm = mk('span');
-    bar.append(svg('i-user-round'), nm, btn('Sign out', 'btn sm', async () => { await api('POST', '/api/account/logout', {}); await refresh(); toast('Signed out.'); }, 'log-out')); who.append(bar);
+    const bt = ownerTag(); bt.hidden = true; bar.append(svg('i-user-round'), nm, bt, btn('Sign out', 'btn sm', async () => { await api('POST', '/api/account/logout', {}); await refresh(); toast('Signed out.'); }, 'log-out')); who.append(bar);
     form.addEventListener('submit', async e => {
       e.preventDefault(); err.textContent = '';
       const sub = subject.value.trim(), msg = text.value.trim();
@@ -129,7 +135,7 @@ const Acct = (() => {
     sent.hidden = true; sent.append(sh, sp, btn('View your messages', 'cta sm', () => ctx.go('mine')), btn('Send another', 'btn sm', () => { sent.hidden = true; paint(); }));
     root.append(gate, who, form, sent);
     const paint = () => {
-      gate.replaceChildren(); const signed = !!S.user; who.hidden = !signed || !sent.hidden; form.hidden = !signed || !sent.hidden; nm.textContent = signed ? 'Signed in as ' + S.user.name : '';
+      gate.replaceChildren(); const signed = !!S.user; who.hidden = !signed || !sent.hidden; form.hidden = !signed || !sent.hidden; nm.textContent = signed ? 'Signed in as ' + S.user.name : ''; bt.hidden = !(signed && S.user.owner);
       if (S.ready === false) gate.append(unavailable(ctx.go)); else if (!signed) gate.append(authCard('Create an account to send a message', 'Pick a username and password. It takes a few seconds, and it lets you read the reply.'));
     };
     watch(paint); setKind('question');
@@ -169,8 +175,13 @@ const Acct = (() => {
     function paint() {
       gate.replaceChildren(); box.replaceChildren(); box.hidden = !S.user;
       if (S.ready === false) { gate.append(unavailable(ctx.go)); return; } if (!S.user) { gate.append(authCard('Sign in or create an account', 'An account lets you send messages and read the replies.')); return; }
-      const c1 = mk('section', 'ac-card'), h1 = mk('h3'), p1 = mk('p', 'ac-lead');
-      h1.textContent = S.user.name; p1.textContent = (S.user.owner ? 'Owner account. ' : '') + 'Member since ' + new Date(S.user.created).toLocaleDateString() + '.';
+      const c1 = mk('section', 'ac-card' + (S.user.owner ? ' ac-ownercard' : '')), h1 = mk('h3'), p1 = mk('p', 'ac-lead');
+      h1.textContent = S.user.name; p1.textContent = 'Member since ' + new Date(S.user.created).toLocaleDateString() + '.';
+      if (S.user.owner) {
+        const ob = mk('div', 'ac-ownerbar'), ot = mk('div'), ob1 = mk('b'), ob2 = mk('span');
+        ob1.textContent = 'You are signed in as the site owner'; ob2.textContent = 'This is the owner account. You can read and answer everyone’s messages on the Inbox tab, and manage people there.';
+        ot.append(ob1, ob2); ob.append(svg('i-shield-check'), ot); c1.append(ob); h1.append(ownerTag());
+      }
       c1.append(h1, p1, btn('Sign out', 'btn', async () => { await api('POST', '/api/account/logout', {}); await refresh(); toast('Signed out.'); }, 'log-out'));
       const c2 = mk('form', 'ac-card ac-form'), h2 = mk('h3'), cur = input('password', 'Current password', 'current-password', 128), nw = input('password', 'New password', 'new-password', 128), nw2 = input('password', 'New password again', 'new-password', 128), e2 = mk('p', 'ct-err'), go2 = mk('button', 'cta sm');
       h2.textContent = 'Change password'; go2.type = 'submit'; go2.textContent = 'Change password';

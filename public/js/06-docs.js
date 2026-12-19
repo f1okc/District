@@ -464,7 +464,7 @@ function DOCS() {
         docP('**Contact → Account** lets you change your password, sign out, or delete your account. Deleting removes your username and every message you sent, for good. District has no way to email you, so a forgotten password can only be reset by the owner.'),
         docCall('tip', 'Don’t put a password or anything private in a message. For something private, use the email on the **Find us online** tab.'),
         docH2('If you run District yourself'),
-        docP('You are the owner. Set `ADMIN_USERS` and `ADMIN_SETUP_CODE` in the `.env` file, restart, then create your account with the setup code. An **Inbox** tab appears on the Contact page, where you can read, answer, close and delete messages, and see and remove accounts. The steps are in the guide that comes with District (GUIDE.md, Part 6).')
+        docP('You are the owner. Set `ADMIN_USERS` and `ADMIN_SETUP_CODE` in the `.env` file, restart, then create your account with the setup code. An **Inbox** tab appears on the Contact page, where you can read, answer, close and delete messages, and see and remove accounts. A gold **Owner** badge shows on the Account tab, on the Account page and next to your name when you send a message, so you always know you are signed in as the owner. The steps are in the guide that comes with District (GUIDE.md, Part 6).')
       ] },
     { id: 'keys', g: 'Reference', t: 'Keyboard shortcuts', icon: 'i-keyboard',
       lede: 'Every keyboard shortcut in one place.',

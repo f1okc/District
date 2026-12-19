@@ -56,3 +56,40 @@ button.ac-row:hover{border-color:var(--line-2);background:var(--hover)}
 .btn.danger:hover{background:color-mix(in srgb,#a8423d 25%,transparent)}
 .ac-person .btn{margin:0}
 @media (max-width:640px){.ac-row{flex-direction:column;align-items:flex-start}.ac-msg{max-width:100%}}
+
+/* ---------- Contact page: use the whole width ---------- */
+#contact-page .exa-ph p{max-width:none}
+#contact-page .ac-card,#contact-page .ct-form,#contact-page .ac-list,#contact-page .ac-thread,#contact-page .ct-faq,
+#contact-page .ct-status,#contact-page .ct-team2,#contact-page .ac-whoin{max-width:none}
+#contact-page .ct-form .txt{height:52px}
+#contact-page .ct-form textarea.txt{min-height:220px}
+#contact-page .ac-card{padding:24px 26px}
+/* sign in / create account: username and password side by side when there is room */
+#contact-page .ac-card>.ac-form{display:grid;grid-template-columns:minmax(0,1fr);gap:16px 22px;align-items:start}
+@container exa (min-width:1000px){#contact-page .ac-card>.ac-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#contact-page .ac-card>.ac-form>.ac-owner,#contact-page .ac-card>.ac-form>.ct-err,#contact-page .ac-card>.ac-form>.cta{grid-column:1/-1}
+#contact-page .ac-card>.ac-form>.cta{justify-self:start;min-width:240px}
+#contact-page .ac-card>.ct-note{max-width:none}
+/* Account tab: the profile card across the top, the other two cards side by side */
+#contact-page .ac-acct{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+@container exa (min-width:1000px){#contact-page .ac-acct{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#contact-page .ac-acct>.ac-card{margin:0}
+#contact-page .ac-acct>.ac-card:first-child{grid-column:1/-1}
+#contact-page .ac-acct>.ac-card:first-child .btn{align-self:flex-start}
+#contact-page .ac-msg{max-width:min(88%,900px)}
+
+/* ---------- owner indicator ---------- */
+.ac-ownertag{display:inline-flex;align-items:center;flex:none;gap:6px;height:26px;margin-left:10px;padding:0 11px 0 8px;border:1px solid color-mix(in srgb,#d9a441 65%,var(--line));border-radius:999px;background:color-mix(in srgb,#d9a441 18%,transparent);color:#f0c36a;font-size:.74rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle;white-space:nowrap}
+.ac-ownertag svg{width:15px;height:15px}
+.ac-ownertag[hidden]{display:none}
+.ac-whoin .ac-ownertag{flex:none;overflow:visible;text-overflow:clip;font-weight:800}
+.ac-ownercard{border-color:color-mix(in srgb,#d9a441 55%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,#d9a441 9%,var(--bg)),var(--bg) 60%)}
+.ac-ownercard h3{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.ac-ownercard h3 .ac-ownertag{margin-left:6px}
+.ac-ownerbar{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid color-mix(in srgb,#d9a441 50%,var(--line));border-radius:14px;background:color-mix(in srgb,#d9a441 14%,transparent)}
+.ac-ownerbar>svg{flex:none;width:26px;height:26px;color:#f0c36a}
+.ac-ownerbar div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ac-ownerbar b{font-size:1rem}
+.ac-ownerbar span{color:var(--muted);font-size:.86rem;line-height:1.45}
+.ac-navtag{margin-left:auto;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,#d9a441 22%,transparent);color:#f0c36a;font-size:.66rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.ac-navtag+.ct-badge:not([hidden]){margin-left:8px}
