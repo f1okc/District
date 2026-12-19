@@ -82,16 +82,12 @@ app.get('/api/status', async () => ({
     scramjet: true,
     ultraviolet: true
   },
-  ai: { groq: !!env('GROQ_API_KEY'), gemini: !!env('GEMINI_API_KEY'), openrouter: !!env('OPENROUTER_API_KEY') },
-  contact: contact.status()
+  ai: { groq: !!env('GROQ_API_KEY'), gemini: !!env('GEMINI_API_KEY'), openrouter: !!env('OPENROUTER_API_KEY') }
 }));
 
 const { registerAI } = await import('./server/ai.js');
 registerAI(app, { env });
 
-/* The Contact form sends an email (server/contact.js). Nothing is stored. */
-const { registerContact } = await import('./server/contact.js');
-const contact = registerContact(app, { env });
 
 
 app.setNotFoundHandler((req, reply) => {

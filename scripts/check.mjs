@@ -15,14 +15,6 @@ say(fs.existsSync(path.join(root, 'public', 'index.html')), 'The website files a
 console.log(`  ${fs.existsSync(path.join(root, '.env')) ? 'OK  ' : 'INFO'}   ${fs.existsSync(path.join(root, '.env')) ? '.env found' : 'No .env file yet. That is fine. Copy .env.example to .env when you want AI keys.'}`);
 say(fs.existsSync(path.join(root, 'public', 'vendor', 'sapphire.js')), 'The browser-extension engine is built', 'Run:  npm install   (or: node scripts/build-sapphire.mjs)');
 
-/* Contact form email: optional. Without it the form opens the visitor's own email app instead. */
-{
-  let envText = ''; try { envText = fs.readFileSync(path.join(root, '.env'), 'utf8'); } catch { /* no .env */ }
-  const set = (k) => new RegExp('^\\s*' + k + '\\s*=\\s*\\S', 'm').test(envText) || !!process.env[k];
-  const all = set('SMTP_HOST') && set('SMTP_USER') && set('SMTP_PASS');
-  console.log(`  ${all ? 'OK  ' : 'INFO'}   ${all ? 'Contact form email is set up (try it with: npm run contact-test)' : 'Contact form email is not set up. That is fine: the form opens the visitor\'s own email app instead. To get messages sent to you directly, see GUIDE.md, Part 6.'}`);
-}
-
 const free = (port) => new Promise((resolve) => {
   const s = net.createServer().once('error', () => resolve(false)).once('listening', () => s.close(() => resolve(true)));
   s.listen(port, '127.0.0.1');

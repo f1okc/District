@@ -10,8 +10,7 @@
     "dev": "node --watch server.js",
     "check": "node scripts/check.mjs",
     "games:scratch": "node scripts/scratch-index.mjs",
-    "postinstall": "node scripts/build-sapphire.mjs",
-    "contact-test": "node scripts/contact-test.mjs"
+    "postinstall": "node scripts/build-sapphire.mjs"
   },
   "engines": {
     "node": ">=20"
@@ -29,8 +28,7 @@
     "dotenv": "^17.0.0",
     "esbuild": "^0.28.2",
     "fastify": "^5.0.0",
-    "libcurl-transport-bare": "npm:@mercuryworkshop/libcurl-transport@^1.5.2",
-    "nodemailer": "^10.6.8"
+    "libcurl-transport-bare": "npm:@mercuryworkshop/libcurl-transport@^1.5.2"
   },
   "optionalDependencies": {
     "dotenv-flow": "^4.1.0"

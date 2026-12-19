@@ -46,7 +46,7 @@ Want AI chat with your own key? Copy `.env.example` to `.env`, fill in the keys 
 | **Game list order** | The Games page is shuffled every time it opens. Picking a source in the Source menu makes a clicked game open that source's copy. Games that show code or a black screen are handled: wrapper pages are unwrapped, nested pages are filled in, locked frames get temporary storage, and a globe button loads a stubborn game through the proxy. |
 | **Skins** | Seven full looks for the browser (District, Classic, Vertical tabs, Islands, Dock, Retro, Focus), picked in Settings → Skins. |
 | **Light mode (experimental)** | Settings → Experiments. The first-run screen always stays dark. |
-| **Contact form by email** | The Contact form needs no account. It emails your message to the team. If the server has no mail account set up, the button opens the visitor's own email app with the message filled in instead. Set it up in `.env` (GUIDE.md, Part 6) and test it with `npm run contact-test`. |
+| **Contact form** | No account and no server part. The form writes the message, then opens the visitor's own email app with it filled in. A Copy button is there for computers with no email app. |
 | **Word Guess dictionary** | Guesses are checked against about 12,600 five-letter English words, and answers come from about 2,200 common ones. |
 | **Study Page First** | Optional (off by default). New tabs open an original, made-up study page first, and District loads by itself one second later. Turn on **Require an Input** if you want to triple-click its heading or type `district` instead. |
 | **Tab Disguise** | Changes the browser tab's name and icon together (presets use plain symbols on color tiles, not real logos, or your own name and image). |
@@ -63,14 +63,13 @@ Your browser ──► server.js ──┬─ serves the website (public/)
                              ├─ /wisp/         tunnel that carries proxied traffic to the internet
                              │                 (pages, search results, music, video and AI requests)
                              ├─ /api/ai/*      Groq, Gemini and OpenRouter chat
-                             └─ /api/contact   the Contact form (sends an email)
 ```
 
 The site is split into folders so it is easy to work on:
 
 ```
 server.js            the web server
-server/              ai.js (AI chat) and contact.js (the Contact form's email)
+server/              ai.js (AI chat)
 public/
   index.html         the page
   css/style.css      the main styling
@@ -90,7 +89,6 @@ public/
 scripts/check.mjs    "npm run check" health check
 scripts/build-sapphire.mjs   builds the extension engine from its npm package
 scripts/scratch-index.mjs   "npm run games:scratch": rebuilds the Scratch Views game list
-scripts/contact-test.mjs   "npm run contact-test": sends you a test email to check the Contact form settings
 ```
 
 ## Things that are not here, and why
@@ -105,7 +103,7 @@ scripts/contact-test.mjs   "npm run contact-test": sends you a test email to che
 - **Sapphire has no license.** It is installed from npm as a normal dependency, and District builds it into `public/vendor/` on your machine instead of copying its code into this repository. Its author did not include a license file, so ask them before you rely on it for anything public. Extensions only work in Scramjet pages, and some (those that need a side panel, for example) will not fully work.
 - **Extensions and add-ons can read and change the pages they run on.** Only install ones you trust. Chrome extensions that block or rewrite network requests (most ad blockers) will not fully work in Sapphire.
 - **Your own AI sources keep their key in the browser.** A key you type in Settings is saved in this browser's storage and only sent to the service it belongs to. A service on the internet is reached through the District tunnel. A service on your own computer, like Ollama, is reached straight from the browser and has to allow it (for Ollama, set `OLLAMA_ORIGINS`).
-- **The Contact form sends email, and nothing is kept.** Visitors don't need an account. The server emails what they write to you through a mail account you set up (`SMTP_` lines in `.env`, see GUIDE.md, Part 6) and does not store the message or write it to a log. A few messages per person per hour and a daily cap for the whole site keep spam down, and a hidden box catches robots. Without the mail account, the form opens the visitor's own email app instead.
+- **The Contact form doesn't send anything itself.** It opens the visitor's own email app with the message filled in, so District never sees or keeps it. The address it writes to is the one in the Contact page's "Find us online" list.
 - **This server is a proxy.** Anyone who can open your site can send web traffic through it. On your own computer that is only you. If you put it online, think about who can find it, and check that your host allows proxy sites. Some hosts do not, and they may suspend the site.
 - **Your AI keys use your free quota.** If the site is public, other people can use it. There is a small per-visitor limit (`AI_RATE_LIMIT` in `.env`), but keep the link to people you trust.
 - **Pages opened through the proxy share District's address.** That is how the proxy works. AI keys you type into Settings are stored in the browser and a page on the same address could read them. Keep keys in `.env` on the server when you can.
@@ -128,7 +126,6 @@ District is released under the **GNU AGPL v3** (see [LICENSE](LICENSE)). That ma
 | [Fastify](https://fastify.dev) | MIT |
 | [Lucide icons](https://lucide.dev) | ISC |
 | [SCOWL word lists](http://wordlist.aspell.net/) by Kevin Atkinson (through the [wordlist-english](https://www.npmjs.com/package/wordlist-english) package) | free to use and copy; the notice is kept in `public/js/play/words5.js` and `THIRD-PARTY.md` |
-| [Nodemailer](https://nodemailer.com/) | Sends the Contact form's email (MIT-0 licence). |
 | [an-array-of-english-words](https://www.npmjs.com/package/an-array-of-english-words) and [word-list](https://www.npmjs.com/package/word-list) | MIT (used only to decide which extra words are valid guesses in Word Guess) |
 
 Every game belongs to its creators. District only loads them.

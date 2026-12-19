@@ -118,13 +118,11 @@ Go through these in order. Each one tests a different piece.
 | 25 | Open **Games** twice (go to Music in between) | The order of the games is different each time. Pick a source in the Source menu, click a game: it opens that source's copy. |
 | 26 | **Music**, then pick **Audius** at the top | The home page gets a Trending on Audius row. Search adds an On Audius list. A song Audius doesn't have plays through Piped, with a small message. |
 | 27 | On the home page, open the search-engine menu (the logo left of the search bar) | A compact two-column list opens right under the button and fits on short screens, with no scrolling of the page. |
-| 28 | **Contact → Send a message** | A form with what-it-is-about buttons, subject, an optional email box and the message. No sign-in. |
-| 29 | Fill it in with no `SMTP_` lines in `.env` and press the button | It says **Open in my email app**, and your email app opens with the message written. |
-| 30 | Set up email (Part 6), run `npm run contact-test`, restart, send a message | It says **Message sent**, and the email arrives in your inbox. |
-| 31 | Send four messages quickly | The fourth one says to wait a while (the limit per person). |
-| 32 | **Games → District Games** | The same header, genre chips, Popular row and cover cards (with initials) as the web games page. |
-| 33 | **Games → District Games → Word Guess**, type `zzzzz` and press Enter | It says that word isn't in the word list and doesn't use up a try. |
-| 34 | **Settings → Experiments → Light or Dark Mode → Light** | District turns light. It is no longer in the ⋮ menu. |
+| 28 | **Contact → Send a message** | A form with what-it-is-about buttons, a subject and a message. There is no sign-in. |
+| 29 | Fill it in and press **Open in my email app** | Your email app opens with the subject and message already written. **Copy message** copies the same text. |
+| 30 | **Games → District Games** | The same header, genre chips, Popular row and cover cards (with initials) as the web games page. |
+| 31 | **Games → District Games → Word Guess**, type `zzzzz` and press Enter | It says that word isn't in the word list and doesn't use up a try. |
+| 32 | **Settings → Experiments → Light or Dark Mode → Light** | District turns light. It is no longer in the ⋮ menu. |
 
 If a site won't load in one engine, try another. Different engines work on different sites. That is the whole point of having three.
 
@@ -190,71 +188,16 @@ District needs a host that runs a Node.js server all the time. **GitHub Pages an
    - **Runtime:** Node
    - **Build command:** `npm install`
    - **Start command:** `npm start`
-4. Under **Environment**, add your AI keys, the same names as in `.env`. (To get contact messages by email, also add the `SMTP_` lines. Read Part 6.)
+4. Under **Environment**, add your AI keys, the same names as in `.env`.
 5. Press **Create Web Service**. When it finishes, Render gives you a link.
 
 Before you do this, remember:
 - **Check the host's rules.** Some hosts do not allow proxy sites. They may stop your site.
 - **Free hosts go to sleep** when nobody visits, so the first load after a break is slow.
-- **Contact messages by email** need the `SMTP_` lines in your host's Environment settings. Read Part 6. Nothing needs to be saved on the server for that.
 - **Anyone with the link can use your proxy and your AI key's free quota.** Keep the link private.
 
 Scramjet and Ultraviolet need a secure connection (`https://`) or `localhost`. Hosts like Render give you `https://` automatically.
 
-
----
-
-## Part 6: The Contact form and email (what you have to do)
-
-The Contact page has a form. There are no accounts. When someone sends a message, District **emails it to you**. For that it needs a mail account it is allowed to send from. This part sets that up. It takes about ten minutes.
-
-**If you skip this part, nothing breaks.** The form still works: its button becomes **Open in my email app**, which opens the visitor's own email with the message already written. You just don't get messages sent straight to you.
-
-### Set it up with Gmail (about ten minutes)
-
-Use a Gmail address that is only for the site if you can. Make a new one if you like (a free address is fine).
-
-1. Sign in to that Google account and turn on **2-Step Verification**: open `https://myaccount.google.com/security`. Google only gives out app passwords when it is on.
-2. Open `https://myaccount.google.com/apppasswords`. Type a name like `District` and press **Create**. Google shows a password of 16 letters. Copy it. (You can't see it again later, but you can make a new one.)
-3. In the Terminal, in the District folder, paste these lines **one block at a time**. Change `your-address@gmail.com` to the Gmail address, and `the-16-letters` to the app password with no spaces:
-   ```
-   cp -n .env.example .env
-   sed -i '/^SMTP_/d' .env
-   echo "SMTP_HOST=smtp.gmail.com" >> .env
-   echo "SMTP_PORT=465" >> .env
-   echo "SMTP_USER=your-address@gmail.com" >> .env
-   echo "SMTP_PASS=the-16-letters" >> .env
-   ```
-   By default the messages arrive in that same Gmail inbox. To send them somewhere else, add `echo "CONTACT_TO=other-address@example.com" >> .env`.
-4. Test it:
-   ```
-   npm run contact-test
-   ```
-   It says **Done. A test email was sent.** Look in the inbox (and the spam folder). If it says something else, it explains what to fix. The usual cause is a wrong app password.
-5. Stop District (**Ctrl + C**) and start it again with `npm start`. Open **Contact → Send a message**. The button says **Send message** (not "Open in my email app"). Send yourself one to check.
-
-### Other mail services
-
-Any service that gives you SMTP details works (Outlook, Brevo, Mailgun, Resend and others). Put their values in the same four lines: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`. Port `465` goes with `SMTP_SECURE=true` (it is the default for 465). Port `587` needs `SMTP_SECURE=false`.
-
-### If you put District online
-
-- Put the same `SMTP_` lines into your host's **Environment** settings (Part 5), the same names as in `.env`. Nothing is stored on the server, so this works on hosts that don't keep files, too.
-- Anyone who finds the site can use the form, so District limits it: three messages per person per hour, ten per day, and 100 for the whole site per day (change that with `CONTACT_MAX_PER_DAY`). A hidden box on the form catches most robots.
-- Gmail lets a normal account send about 500 emails a day, so those limits keep you well under it.
-
-### Looking after people's information
-
-The message goes through your mail provider to your inbox. District does not keep a copy and does not write it to a log. If a visitor typed their email address, it is in the email so you can answer them. If you run the site for other people (especially children at a school), tell them that, and check what your school or country requires.
-
-### If it doesn't work
-
-| What you see | What to do |
-| --- | --- |
-| The button says **Open in my email app** | District doesn't have working mail settings. Run `npm run contact-test` and read what it says. Then restart District. |
-| `contact-test` says the login was refused | The app password is wrong, or 2-Step Verification is off. Make a new app password and redo step 3. |
-| `contact-test` works but nothing arrives | Look in the spam folder of the `CONTACT_TO` address (or the Gmail address, if you didn't set one). |
-| Someone says "You sent a few messages already" | That is the limit per person. It clears after an hour. |
 
 ---
 
@@ -285,7 +228,6 @@ Scramjet and Ultraviolet work this way.
 | `localhost:3000` doesn't open | In the Terminal press **Ctrl + C**, then run `HOST=0.0.0.0 npm start`. Open `http://localhost:3000` again. |
 | A site loads blank or broken | Try another **Proxy Engine** in Settings → Privacy. Some sites block proxies completely, and some work in only one engine. |
 | It says the proxy "needs the District server" | You opened the page without the server. Start it with `npm start` and open `http://localhost:3000`. |
-| The Contact button says "Open in my email app" | Email isn't set up yet. See Part 6, then run `npm run contact-test`. |
 | Ultraviolet is slow or breaks on a site | Its makers have retired it. Use Scramjet. If a page fails in Ultraviolet, the error screen has a **Try Scramjet** button. |
 | A Scratch Views game won't download | The game files are big. Check the server is running and try again. District tries three CDNs in turn. If your network blocks all of them, the game can't load. |
 | Music, videos or search hints say they can't load | They all go through the District server. Check that `npm start` is still running and that you opened `http://localhost:3000` (not a saved copy of the page). Piped and Invidious servers also go down sometimes, so try again later. |

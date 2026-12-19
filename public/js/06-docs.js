@@ -447,23 +447,14 @@ function DOCS() {
         docCall('tip', 'Export your data before a reset if you might want it back, or before moving to another browser or device.')
       ] },
     { id: 'contact', g: 'Customize and privacy', t: 'Contact form', icon: 'i-mail',
-      lede: 'How to send the team a message, and what happens to it.',
+      lede: 'How to send the team a message.',
       body: () => [
-        docCall('note', 'You don’t need an account to send a message. Nothing in District needs one.'),
+        docCall('note', 'There is no account and no sign-in. District doesn’t send or keep your message at all. It opens your own email app, and you send it from there.'),
         docH2('Send a message'),
-        docP('Open **Contact → Send a message**. Pick what it’s about, add a short subject and your message, and press **Send message**. If you want an answer, put your email address in the **Your email** box. It is optional, and it is only used to answer you. Ticking **Include technical details** adds your browser, window size and proxy engine, which helps a lot with bug reports. It never includes your history or anything personal.'),
-        docH2('If the button says “Open in my email app”'),
-        docP('That means the site you are on can’t send email by itself. The button then opens your own email app with the message already written, and you press send there. **Copy message** copies the text in case your email app doesn’t open.'),
-        docH2('What happens to your message'),
-        docTable(['What', 'Where'], [
-          ['**Your message**', 'It is emailed to the team. The server does not keep a copy and does not write it to a log.'],
-          ['**Your email address**', 'Only in that email, if you chose to give one.'],
-          ['**Your settings and history**', 'Never sent. They stay in this browser.']
-        ]),
-        docP('To stop robots, there is a limit of a few messages per person per hour, and a limit for the whole site per day.'),
-        docCall('tip', 'Don’t put a password or anything private in a message. For something private, use the email on the **Find us online** tab.'),
-        docH2('If you run District yourself'),
-        docP('The form sends email once you give District a mail account to send from. Add the `SMTP_` lines to your `.env` file and restart, then run `npm run contact-test` to send yourself a test email. The steps are in the guide that comes with District (GUIDE.md, Part 6). Until then, the form opens the visitor’s own email app instead, so it never just does nothing.')
+        docP('Open **Contact → Send a message**. Pick what it’s about, add a short subject and your message, and press **Open in my email app**. Your email app opens with the message already written, addressed to the team. Press send there. Ticking **Include technical details** adds your browser, window size and proxy engine, which helps a lot with bug reports. It never includes your history or anything personal.'),
+        docH2('If nothing opens'),
+        docP('Some computers have no email app set up for links. Press **Copy message** instead, and paste the text into an email from any mail service. The address is on the **Find us online** tab, with a copy button.'),
+        docCall('tip', 'Don’t put a password or anything private in a message. Your email app and mail service keep a copy, the same as any email you send.')
       ] },
     { id: 'keys', g: 'Reference', t: 'Keyboard shortcuts', icon: 'i-keyboard',
       lede: 'Every keyboard shortcut in one place.',

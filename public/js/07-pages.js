@@ -26,7 +26,7 @@ const CT_FAQ = [
   ['A game won’t load', 'Try another source from the source menu at the top of the Games page. Some games only work in one source. If none load, check the Status tab here: it shows if the game library or the tunnel is down.', ['Open Games', 'district:games']],
   ['A website is blank or won’t open', 'Some sites block proxies. Switch the proxy engine in Settings, under Privacy, and try again. Scramjet is the best first choice, and Ultraviolet is the other one to try.', ['Open Settings', 'district:settings']],
   ['How do I add a Chrome extension?', 'Open the Extensions page, search for it, and press Add. You can also drop a .crx or .zip file there. Its button shows up on the toolbar, and you can pin or hide it from the puzzle menu. Some extensions need browser features District doesn’t have and won’t work.', ['Open Extensions', 'district:extensions']],
-  ['Does District keep my data on a server?', 'Very little. Your settings, bookmarks and history stay in this browser, and the server only passes your requests along. The one exception is the contact form: when you send a message, the server emails it to the team and does not keep a copy. There are no accounts. AI keys you type into Settings are saved in this browser only.', null],
+  ['Does District keep my data on a server?', 'Very little. Your settings, bookmarks and history stay in this browser, and the server only passes your requests along. The contact form doesn’t send anything itself: it opens your own email app with the message filled in. There are no accounts. AI keys you type into Settings are saved in this browser only.', null],
   ['How do I start over?', 'In Settings, open Advanced and press Reset All Settings. It clears everything District saved in this browser and reloads the page. You can run the Welcome Tour again from the same place.', ['Open Settings', 'district:settings']],
   ['Where can I find out how things work?', 'The docs explain every page, shortcut and setting, and they have a search box at the top of the side list.', ['Open the docs', DOCS_URL]]
 ];
@@ -47,9 +47,9 @@ function buildContact() {
   });
   const ph = (t, d) => { const x = mk('div', 'exa-ph'), a = mk('h2'), b = mk('p'); a.textContent = t; b.textContent = d; x.append(a, b); return x; };
 
-  /* send a message: no account. The form is in 21-contact.js; it emails the team, or opens the visitor's own email app when the server can't send */
+  /* send a message: no account and no server. The form is in 21-contact.js; it opens the visitor's own email app with the message filled in */
   const cmp = ContactForm.build({ kinds: CT_KINDS, tech: ctTech });
-  panels.message.append(ph('Send a message', 'Pick what it’s about and write it below. No account is needed.'), cmp.el);
+  panels.message.append(ph('Send a message', 'Pick what it’s about and write it below. It opens your email app with the message ready to send.'), cmp.el);
   Object.assign(hooks, { message: cmp.show });
   const prefill = () => { if (!ctPrefill) return; cmp.prefill(ctPrefill); ctPrefill = null; pick('message'); };
   APP_PAGES.contact = { show: prefill };

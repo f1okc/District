@@ -1,18 +1,5 @@
-/* The Contact page: the message form, and using the whole width of the page (see js/21-contact.js) */
+/* The Contact page uses the whole width of the page (the form is in js/21-contact.js) */
 #contact-page .exa-ph p{max-width:none}
 #contact-page .ct-form,#contact-page .ct-faq,#contact-page .ct-status,#contact-page .ct-team2{max-width:none}
 #contact-page .ct-form .txt{height:52px}
 #contact-page .ct-form textarea.txt{height:auto;min-height:220px}
-.ct-row2{display:grid;grid-template-columns:minmax(0,1fr);gap:16px 22px;align-items:start}
-@container exa (min-width:1000px){.ct-row2{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.ct-hint{color:var(--muted);font-size:.78rem;line-height:1.4}
-.ct-field[hidden]{display:none}
-.ct-mode{margin:0;padding:12px 14px;border:1px dashed var(--line-2);border-radius:14px;color:var(--muted);font-size:.86rem;line-height:1.5}
-.ct-mode[hidden]{display:none}
-/* the hidden box for robots: off the page, not just invisible, so a person never meets it */
-.ct-trap{position:absolute!important;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
-.ct-card{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin:0 0 18px;padding:24px 26px;border:1px solid var(--line);border-radius:20px;background:var(--bg)}
-.ct-card h3{margin:0;font-size:1.15rem;font-weight:800}
-.ct-lead{margin:0;color:var(--muted);font-size:.92rem;line-height:1.55}
-.ct-sent[hidden]{display:none}
-.cta.busy{opacity:.7;pointer-events:none}
