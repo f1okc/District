@@ -112,5 +112,5 @@ try {
 }
 console.log(`\n  District is running.\n  Open this in your browser:  http://localhost:${PORT}\n`);
 music.status().then((m) => {
-  console.log(m.ytdlp ? `  Music: yt-dlp ${m.version} is ready.\n` : '  Music: yt-dlp is not installed yet, so the YouTube Music source is off.\n         To turn it on, stop this (Ctrl+C), then run:  npm run music:install\n');
+  console.log(m.ytdlp ? `  Music: yt-dlp ${m.version} is ready. (Songs not playing? Settings > Music > Check Music Sources says why.)\n` : '  Music: yt-dlp is not installed yet, so the YouTube Music source is off.\n         To turn it on, stop this (Ctrl+C), then run:  npm run music:install\n');
 }).catch(() => {});

@@ -21,7 +21,17 @@ else asset = 'yt-dlp';
 const target = path.join(root, 'bin', platform === 'win32' ? 'yt-dlp.exe' : 'yt-dlp');
 
 const say = (t) => console.log('  ' + t);
-const die = (t) => { console.error('\n  Could not install yt-dlp: ' + t + '\n'); process.exit(1); };
+/* --if-missing  skip when a working copy (less than 45 days old) is already in the "bin" folder      --soft  never fail (used by "npm install", so a bad connection can't break the install) */
+const soft = process.argv.includes('--soft'), ifMissing = process.argv.includes('--if-missing');
+const die = (t) => { console.error('\n  Could not install yt-dlp: ' + t + (soft ? '\n  (The site still works. Music will use Piped until you run:  npm run music:install)' : '') + '\n'); process.exit(soft ? 0 : 1); };
+if (soft && (process.env.CI || process.env.VERCEL || process.env.YT_DLP_SKIP)) process.exit(0);   // build servers don't need it
+if (ifMissing) {
+  const have = spawnSync(target, ['--version'], { encoding: 'utf8', timeout: 60000 });
+  const v = have.status === 0 ? have.stdout.trim() : '', m = /^(\d{4})\.(\d{1,2})\.(\d{1,2})/.exec(v);
+  const days = m ? (Date.now() - Date.UTC(+m[1], +m[2] - 1, +m[3])) / 86400000 : 0;
+  if (m && days <= 45) { say('yt-dlp ' + v + ' is already installed.'); process.exit(0); }
+  if (m) say('yt-dlp ' + v + ' is about ' + Math.round(days) + ' days old. YouTube changes often, so getting a fresh copy ...');   // old copies are the usual reason songs stop playing
+}
 
 async function get(url, what) {
   let r;

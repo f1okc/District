@@ -727,6 +727,20 @@ svg.crown{position:absolute;left:-.1em;top:-.34em;width:.4em;height:.4em;transfo
 .mu-head p{margin:0 0 14px;color:var(--muted)}
 .mu-sec{margin-top:22px}
 .mu-about{margin:0;max-width:70ch;color:var(--muted);line-height:1.55}
+.mu-check{margin:0 0 6px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel,transparent);display:flex;flex-direction:column;gap:6px}
+.mu-check h4{margin:10px 0 2px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.mu-check h4:first-child{margin-top:0}
+.mu-st{display:flex;flex-direction:column;gap:2px;padding-left:2px}
+.mu-st b{font-weight:600}
+.mu-st span{color:var(--muted);font-size:13px;line-height:1.45;word-break:break-word}
+.mu-st span.fix{color:inherit}
+.mu-st.ok b{color:#3fb97a}
+.mu-st.warn b{color:#d9a53b}
+.mu-st.bad b{color:#e5604f}
+.mu-chk-wait,.mu-chk-sum{margin:6px 0 0}
+.mu-chk-sum.ok{color:#3fb97a}
+.mu-chk-sum.bad{color:#e5604f}
+.mu-check .btn{align-self:flex-start;margin-top:4px}
 .mu-sec>h2{margin:0 0 10px;font-size:1.25rem;letter-spacing:-.01em}
 .mu-shelf{display:flex;gap:6px;overflow-x:auto;margin:0 -8px;padding:4px 8px 12px;scrollbar-width:thin}
 .mu-card{flex:none;width:168px;padding:12px;border:0;border-radius:14px;background:none;color:var(--text);text-align:left;transition:background-color .2s}

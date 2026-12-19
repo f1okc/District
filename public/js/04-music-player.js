@@ -44,22 +44,28 @@ async function muNodes() {
   fjson('https://api.invidious.io/instances.json?sort_by=type,health', 6000).then(d => { const h = d.filter(x => x[1] && x[1].type === 'https' && x[1].api).map(x => x[1].uri); if (h.length) ivLive = h; }).catch(() => {});
   return ivLive;
 }
-function muRank(list, t) {
-  const bad = /\b(cover|karaoke|instrumental|reaction|tutorial|slowed|sped up|8d|nightcore)\b/i, want = t.title.toLowerCase(), first = t.artist.toLowerCase().split(' ')[0];
-  return list.filter(x => x.videoId && x.lengthSeconds > 30 && x.lengthSeconds < 900).map(x => {
-    let sc = 0; const ti = (x.title || '').toLowerCase();
-    if (ti.includes(want)) sc += 4; if ((x.author || '').toLowerCase().includes(first)) sc += 3; if (/official audio|topic|provided to youtube/i.test(x.title + ' ' + x.author)) sc += 2;
-    if (bad.test(x.title) && !bad.test(t.title)) sc -= 5; if (t.dur && Math.abs(x.lengthSeconds - t.dur) < 6) sc += 3; else if (t.dur && Math.abs(x.lengthSeconds - t.dur) > 40) sc -= 2;
-    return { ...x, sc };
-  }).sort((a, b) => b.sc - a.sc);
-}
+/* x8rr's rule for "which result is the song": the ARTIST, the SONG, the VERSION and the LENGTH must all agree, or there is no match at all.
+   The rule lives in one file the server also uses (server/music-rules.js); the browser loads it from the server. */
+const muRules = () => muRules.p || (muRules.p = import('/api/music/rules.js').catch(e => { muRules.p = null; throw e; }));
 async function muFind(t) {
   const key = tkey(t); if (muVid[key]) return muVid[key];
-  const qs = t.artist + ' ' + t.title + ' audio'; let out = [];
-  for (const base of await muNodes()) { try { out = muRank(await fjson(base + '/api/v1/search?type=video&fields=videoId,title,author,lengthSeconds&q=' + enc(qs), 7000), t); if (out.length) break; } catch { /* next node */ } }
-  if (!out.length) for (const base of MU_PIPED) { try { const j = await fjson(base + '/search?filter=music_songs&q=' + enc(qs), 7000); out = muRank((j.items || []).map(x => ({ videoId: String(x.url || '').split('v=')[1], title: x.title, author: x.uploaderName, lengthSeconds: x.duration })), t); if (out.length) break; } catch { /* next node */ } }
-  if (!out.length) throw new Error('nothing found');
-  muVid[key] = out.slice(0, 4).map(x => x.videoId); const ks = Object.keys(muVid); if (ks.length > 600) delete muVid[ks[0]]; muSave('vids', muVid); return muVid[key];
+  const R = await muRules(), want = { artist: t.artist || '', title: t.title, dur: t.dur || 0 }, qs = (t.artist + ' ' + t.title).trim();
+  let hit = null;
+  /* Invidious searches YouTube itself (uploads: " audio" in the search puts the official audio first), Piped can search YouTube Music's own song list */
+  for (const base of await muNodes()) {
+    try {
+      const list = await fjson(base + '/api/v1/search?type=video&fields=videoId,title,author,lengthSeconds&q=' + enc(qs + ' audio'), 7000);
+      hit = R.pickMatch(R.songsFromUploads(list.filter(x => x.videoId).map(x => ({ id: x.videoId, title: x.title, artist: x.author, dur: x.lengthSeconds })), qs), want, 'upload'); if (hit) break;
+    } catch { /* next node */ }
+  }
+  if (!hit) for (const base of MU_PIPED) {
+    try {
+      const j = await fjson(base + '/search?filter=music_songs&q=' + enc(qs), 7000);
+      hit = R.pickMatch(R.tidy((j.items || []).map(x => ({ id: String(x.url || '').split('v=')[1] || '', title: x.title || '', artist: x.uploaderName || '', dur: x.duration || 0 })).filter(x => /^[\w-]{11}$/.test(x.id)), qs, R.CATALOG_MAX_S), want, 'catalog'); if (hit) break;
+    } catch { /* next node */ }
+  }
+  if (!hit) throw Object.assign(new Error('nothing found'), { code: 'none' });
+  muVid[key] = [hit.id]; const ks = Object.keys(muVid); if (ks.length > 600) delete muVid[ks[0]]; muSave('vids', muVid); return muVid[key];
 }
 /* yt-dlp: the District server asks yt-dlp (a free program) to find a song on YouTube Music and hands the sound to the browser.
    It only works when yt-dlp is installed on the server (npm run music:install). Nothing here goes through the proxy tunnel, because it is District's own server. */
@@ -80,43 +86,62 @@ async function ytdApi(path, ms = 45000) {
   const ac = new AbortController(), tm = setTimeout(() => ac.abort(), ms);
   try {
     const r = await fetch(path, { signal: ac.signal });
-    if (!r.ok) { let b = {}; try { b = await r.json(); } catch { /* no details */ } throw Object.assign(new Error(b.error || 'HTTP ' + r.status), { code: b.code || 'failed' }); }
+    if (!r.ok) { let b = {}; try { b = await r.json(); } catch { /* no details */ } throw Object.assign(new Error(b.error || 'HTTP ' + r.status), { code: b.code || 'failed', detail: b.detail || '' }); }
     return await r.json();
   } finally { clearTimeout(tm); }
 }
+/* Settings → Music → "Check Music Sources": the server tries every step a song needs and this shows each one in plain words, with a Copy button for the report. */
+function muCheckUi() {
+  const mkx = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+  const box = mkx('div', 'mu-check'); box.hidden = true;
+  let busy = false;
+  const run = async (b) => {
+    if (busy) return; busy = true; if (b) b.disabled = true;
+    box.hidden = false; box.replaceChildren(mkx('p', 'mu-chk-wait', 'Checking… this takes up to a minute. Each step is a real request to YouTube or SoundCloud.'));
+    try {
+      const r = await ytdApi('/api/music/check', 170000), out = [], lines = ['District music check'];
+      let g = '';
+      for (const s of r.steps) {
+        if (s.group !== g) { g = s.group; out.push(mkx('h4', '', g)); lines.push('', g); }
+        const d = mkx('div', 'mu-st ' + (s.ok ? (s.warn ? 'warn' : 'ok') : 'bad')); d.append(mkx('b', '', (s.ok ? (s.warn ? '! ' : '✓ ') : '✕ ') + s.title));
+        if (s.more) d.append(mkx('span', '', s.more));
+        if (s.fix && (!s.ok || s.warn)) d.append(mkx('span', 'fix', 'What to do: ' + s.fix));
+        out.push(d); lines.push((s.ok ? (s.warn ? 'NOTE   ' : 'OK     ') : 'PROBLEM') + ' ' + s.title + (s.more ? ' | ' + s.more : '') + (s.fix && !s.ok ? ' | What to do: ' + s.fix : ''));
+      }
+      const sum = mkx('p', 'mu-chk-sum ' + (r.ok ? 'ok' : 'bad'), r.ok ? 'Everything worked. If a song still won’t play, restart the site and try again.' : r.bad + ' step' + (r.bad === 1 ? '' : 's') + ' had a problem. Press “Copy report” and send it to whoever is helping you.');
+      const cp = mkx('button', 'btn', 'Copy report'); cp.type = 'button';
+      cp.addEventListener('click', () => { const text = lines.join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast('Report copied.'), () => { const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select(); try { document.execCommand('copy'); toast('Report copied.'); } catch { toast('Couldn’t copy. Select the text above and copy it by hand.'); } ta.remove(); }); });
+      box.replaceChildren(...out, sum, cp);
+    } catch (e) { box.replaceChildren(mkx('p', 'mu-chk-sum bad', 'The check could not run: ' + (e && e.message ? e.message : 'the District server did not answer') + '. Is the site still running?')); }
+    finally { busy = false; if (b) b.disabled = false; }
+  };
+  return { box, run };
+}
 const ytTrack = x => ({ title: x.title, artist: x.artist || '', album: '', art: x.art || '', dur: x.dur || 0, yt: x.id });
 const scTrack = x => ({ title: x.title, artist: x.artist || '', album: '', art: x.art || '', dur: x.dur || 0, sc: x.id });
+/* A song we only know by name is looked up by the SERVER with x8rr's rule: the artist, the song, the version and the length must all agree, or there is no match
+   (a wrong song is worse than a song that is not found). Songs from YouTube Music's lists already carry their YouTube id and skip this. */
 async function ytdlpFind(t) {
   if (t.yt) return [t.yt];
   const key = 'yt|' + tkey(t); if (muVid[key]) return muVid[key];
-  const j = await ytdApi('/api/music/search?limit=10&q=' + enc(t.artist + ' ' + t.title));
-  const out = muRank((j.items || []).map(x => ({ videoId: x.id, title: x.title, author: x.artist, lengthSeconds: x.dur || 200 })), t);
-  if (!out.length) throw Object.assign(new Error('Nothing like it was found on YouTube Music.'), { code: 'none' });
-  muVid[key] = out.slice(0, 3).map(x => x.videoId); const ks = Object.keys(muVid); if (ks.length > 600) delete muVid[ks[0]]; muSave('vids', muVid); return muVid[key];
+  const j = await ytdApi('/api/music/find?source=yt&dur=' + (t.dur || 0) + '&artist=' + enc(t.artist || '') + '&title=' + enc(t.title), 60000);
+  muVid[key] = [j.item.id]; const ks = Object.keys(muVid); if (ks.length > 600) delete muVid[ks[0]]; muSave('vids', muVid); return muVid[key];
 }
 /* asks the server for the first byte, so a problem (yt-dlp missing, YouTube saying no) comes back as words instead of a silent error */
 async function ytdlpUrl(id) {
   const url = '/api/music/stream?id=' + enc(id), r = await fetch(url, { headers: { Range: 'bytes=0-0' } });
-  if (!r.ok) { let b = {}; try { b = await r.json(); } catch { /* no details */ } throw Object.assign(new Error(b.error || 'HTTP ' + r.status), { code: b.code || 'failed' }); }
+  if (!r.ok) { let b = {}; try { b = await r.json(); } catch { /* no details */ } throw Object.assign(new Error(b.error || 'HTTP ' + r.status), { code: b.code || 'failed', detail: b.detail || '' }); }
   try { await r.arrayBuffer(); } catch { /* only the first byte */ }
   return url;
 }
 const YT_STOP = /^(missing|blocked|parked|outdated|limit|busy)$/;   /* trying the song's other versions would not help */
-/* SoundCloud: also through yt-dlp on the District server, but it is a different website with its own search, so it keeps working when YouTube is
-   being difficult. Many songs there are re-uploads or remixes, so a song is only taken when its name AND (its artist OR its length) match. */
+/* SoundCloud: also through yt-dlp on the District server, but it is a different website with its own search, so it keeps working when YouTube is being difficult.
+   The server takes a SoundCloud upload only when it names the song AND the artist, is the same version and has the same length. */
 async function scFind(t) {
   if (t.sc) return [t.sc];
   const key = 'sc|' + tkey(t); if (muVid[key]) return muVid[key];
-  const j = await ytdApi('/api/music/search?source=sc&limit=12&q=' + enc(t.artist + ' ' + t.title));
-  const clean = x => String(x || '').toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-  const want = clean(t.title.replace(/\s*[([].*$/, '')), first = clean(t.artist).split(' ')[0] || '', bad = /\b(cover|karaoke|instrumental|reaction|tutorial|slowed|sped up|8d|nightcore|remix|mashup|bootleg|flip|edit)\b/i;
-  const good = (j.items || []).filter(x => x.id && x.title && (!x.dur || (x.dur > 30 && x.dur < 900))).map(x => {
-    const ti = clean(x.title), byName = want.length > 1 && ti.includes(want), byArtist = !!first && (clean(x.artist).includes(first) || ti.includes(first)), byLen = !!(t.dur && x.dur && Math.abs(x.dur - t.dur) < 6);
-    let sc = byName ? 5 : 0; if (byArtist) sc += 4; if (byLen) sc += 3; if (bad.test(x.title) && !bad.test(t.title)) sc -= 6;
-    return { id: x.id, sc, ok: byName && (byArtist || byLen) };
-  }).filter(x => x.ok && x.sc >= 7).sort((a, b) => b.sc - a.sc);
-  if (!good.length) throw Object.assign(new Error('That song isn’t on SoundCloud.'), { code: 'none' });
-  muVid[key] = good.slice(0, 3).map(x => x.id); const ks = Object.keys(muVid); if (ks.length > 600) delete muVid[ks[0]]; muSave('vids', muVid); return muVid[key];
+  const j = await ytdApi('/api/music/find?source=sc&dur=' + (t.dur || 0) + '&artist=' + enc(t.artist || '') + '&title=' + enc(t.title), 60000);
+  muVid[key] = [j.item.id]; const ks = Object.keys(muVid); if (ks.length > 600) delete muVid[ks[0]]; muSave('vids', muVid); return muVid[key];
 }
 async function pipedStream(id) {
   const pick = a => a.filter(x => x.url).sort((x, y) => Math.abs((x.bitrate || 0) - 130000) - Math.abs((y.bitrate || 0) - 130000))[0];
@@ -173,29 +198,30 @@ setInterval(() => {
 async function mpLoad(startAt) {
   const t = mp.q[mp.i]; if (!t) return;
   mp.engine = mp.pref; const my = ++mp.run; mp.loading = true; mp.playing = false; mp.pos = 0; mp.dur = t.dur || 0; mpEmit(); muLyr = null; muLyrKey = '';
+  let firstWhy = null;   /* the first real reason a source gave (shown if nothing plays) */
   if (prefs.musicRecent !== false) { muRecent = [t, ...muRecent.filter(x => tkey(x) !== tkey(t))].slice(0, 40); muSave('recent', muRecent); }
   try {
-    /* The sources to try, in order. A song picked straight from SoundCloud stays there, and one picked from YouTube Music can also be played from Piped by its own video id. Otherwise the chosen source goes first,
-       and yt-dlp's two sites back each other up before Piped is used. Piped and "YT Music (direct)" have no backup, as before. */
-    const pref = mp.pref, plan = t.sc ? ['sc'] : t.yt ? ['ytdlp', 'piped'] : pref === 'ytdlp' ? ['ytdlp', 'sc', 'piped'] : pref === 'sc' ? ['sc', 'ytdlp', 'piped'] : [pref];
-    let ok = false, firstWhy = null;
+    /* The sources to try, in order. The chosen source goes first, and yt-dlp's two sites back each other up before Piped is used. Piped and "YT Music (direct)" have no backup, as before.
+       A song saved from SoundCloud earlier stays on SoundCloud. A song from YouTube Music's lists already knows its YouTube video (t.yt), so Piped and the YouTube player play it straight away. */
+    const pref = mp.pref, plan = t.sc ? ['sc'] : pref === 'ytdlp' ? ['ytdlp', 'sc', 'piped'] : pref === 'sc' ? ['sc', 'ytdlp', 'piped'] : [pref];
+    let ok = false;
     for (const eng of plan) {
       mp.engine = eng; let vids;
       try {
         if (eng === 'ytdlp' || eng === 'sc') {
           await muYtLoad(); if (my !== mp.run) return;
           if (!muYt.ok) {
-            if (!muYt.said) { muYt.said = true; toast('yt-dlp isn’t set up on this server yet, so songs play through Piped. Docs → Music shows the one-line setup.'); }
+            if (!muYt.said) { muYt.said = true; toast('yt-dlp isn’t set up on this server yet, so songs play through Piped. Settings → Music → Check Music Sources says what to do.'); }
             if (!plan.includes('piped')) plan.push('piped');   /* a saved song from YouTube or SoundCloud is looked up by name instead */
             continue;
           }
           vids = eng === 'sc' ? await scFind(t) : await ytdlpFind(t);
-        } else vids = t.pv ? [t.pv] : t.yt ? [t.yt] : await muFind(t);   /* a song picked from Piped's or YouTube Music's lists already knows its video */
+        } else vids = t.yt ? [t.yt] : await muFind(t);
         if (my !== mp.run) return;
       } catch (e) { if (my !== mp.run) return; if (!firstWhy && muSrv()) firstWhy = e; if (plan.length === 1) throw e; continue; }
       for (const id of vids) { try { await engPlay(id, my); ok = true; break; } catch (e) { if (my !== mp.run) return; if (!firstWhy && muSrv()) firstWhy = e; if (muSrv() && YT_STOP.test((e && e.code) || '')) break; } }
       if (my !== mp.run) return;
-      if (!ok && t.pv && !muSrv()) { try { for (const id of await muFind(t)) { if (id === t.pv) continue; try { await engPlay(id, my); ok = true; break; } catch (e) { if (my !== mp.run) return; } } } catch { /* nothing else found */ } if (my !== mp.run) return; }   /* its own video would not play: look it up by name */
+      if (!ok && t.yt && !muSrv()) { try { for (const id of await muFind(t)) { if (id === t.yt) continue; try { await engPlay(id, my); ok = true; break; } catch (e) { if (my !== mp.run) return; } } } catch { /* nothing else found */ } if (my !== mp.run) return; }   /* its own video would not play: look it up by name */
       if (ok) break;
       if (eng === 'ytdlp') delete muVid['yt|' + tkey(t)]; else if (eng === 'sc') delete muVid['sc|' + tkey(t)];
     }
@@ -204,10 +230,19 @@ async function mpLoad(startAt) {
     /* said once per song, and only when the first choice did not work */
     if (muYt.ok && plan.length > 1 && mp.engine !== plan[0]) {
       const name = { ytdlp: 'YouTube Music', sc: 'SoundCloud', piped: 'Piped' };
-      toast((firstWhy && firstWhy.code && firstWhy.code !== 'failed' ? firstWhy.message + ' ' : 'Couldn’t get “' + t.title + '” from ' + name[plan[0]] + '. ') + 'Playing it from ' + name[mp.engine] + '.');
+      const det = firstWhy && /^(failed|outdated)$/.test(firstWhy.code || 'failed') && firstWhy.detail ? ' (' + String(firstWhy.detail).split(' | ')[0].slice(0, 110) + ')' : '';
+      if (firstWhy) console.warn('[music] ' + name[plan[0]] + ' could not play “' + t.title + '”: ' + (firstWhy.code || '') + ' ' + (firstWhy.message || '') + ' ' + (firstWhy.detail || ''));
+      toast((firstWhy && firstWhy.code && firstWhy.code !== 'failed' ? firstWhy.message : 'Couldn’t get “' + t.title + '” from ' + name[plan[0]] + '.') + det + ' Playing it from ' + name[mp.engine] + '.' + (muYt.hinted || !firstWhy || firstWhy.code === 'none' ? '' : (muYt.hinted = true, ' Settings → Music → Check Music Sources shows why.')));
     }
     if (startAt) engSeek(startAt);
-  } catch { if (my === mp.run) { mp.loading = false; toast('Couldn’t play “' + t.title + '”. Skipping.'); mpNext(true); } }
+  } catch (e) {
+    if (my === mp.run) {
+      mp.loading = false;
+      const w = firstWhy || e, why = w && w.message && w.code && !/^(unplayable|nothing found)$/.test(w.message) ? ' ' + w.message + (/^(failed|outdated)$/.test(w.code) && w.detail ? ' (' + String(w.detail).split(' | ')[0].slice(0, 110) + ')' : '') : '';
+      if (w && w.code) console.warn('[music] could not play “' + t.title + '”: ' + w.code + ' ' + (w.message || '') + ' ' + (w.detail || ''));
+      toast('Couldn’t play “' + t.title + '”.' + why + ' Skipping.'); mpNext(true);
+    }
+  }
   mpEmit();
 }
 function mpPlay(list, i) { mp.q = list.slice(); mp.i = i; mpLoad(); }

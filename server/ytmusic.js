@@ -109,9 +109,9 @@ export function registerYtMusic(app, { env, limited, fetch: customFetch } = {}) 
   function explain(e) {
     if (e && e.code && MSG[e.code]) return e;
     const t = String((e && (e.message || e.info && JSON.stringify(e.info))) || e || '');
-    if (/\b(429|403)\b|Too Many Requests|not a bot|sign in to confirm|captcha/i.test(t)) return oops('blocked');
-    if (/status code (400|404)\b/i.test(t)) return oops('none');
-    return oops('failed');
+    const x = /\b(429|403)\b|Too Many Requests|not a bot|sign in to confirm|captcha/i.test(t) ? oops('blocked') : /status code (400|404)\b/i.test(t) ? oops('none') : oops('failed');
+    x.detail = clean(t, 200);
+    return x;
   }
   /* one request at a time per key, a short memory, a few at once, and a pause if YouTube keeps saying no */
   async function run(key, ttl, fn) {
@@ -151,7 +151,7 @@ export function registerYtMusic(app, { env, limited, fetch: customFetch } = {}) 
     if (limited && limited(req.ip)) { const e = oops('limit'); reply.code(e.http).send({ error: e.message, code: e.code }); return false; }
     return true;
   }
-  const fail = (reply, e) => { const x = explain(e); return reply.code(x.http || 502).send({ error: x.message, code: x.code }); };
+  const fail = (reply, e) => { const x = explain(e); return reply.code(x.http || 502).send({ error: x.message, code: x.code, detail: x.detail || '' }); };
 
   app.get('/api/music/catalog/yt/search', async (req, reply) => {
     const q = clean(String((req.query && req.query.q) || '').replace(/[\u0000-\u001f]+/g, ' '), 120);
@@ -229,6 +229,8 @@ export function registerYtMusic(app, { env, limited, fetch: customFetch } = {}) 
   });
 
   return {
-    async status() { try { await load(); return true; } catch { return false; } }
+    async status() { try { await load(); return true; } catch { return false; } },
+    /* for the "Check music" button: one real song search, with the reason when it fails */
+    async songs(q, limit = 3) { return run('check|' + q + '|' + Date.now(), 1000, (mc) => searchOne(mc, q, 'songs', limit)); }
   };
 }

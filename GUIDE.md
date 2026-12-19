@@ -116,7 +116,7 @@ Go through these in order. Each one tests a different piece.
 | 23 | On the home page, press **+** left of the search bar | A menu offers **Add image** and **AI model**. Add image is greyed out if no image-reading model is available. |
 | 24 | **Settings → Privacy → Study Page First**, switch it on, then open a new tab | A plain study page shows first, and District loads about one second later with no input. Switch on **Require an Input** next to it and the page waits until you triple-click its big heading (or type `district`). |
 | 25 | Open **Games** twice (go to Music in between) | The order of the games is different each time. Pick a source in the Source menu, click a game: it opens that source's copy. |
-| 26 | **Music**, then click the **SoundCloud** button at the bottom, search for a song and click it under **Songs** | The line under the title says **From SoundCloud.** and the song plays. Artists are SoundCloud profiles, and opening one shows its tracks and albums. Click **yt-dlp** again to go back to YouTube Music, and the same search is asked again. |
+| 26 | **Music**, then click the **SoundCloud** button at the bottom, search for a song and click it under **Songs** | The lists are the same YouTube Music ones as before, and the line under the title says **The lists are YouTube Music’s, the same for every source. The songs play from SoundCloud.** The song plays (or, if it isn't on SoundCloud, a message says so and the next source plays it). Click **yt-dlp** again to go back. |
 | 27 | On the home page, open the search-engine menu (the logo left of the search bar) | A compact two-column list opens right under the button and fits on short screens, with no scrolling of the page. |
 | 28 | **Contact → Send a message** | A form with what-it-is-about buttons, a subject and a message. There is no sign-in. |
 | 29 | Fill it in and press **Open in my email app** | Your email app opens with the subject and message already written. **Copy message** copies the same text. |
@@ -125,6 +125,7 @@ Go through these in order. Each one tests a different piece.
 | 32 | **Settings → Experiments → Light or Dark Mode → Light** | District turns light. It is no longer in the ⋮ menu. |
 | 33 | Stop District, run `cd ~/District && npm run music:install`, then `npm start` | The text it prints includes **Music: yt-dlp ... is ready.** |
 | 34 | **Music**, check that the **yt-dlp** button is already lit (you don't have to pick it), search for a song and click it | The song plays. Drag the progress bar and it jumps there. The line under the title says **From YouTube Music.**, and artists and albums open YouTube Music's own artist and album pages. |
+| 35 | **Settings → Music → Check Music Sources → Run check** | After up to a minute, a list shows each step with a ✓ or ✕ in plain words: yt-dlp, the lists, SoundCloud and YouTube (search, open a song, download its audio). **Copy report** copies it. |
 
 If a site won't load in one engine, try another. Different engines work on different sites. That is the whole point of having three.
 
@@ -225,6 +226,10 @@ npm start
 4. Look at the text it prints. You want to see **Music: yt-dlp 20XX.XX.XX is ready.**
 5. Open **Music**. The **yt-dlp** button at the bottom is already chosen for you. Search for a song and click it. The first song can take 5 to 10 seconds. After that it is quicker.
 
+(`npm install` also tries to fetch yt-dlp by itself, so step 2 is only needed if that didn't work or you want to update it.)
+
+**If songs don't play.** Open **Settings → Music → Check Music Sources** and press **Run check**, or stop District and run `npm run music:test`. It tries every step on your computer (is yt-dlp there and fresh, do the lists answer, can SoundCloud and YouTube be searched, can a song be opened, can its audio be downloaded) and says what failed and what to do. Press **Copy report** and send it to whoever is helping you.
+
 **Keep it fresh.** YouTube changes often, and an old yt-dlp is the number one reason songs stop playing. When that happens, stop District, run the same `npm run music:install` again, and start it again.
 
 **If it says YouTube wants proof you're not a robot.** That is YouTube blocking your internet address for a while. Wait a bit and try again. If it keeps happening, you can give yt-dlp a `cookies.txt` file from a **spare** Google account (never your main one, because anything with that file can act as that account), save it as `~/District/cookies.txt`, and add this line to `.env`:
@@ -237,7 +242,7 @@ echo 'YT_DLP_COOKIES=/home/YOURNAME/District/cookies.txt' >> .env
 
 **If you put District online.** YouTube blocks most hosting companies' internet addresses, so yt-dlp often does not work on a free host. It works best on your own computer. On a host that does allow it, add `&& npm run music:install` to the build command (so it reads `npm install && npm run music:install`).
 
-**What it does and doesn't do.** District only streams a song while you listen, like opening it in a player. It does not save songs. YouTube's rules limit using its videos outside its own apps, so keep this for your own listening and don't run a public music site on it.
+**What it does and doesn't do.** District plays a song while you listen, like opening it in a player. If yt-dlp has to download it first, the copy sits in `data/music-tmp` and is deleted after about 20 minutes. It does not keep songs. YouTube's rules limit using its videos outside its own apps, so keep this for your own listening and don't run a public music site on it.
 
 ---
 

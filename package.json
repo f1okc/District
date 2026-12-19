@@ -9,9 +9,10 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "check": "node scripts/check.mjs",
+    "music:test": "node scripts/music-test.mjs",
     "music:install": "node scripts/get-ytdlp.mjs",
     "games:scratch": "node scripts/scratch-index.mjs",
-    "postinstall": "node scripts/build-sapphire.mjs"
+    "postinstall": "node scripts/build-sapphire.mjs && node scripts/get-ytdlp.mjs --if-missing --soft"
   },
   "engines": {
     "node": ">=20"

@@ -1,18 +1,21 @@
 /* ================= Music catalogs =================
-   Every music source brings its own search, albums, artists and covers, and the Music page uses the one that is selected:
-     yt-dlp ........ YouTube Music's own lists (the District server asks YouTube Music, see server/ytmusic.js)
-     SoundCloud .... SoundCloud's own search, profiles and albums (through yt-dlp on the server)
-     Piped ......... YouTube Music's lists through Piped (the music_songs / music_albums / music_artists searches)
-     YT Music (direct) has no lists of its own, so it uses Apple Music's.
-   Apple Music (iTunes) and Deezer are the backup: they are used only when the selected source has nothing for a search, or does not answer.
+   All the music sources share one set of lists: yt-dlp's, which is YouTube Music's own search, songs, albums, artists and covers (the District
+   server asks YouTube Music, see server/ytmusic.js). The source you pick only decides where the audio comes from:
+     yt-dlp ......... plays from YouTube Music
+     SoundCloud ..... looks the song up on SoundCloud (and falls back to YouTube Music, then Piped)
+     Piped .......... plays the same YouTube video through Piped
+     YT Music (direct) plays the same YouTube video in YouTube's own player
+   Apple Music (iTunes) and Deezer are only the backup: they are used when YouTube Music's lists are not installed on the server, or have nothing
+   for a search, or do not answer.
    Every catalog gives the Music page the same shapes:
      search -> { songs, albums, artists }      album -> { title, artist, year, art, kind, tracks }
      artist -> { name, art, songs, albums, singles, related }
-   Songs are normal tracks. The ones that come from a source carry its own id (yt, sc or pv), so they play from there. aid, cid and cat say which
-   artist, which album and which catalog the ids belong to. Nothing here talks to a music site directly: it all goes through District's server or the proxy tunnel. */
+   A song from YouTube Music's lists carries its YouTube id (yt), so Piped and the YouTube player can play it straight away. aid, cid and cat say
+   which artist, which album and which catalog the ids belong to. Nothing here talks to a music site directly: it all goes through District's
+   server or the proxy tunnel. */
 const MU_CAT = {};
 const muClean = s => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-const muPickArtist = (list, name, strict) => { const w = muClean(name), a = (list || []).find(x => muClean(x.name) === w) || (strict ? null : (list || [])[0]); return a ? a.id : ''; };
+const muPickArtist = (list, name) => { const w = muClean(name), a = (list || []).find(x => muClean(x.name) === w) || (list || [])[0]; return a ? a.id : ''; };
 const muKindName = k => k === 'ep' ? 'EP' : k === 'single' ? 'Single' : 'Album';
 
 /* ---- YouTube Music (yt-dlp source) ---- */
@@ -30,64 +33,6 @@ MU_CAT.yt = {
   async album(id) {
     const d = await ytdApi('/api/music/catalog/yt/album?id=' + enc(id), 45000);
     return { title: d.title || '', artist: d.artist || '', year: d.year || '', art: d.art || '', kind: d.kind || 'album', tracks: (d.tracks || []).map(ytmTrack) };
-  }
-};
-
-/* ---- SoundCloud ---- */
-const scT = x => ({ title: x.title, artist: x.artist || '', album: '', art: x.art || '', dur: x.dur || 0, sc: x.id, aid: x.artistId || '', cat: 'sc' });
-MU_CAT.sc = {
-  name: 'SoundCloud',
-  /* SoundCloud's search only finds songs. The profiles that those songs belong to are listed as artists, and each profile has its own albums. */
-  async search(q) {
-    const d = await ytdApi('/api/music/search?source=sc&limit=30&q=' + enc(q)), items = d.items || [], who = new Map();
-    items.forEach(x => { if (x.artistId && !who.has(x.artistId)) who.set(x.artistId, { id: x.artistId, name: x.artist || x.artistId, sub: 'SoundCloud profile', art: x.art || '' }); });
-    return { songs: items.map(scT), albums: [], artists: [...who.values()].slice(0, 8) };
-  },
-  async find(name) { const d = await MU_CAT.sc.search(name); return muPickArtist(d.artists, name, true); },
-  async artist(id) {
-    const d = await ytdApi('/api/music/catalog/sc/user?name=' + enc(id), 90000), songs = (d.tracks || []).map(scT);
-    return { name: d.display || id, art: (songs.find(t => t.art) || {}).art || '', about: '', songsTitle: 'Tracks', songs, albums: (d.albums || []).map(x => ({ id: x.id, title: x.title, artist: x.artist || '', year: '', kind: 'album', art: x.art || '' })), singles: [], related: [] };
-  },
-  async album(id) {
-    const d = await ytdApi('/api/music/catalog/sc/set?id=' + enc(id), 120000);
-    return { title: d.title || '', artist: d.artist || '', year: d.year || '', art: d.art || '', kind: d.kind || 'album', tracks: (d.tracks || []).map(scT) };
-  }
-};
-
-/* ---- Piped ---- */
-async function pvGet(path) {
-  let last = null;
-  for (const b of MU_PIPED) { try { return await fjson(b + path, 9000); } catch (e) { last = e; } }
-  throw last || new Error('Piped didn’t answer');
-}
-const pvName = s => String(s || '').replace(/\s*-\s*Topic$/i, '').replace(/\s+/g, ' ').trim();
-const pvId = u => (/[?&]v=([\w-]{11})/.exec(u || '') || [])[1] || '';
-const pvList = u => (/[?&]list=([\w-]+)/.exec(u || '') || [])[1] || '';
-const pvChan = u => (/\/channel\/(UC[\w-]{22})/.exec(u || '') || [])[1] || '';
-const pvSong = x => { const id = pvId(x && x.url), title = x && String(x.title || '').trim(); return id && title ? { title, artist: pvName(x.uploaderName), album: '', art: x.thumbnail || '', dur: x.duration > 0 ? x.duration : 0, pv: id, aid: pvChan(x.uploaderUrl), cid: '', cat: 'pv' } : null; };
-const pvAlbum = x => { const id = pvList(x && x.url), title = x && String(x.name || x.title || '').trim(); return id && title ? { id, title, artist: pvName(x.uploaderName), year: '', kind: 'album', art: x.thumbnail || '' } : null; };
-const pvArtist = x => { const id = pvChan(x && x.url), name = x && pvName(x.name || x.title); return id && name ? { id, name, sub: 'Artist', art: x.thumbnail || '' } : null; };
-const pvItems = r => r.status === 'fulfilled' && Array.isArray(r.value && r.value.items) ? r.value.items : [];
-const pvFilter = (f, q) => '/search?filter=' + f + '&q=' + enc(q);
-MU_CAT.pv = {
-  name: 'Piped',
-  async search(q) {
-    const r = await Promise.allSettled([pvGet(pvFilter('music_songs', q)), pvGet(pvFilter('music_albums', q)), pvGet(pvFilter('music_artists', q))]);
-    if (r.every(x => x.status === 'rejected')) throw r[0].reason;
-    return { songs: pvItems(r[0]).map(pvSong).filter(Boolean), albums: pvItems(r[1]).map(pvAlbum).filter(Boolean), artists: pvItems(r[2]).map(pvArtist).filter(Boolean) };
-  },
-  async find(name) { const d = await pvGet(pvFilter('music_artists', name)); return muPickArtist((d.items || []).map(pvArtist).filter(Boolean), name); },
-  /* an artist's page: Piped has no single "artist" answer for music, so it is put together from the artist's channel and the song and album searches */
-  async artist(id, name) {
-    const r = await Promise.allSettled([pvGet('/channel/' + enc(id)), pvGet(pvFilter('music_songs', name)), pvGet(pvFilter('music_albums', name))]);
-    const ch = r[0].status === 'fulfilled' ? r[0].value || {} : {}, nm = pvName(ch.name) || name, low = muClean(nm), his = x => muClean(x.artist).includes(low);
-    const songs = pvItems(r[1]).map(pvSong).filter(t => t && his(t)), albums = pvItems(r[2]).map(pvAlbum).filter(x => x && his(x));
-    if (!songs.length && !albums.length) throw Object.assign(new Error('nothing'), { code: 'none' });
-    return { name: nm, art: ch.avatarUrl || '', about: '', songs, albums, singles: [], related: [] };
-  },
-  async album(id) {
-    const d = await pvGet('/playlists/' + enc(id)), art = d.thumbnailUrl || '';
-    return { title: String(d.name || '').trim(), artist: pvName(d.uploader), year: '', art, kind: 'album', tracks: (d.relatedStreams || []).map(pvSong).filter(Boolean).map(t => ({ ...t, album: String(d.name || '') })) };
   }
 };
 
@@ -127,17 +72,12 @@ MU_CAT.apple = {
 };
 
 /* ---- choosing the catalog, and falling back ---- */
-/* which catalog the selected source uses */
-function muSrc() {
-  const p = mp.pref;
-  return p === 'ytdlp' ? (muYt.ok && muYt.ytm ? 'yt' : 'apple') : p === 'sc' ? (muYt.ok ? 'sc' : 'apple') : p === 'piped' ? 'pv' : 'apple';
-}
-/* why the selected source is not the one answering (only used when Apple Music was chosen without trying anything else) */
-function muAppleWhy() {
-  if (mp.pref === 'ytdlp' && muYt.ok) return 'The YouTube Music lists need one more install on this server (run “npm install” in the District folder), so this is from Apple Music.';
-  if (mp.pref === 'ytdlp' || mp.pref === 'sc') return 'yt-dlp isn’t set up on this server, so this is from Apple Music.';
-  return 'YT Music (direct) plays through the YouTube player and has no lists of its own, so this is from Apple Music.';
-}
+/* which catalog is used: YouTube Music's for every source, as long as the server can read it */
+function muSrc() { return muYt.ytm ? 'yt' : 'apple'; }
+/* where the songs play from, in words */
+const muPlays = () => mp.pref === 'sc' ? 'from SoundCloud' : mp.pref === 'piped' ? 'through Piped' : mp.pref === 'ytm' ? 'in YouTube’s own player' : 'from YouTube Music';
+/* why Apple Music was chosen without trying anything else */
+const muAppleWhy = () => 'The YouTube Music lists need one more install on this server (run “npm install” in the District folder), so this is from Apple Music.';
 const muCatEmpty = (kind, d) => kind === 'search' ? !(d.songs.length || d.artists.length || d.albums.length) : kind === 'album' ? !d.tracks.length : !(d.songs.length || d.albums.length || d.singles.length);
 const MU_CALL = {
   search: (P, v) => P.search(v.q),
@@ -149,7 +89,7 @@ async function muCat(kind, v, want) {
   await muYtLoad(); want = want || muSrc();
   let why = null;
   for (const s of want === 'apple' ? ['apple'] : [want, 'apple']) {
-    try { const d = await MU_CALL[kind](MU_CAT[s], v, s === want); if (!muCatEmpty(kind, d)) return { d, src: s, want, why }; if (!why) why = 'empty'; }
+    try { const d = await MU_CALL[kind](MU_CAT[s], v, s === want); if (!muCatEmpty(kind, d)) return { d, src: s, want, why, lent: s === 'yt' && mp.pref !== 'ytdlp' }; if (!why) why = 'empty'; }
     catch (e) { if (!why || why === 'empty') why = e; }
   }
   throw why instanceof Error ? why : Object.assign(new Error('nothing'), { code: 'none' });
@@ -157,7 +97,7 @@ async function muCat(kind, v, want) {
 /* the small line under a page's title that says where it came from */
 function muCaption(r) {
   const n = MU_CAT[r.want].name;
-  if (r.src === r.want) return r.src === 'apple' ? muAppleWhy() : 'From ' + n + '.';
+  if (r.src === r.want) return r.src === 'apple' ? muAppleWhy() : r.lent ? 'The lists are YouTube Music’s, the same for every source. The songs play ' + muPlays() + '.' : 'From ' + n + '.';
   const w = r.why, said = w && w !== 'empty' && /^(blocked|parked|missing|limit|busy|outdated)$/.test(w.code || '');   /* the server's own words, when it has a good reason */
   return (said ? w.message + ' ' : n + (w === 'empty' || (w && w.code === 'none') ? ' had nothing for this. ' : ' didn’t answer just now. ')) + 'This is from Apple Music instead.';
 }

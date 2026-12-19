@@ -84,7 +84,7 @@ function muCard(o) {
   c.addEventListener('click', o.go); return c;
 }
 const muNote = txt => { const d = mk('div', 'mu-head'), p = mk('p'); p.textContent = txt; d.append(p); return d; };
-const muArtistCard = (x, src) => muCard({ title: x.name, sub: x.sub || 'Artist', round: true, ...((x.art && !x.lookup) || (!x.art && src === 'sc') ? { img: x.art } : { name: x.name, img: x.art }), go: () => muGo({ v: 'artist', id: x.id, name: x.name, src }) });
+const muArtistCard = (x, src) => muCard({ title: x.name, sub: x.sub || 'Artist', round: true, ...(x.art && !x.lookup ? { img: x.art } : { name: x.name, img: x.art }), go: () => muGo({ v: 'artist', id: x.id, name: x.name, src }) });
 const muAlbumCard = (x, src, mine) => muCard({ title: x.title, sub: mine ? [x.year, muKindName(x.kind)].filter(Boolean).join(' · ') : ([x.artist, x.year].filter(Boolean).join(' · ') || muKindName(x.kind)), img: x.art, go: () => muGo({ v: 'album', id: x.id, src, title: x.title, by: x.artist }) });
 const muShelf = items => { const d = mk('div', 'mu-shelf'); d.append(...items); return d; };
 function muRowMenu(e, t, ctx) {
@@ -168,7 +168,7 @@ function muRender() {
       if ((muFilter === 'all' || muFilter === 'songs') && songs.length) parts.push(muSec('Songs', muRows(muFilter === 'all' ? songs.slice(0, 20) : songs)));
       if ((muFilter === 'all' || muFilter === 'artists') && artists.length) parts.push(muSec('Artists', muShelf(artists.map(x => muArtistCard(x, src)))));
       if ((muFilter === 'all' || muFilter === 'albums') && albums.length) parts.push(muSec('Albums', muShelf(albums.map(x => muAlbumCard(x, src, false)))));
-      if (parts.length < 3) parts.push(muFilter === 'albums' && src === 'sc' ? muEmpty('SoundCloud can’t search for albums', 'Open an artist to see their albums.') : muEmpty('No results', 'Nothing matched in this tab. Try another one.'));
+      if (parts.length < 3) parts.push(muEmpty('No results', 'Nothing matched in this tab. Try another one.'));
       fill(...parts);
     }).catch(e => { if (tok === muTok) fill(muHead('Results for “' + v.q + '”'), muEmpty('No results', e && e.code && e.code !== 'none' && e.code !== 'failed' ? e.message : 'Check the spelling or try another search.')); });
   } else if (v.v === 'artist') {
@@ -178,9 +178,9 @@ function muRender() {
       const d = r.d, src = r.src, name = d.name || v.name || 'Artist', songs = d.songs, rel = d.albums.length + d.singles.length;
       const play = songs.slice(0, 25), pop = mk('div'), paintPop = () => { pop.replaceChildren(...(play.length ? [muSec(d.songsTitle || 'Popular', muRows(play, null, 10))] : [])); muPaintRows(); };
       const sub = [d.genre, songs.length ? songs.length + (songs.length === 1 ? ' song' : ' songs') : '', rel ? rel + (rel === 1 ? ' release' : ' releases') : ''].filter(Boolean).join(' · ');
-      const grid = items => { const g = muShelf(items); g.classList.add('wrap'); return g; }, look = d.lookup || (!d.art && src !== 'sc');
+      const grid = items => { const g = muShelf(items); g.classList.add('wrap'); return g; }, look = d.lookup || !d.art;
       const parts = [muPlayHero(name, sub, play, { kind: 'Artist · ' + MU_CAT[src].name, round: true, ...(look ? { name, img: d.art } : { img: d.art }) })];
-      if (r.src !== r.want || r.want === 'apple') parts.push(muNote(muCaption(r)));
+      if (r.src !== r.want || r.want === 'apple' || r.lent) parts.push(muNote(muCaption(r)));
       parts.push(pop);
       if (d.about) parts.push(muSec('About', Object.assign(mk('p', 'mu-about'), { textContent: d.about })));
       if (d.albums.length) parts.push(muSec('Albums', grid(d.albums.map(x => muAlbumCard(x, src, true)))));
@@ -197,7 +197,7 @@ function muRender() {
       if (tok !== muTok) return;
       const d = r.d, songs = d.tracks.map(t => ({ ...t, album: t.album || d.title, art: t.art || d.art }));
       const parts = [muPlayHero(d.title || 'Album', [d.artist, d.year, songs.length + (songs.length === 1 ? ' song' : ' songs')].filter(Boolean).join(' · '), songs, { kind: muKindName(d.kind) + ' · ' + MU_CAT[r.src].name, img: d.art })];
-      if (r.src !== r.want || r.want === 'apple') parts.push(muNote(muCaption(r)));
+      if (r.src !== r.want || r.want === 'apple' || r.lent) parts.push(muNote(muCaption(r)));
       parts.push(muRows(songs)); fill(...parts);
     }).catch(e => { if (tok === muTok) fill(muEmpty('Couldn’t load that album', e && e.code && e.code !== 'none' && e.code !== 'failed' ? e.message : 'Check your connection and try again.')); });
   } else {
