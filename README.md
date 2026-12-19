@@ -50,7 +50,7 @@ Want AI chat with your own key? Copy `.env.example` to `.env`, fill in the keys 
 | **Word Guess dictionary** | Guesses are checked against about 12,600 five-letter English words, and answers come from about 2,200 common ones. |
 | **Study Page First** | Optional (off by default). New tabs open an original, made-up study page first, and District loads by itself one second later. Turn on **Require an Input** if you want to triple-click its heading or type `district` instead. |
 | **Tab Disguise** | Changes the browser tab's name and icon together (presets use plain symbols on color tiles, not real logos, or your own name and image). |
-| **YouTube Music and SoundCloud sources (yt-dlp)** | The main music sources once you run `npm run music:install`. The server uses [yt-dlp](https://github.com/yt-dlp/yt-dlp) to search YouTube Music (and, separately, SoundCloud) and stream a song's audio, with seeking, to the Music page. yt-dlp is picked for you automatically as soon as it is installed, until you click another source yourself. Search shows **On YouTube Music** and **On SoundCloud** lists. If YouTube Music can't give a song, District tries SoundCloud, then Piped, with a short message. SoundCloud has its own pause if it ever blocks the server, so one site being blocked doesn't stop the other. See GUIDE.md, Part 6. |
+| **YouTube Music and SoundCloud sources (yt-dlp)** | The main music sources once you run `npm run music:install`. The server uses [yt-dlp](https://github.com/yt-dlp/yt-dlp) to search YouTube Music (and, separately, SoundCloud) and stream a song's audio, with seeking, to the Music page. yt-dlp is picked for you automatically as soon as it is installed, until you click another source yourself. Search, artist and album pages are each source's own: YouTube Music's songs, albums and artists (read on the server with [youtubei.js](https://github.com/LuanRT/YouTube.js)), SoundCloud's songs, profiles and albums, and Piped's music lists. Apple Music (iTunes) and Deezer are only the backup for a source that has nothing or doesn't answer, and for YT Music (direct), which has no lists of its own. If YouTube Music can't give a song, District tries SoundCloud, then Piped, with a short message. SoundCloud has its own pause if it ever blocks the server, so one site being blocked doesn't stop the other. See GUIDE.md, Part 6. |
 | **+ button on the search bar** | Add up to four pictures for District AI (when a model that can read images is available) and pick the AI model. |
 
 Pick the proxy engine in **Settings → Privacy → Proxy Engine**. "Automatic" uses Scramjet.
@@ -123,6 +123,7 @@ District is released under the **GNU AGPL v3** (see [LICENSE](LICENSE)). That ma
 | [Wisp (wisp-js)](https://github.com/MercuryWorkshop/wisp-js) | LGPL-3.0 |
 | libcurl transport | AGPL-3.0 |
 | [yt-dlp](https://github.com/yt-dlp/yt-dlp) (downloaded by `npm run music:install`, not part of this repository) | Unlicense (public domain) |
+| [youtubei.js](https://github.com/LuanRT/YouTube.js) (reads YouTube Music's own lists) | MIT |
 | [bare-mux](https://github.com/MercuryWorkshop/bare-mux) | MIT |
 | [Sapphire](https://github.com/x8rr/sapphire) (`@x8r/sapphire`) | none given |
 | [esbuild](https://esbuild.github.io) (builds Sapphire) | MIT |

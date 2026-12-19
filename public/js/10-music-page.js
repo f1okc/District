@@ -20,8 +20,8 @@ function muBuild() {
   el.muMute.addEventListener('click', () => { if (mp.vol > 0) { muMuted = mp.vol; engVol(0); } else engVol(muMuted || .8); muPaintBar(); });
   el.muQue.addEventListener('click', () => muPanelSet('queue')); el.muLyr.addEventListener('click', () => muPanelSet('lyrics')); el.muPclose.addEventListener('click', () => muPanelSet(''));
   el.muPtabs.querySelectorAll('button[data-p]').forEach(b => b.addEventListener('click', () => { muPanel = ''; muPanelSet(b.dataset.p); }));
-  el.muTitle.addEventListener('click', () => { const t = mp.q[mp.i]; if (t && t.cid) muGo({ v: 'album', id: t.cid }); });
-  el.muArtist.addEventListener('click', () => { const t = mp.q[mp.i]; if (t) muOpenArtist(t.aid, t.artist); });
+  el.muTitle.addEventListener('click', () => { const t = mp.q[mp.i]; if (t && t.cid) muGo({ v: 'album', id: t.cid, src: t.cat || 'apple', title: t.album, by: t.artist }); });
+  el.muArtist.addEventListener('click', () => { const t = mp.q[mp.i]; if (t) muOpenArtist(t.aid, t.artist, t.cat); });
   muPaintLists(); muRender(); muPaintBar();
 }
 /* The search box searches iTunes */
@@ -76,17 +76,24 @@ function muCard(o) {
   const c = mk('button', 'mu-card' + (o.round ? ' round' : '')), im = mk('div', 'mu-cimg'), t = mk('b'), s = mk('small');
   c.type = 'button'; t.textContent = o.title; s.textContent = o.sub || ''; c.append(im, t, s);
   if (!o.round) { const pl = mk('span', 'mu-cplay'); pl.append(svg('s-play')); im.append(pl); }
-  if (o.name) artImg(im, o.name, o.img); else if (o.img) { im.dataset.i = (o.title || '?').slice(0, 2).toUpperCase(); im.style.setProperty('--h', gmHue(o.title.toLowerCase())); const x = mk('img'); x.alt = ''; x.loading = 'lazy'; x.referrerPolicy = 'no-referrer'; x.onerror = () => { x.remove(); im.classList.add('nothumb'); }; DP.src(x, o.img); im.append(x); }
+  if (o.name) artImg(im, o.name, o.img);
+  else {
+    im.dataset.i = (o.title || '?').replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2).toUpperCase() || '?'; im.style.setProperty('--h', gmHue((o.title || '').toLowerCase()));
+    if (o.img) { const x = mk('img'); x.alt = ''; x.loading = 'lazy'; x.referrerPolicy = 'no-referrer'; x.onerror = () => { x.remove(); im.classList.add('nothumb'); }; DP.src(x, o.img); im.append(x); } else im.classList.add('nothumb');
+  }
   c.addEventListener('click', o.go); return c;
 }
+const muNote = txt => { const d = mk('div', 'mu-head'), p = mk('p'); p.textContent = txt; d.append(p); return d; };
+const muArtistCard = (x, src) => muCard({ title: x.name, sub: x.sub || 'Artist', round: true, ...((x.art && !x.lookup) || (!x.art && src === 'sc') ? { img: x.art } : { name: x.name, img: x.art }), go: () => muGo({ v: 'artist', id: x.id, name: x.name, src }) });
+const muAlbumCard = (x, src, mine) => muCard({ title: x.title, sub: mine ? [x.year, muKindName(x.kind)].filter(Boolean).join(' · ') : ([x.artist, x.year].filter(Boolean).join(' · ') || muKindName(x.kind)), img: x.art, go: () => muGo({ v: 'album', id: x.id, src, title: x.title, by: x.artist }) });
 const muShelf = items => { const d = mk('div', 'mu-shelf'); d.append(...items); return d; };
 function muRowMenu(e, t, ctx) {
   const items = [ctxItem('i-list-plus', 'Add to queue', () => { if (!mp.q.length) mpPlay([t], 0); else { mp.q.push(t); muPanelPaint(); toast('Added to the queue.'); } }),
     ctxItem('i-skip-forward', 'Play next', () => { if (!mp.q.length) mpPlay([t], 0); else { mp.q.splice(mp.i + 1, 0, t); muPanelPaint(); toast('Playing next.'); } }), ctxSep()];
   muPl.slice(0, 6).forEach(L => items.push(ctxItem('i-list-music', 'Add to ' + L.name, () => muAddTo(t, L.id))));
   items.push(ctxItem('s-plus', 'New playlist…', async () => { const n = await muAskName('New playlist', '', 'Create'); if (n) { const L = { id: 'p' + Date.now().toString(36), name: n, tracks: [] }; muPl.push(L); muSave('lists', muPl); muAddTo(t, L.id); } }), ctxSep());
-  if (t.aid || t.artist) items.push(ctxItem('i-user', 'Go to artist', () => muOpenArtist(t.aid, t.artist)));
-  if (t.cid) items.push(ctxItem('i-disc-3', 'Go to album', () => muGo({ v: 'album', id: t.cid })));
+  if (t.aid || t.artist) items.push(ctxItem('i-user', 'Go to artist', () => muOpenArtist(t.aid, t.artist, t.cat)));
+  if (t.cid) items.push(ctxItem('i-disc-3', 'Go to album', () => muGo({ v: 'album', id: t.cid, src: t.cat || 'apple', title: t.album, by: t.artist })));
   if (ctx && ctx.plId) items.push(ctxSep(), ctxItem('i-trash-2', 'Remove from this playlist', () => { const L = muPl.find(x => x.id === ctx.plId); if (L) { L.tracks = L.tracks.filter(x => tkey(x) !== tkey(t)); muSave('lists', muPl); muRender(); } }));
   const r = (e.currentTarget || e.target).getBoundingClientRect(); openCtx(e.clientX || r.left, e.clientY || r.bottom, items);
 }
@@ -122,17 +129,15 @@ function muPaintRows() {
 function muPlayHero(title, sub, list, o = {}) {
   const h = mk('div', 'mu-hero'), im = mk('div', 'mu-himg' + (o.round ? ' round' : '')), tx = mk('div', 'mu-htx'), k = mk('small'), t = mk('h1'), s = mk('p'), a = mk('div', 'mu-hact');
   k.textContent = o.kind || ''; t.textContent = title; s.textContent = sub || '';
-  if (o.name) artImg(im, o.name, o.img); else if (o.img) { const x = mk('img'); x.alt = ''; DP.src(x, o.img); x.referrerPolicy = 'no-referrer'; im.append(x); } else if (o.icon) { im.classList.add('ico'); im.append(svg(o.icon)); }
+  if (o.name) artImg(im, o.name, o.img);
+  else if (o.img) { im.dataset.i = (title || '?').replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2).toUpperCase() || '?'; im.style.setProperty('--h', gmHue((title || '').toLowerCase())); const x = mk('img'); x.alt = ''; x.onerror = () => { x.remove(); im.classList.add('nothumb'); }; DP.src(x, o.img); x.referrerPolicy = 'no-referrer'; im.append(x); }
+  else if (o.icon) { im.classList.add('ico'); im.append(svg(o.icon)); }
   const pb = mk('button', 'mu-bigplay'); pb.type = 'button'; pb.setAttribute('aria-label', 'Play'); pb.append(svg('s-play')); pb.addEventListener('click', () => list.length && mpPlay(list, 0));
   const sb = mk('button', 'btn'); sb.type = 'button'; sb.append(svg('i-shuffle'), 'Shuffle'); sb.addEventListener('click', () => { if (!list.length) return; mp.shuffle = true; muSave('shuffle', true); mpPlay(list, Math.random() * list.length | 0); });
   a.append(pb, sb); (o.extra || []).forEach(x => a.append(x)); tx.append(k, t, s, a); h.append(im, tx); return h;
 }
 const muEmpty = (t, s) => { const d = mk('div', 'mu-empty'), b = mk('b'), p = mk('p'); b.textContent = t; p.textContent = s || ''; d.append(b, p); return d; };
 const muSkel = n => muShelf(Array.from({ length: n }, () => Object.assign(mk('div', 'mu-card sk'), { innerHTML: '<div class="mu-cimg"></div><b></b><small></small>' })));
-async function muOpenArtist(id, name) {
-  if (!id) { try { const d = await fitunes('https://itunes.apple.com/search?media=music&entity=musicArtist&limit=1&term=' + enc(name)); id = d.results[0] && d.results[0].artistId; } catch { /* use the search */ } }
-  if (id) muGo({ v: 'artist', id, name }); else muGo({ v: 'search', q: name });
-}
 function muRender() {
   const tok = ++muTok, v = muCur, box = el.muView;
   el.muNav.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b.dataset.v === v.v || (v.v === 'search' && b.dataset.v === 'search') ? 'page' : 'false'));
@@ -156,58 +161,45 @@ function muRender() {
   } else if (v.v === 'search') {
     if (!v.q) { fill(muHead('Search', 'Find songs, artists and albums, or start from a mood.'), muSec('Browse all', muMoods())); return; }
     fill(muHead('Results for “' + v.q + '”'), muSkel(6));
-    const base = 'https://itunes.apple.com/search?media=music&term=' + enc(v.q) + '&limit=';
-    Promise.all([fitunes(base + '60&entity=song'), fitunes(base + '8&entity=musicArtist'), fitunes(base + '12&entity=album')].map(p => p.catch(() => ({ results: [] })))).then(([s, a, l]) => {
-      const seenT = new Set(), songs = s.results.filter(x => x.trackName).map(fromItunes).filter(t => { const k = tkey(t); return !seenT.has(k) && seenT.add(k); }), artists = a.results.filter(x => x.artistName), albums = l.results.filter(x => x.collectionName);
-      const parts = [muHead('Results for “' + v.q + '”')], chips = mk('div', 'mu-chips');
+    muCat('search', v).then(r => {
+      if (tok !== muTok) return;
+      const { songs, artists, albums } = r.d, src = r.src, parts = [muHead('Results for “' + v.q + '”', muCaption(r))], chips = mk('div', 'mu-chips');
       [['all', 'All'], ['songs', 'Songs'], ['artists', 'Artists'], ['albums', 'Albums']].forEach(([k, n]) => { const c = mk('button', 'mu-chip'); c.type = 'button'; c.textContent = n; c.setAttribute('aria-pressed', muFilter === k); c.addEventListener('click', () => { muFilter = k; muRender(); }); chips.append(c); }); parts.push(chips);
       if ((muFilter === 'all' || muFilter === 'songs') && songs.length) parts.push(muSec('Songs', muRows(muFilter === 'all' ? songs.slice(0, 20) : songs)));
-      if ((muFilter === 'all' || muFilter === 'artists') && artists.length) parts.push(muSec('Artists', muShelf(artists.map(x => muCard({ title: x.artistName, sub: x.primaryGenreName || 'Artist', round: true, name: x.artistName, img: (albums.find(y => y.artistName === x.artistName) || {}).artworkUrl100 ? art600(albums.find(y => y.artistName === x.artistName).artworkUrl100) : '', go: () => muGo({ v: 'artist', id: x.artistId, name: x.artistName }) })))));
-      if ((muFilter === 'all' || muFilter === 'albums') && albums.length) parts.push(muSec('Albums', muShelf(albums.map(x => muCard({ title: x.collectionName, sub: x.artistName + (x.releaseDate ? ' · ' + x.releaseDate.slice(0, 4) : ''), img: art600(x.artworkUrl100), go: () => muGo({ v: 'album', id: x.collectionId }) })))));
-      const srv = muYt.ok && (mp.pref === 'ytdlp' || mp.pref === 'sc') && (muFilter === 'all' || muFilter === 'songs'), nada = () => { if (tok === muTok && parts.length < 3) box.append(muEmpty('No results', 'Check the spelling or try another search.')); };
-      if (parts.length < 3 && !srv) parts.push(muEmpty('No results', 'Check the spelling or try another search.'));
+      if ((muFilter === 'all' || muFilter === 'artists') && artists.length) parts.push(muSec('Artists', muShelf(artists.map(x => muArtistCard(x, src)))));
+      if ((muFilter === 'all' || muFilter === 'albums') && albums.length) parts.push(muSec('Albums', muShelf(albums.map(x => muAlbumCard(x, src, false)))));
+      if (parts.length < 3) parts.push(muFilter === 'albums' && src === 'sc' ? muEmpty('SoundCloud can’t search for albums', 'Open an artist to see their albums.') : muEmpty('No results', 'Nothing matched in this tab. Try another one.'));
       fill(...parts);
-      if (srv) {
-        /* both of yt-dlp's sites are searched, the chosen one first; each answer lands in its own slot so the order never jumps around */
-        const sites = [['yt', 'On YouTube Music', ytTrack, 'YouTube Music'], ['sc', 'On SoundCloud', scTrack, 'SoundCloud']]; if (mp.pref === 'sc') sites.reverse();
-        let left = sites.length, found = 0, said = false;
-        for (const [k, title, conv, name] of sites) {
-          const slot = mk('div'); box.append(slot);
-          ytdApi('/api/music/search?limit=12&source=' + k + '&q=' + enc(v.q)).then(d => {
-            if (tok !== muTok) return; const list = (d.items || []).map(conv);
-            if (list.length) { slot.append(muSec(title, muRows(list))); muPaintRows(); found++; }
-          }).catch(e => {
-            if (tok !== muTok || said || parts.length < 3) return; said = true;
-            toast(e.code && e.code !== 'failed' ? e.message : name + ' didn’t answer just now.');
-          }).finally(() => { if (--left === 0 && !found) nada(); });
-        }
-      }
-    });
+    }).catch(e => { if (tok === muTok) fill(muHead('Results for “' + v.q + '”'), muEmpty('No results', e && e.code && e.code !== 'none' && e.code !== 'failed' ? e.message : 'Check the spelling or try another search.')); });
   } else if (v.v === 'artist') {
     fill(muHead(v.name || 'Artist'), muSkel(6));
-    Promise.all([fitunes('https://itunes.apple.com/lookup?id=' + v.id + '&entity=song&limit=200'), fitunes('https://itunes.apple.com/lookup?id=' + v.id + '&entity=album&limit=200')].map(p => p.catch(() => ({ results: [] })))).then(([s, l]) => {
-      const seenS = new Set(), songs = s.results.filter(x => x.kind === 'song').map(fromItunes).filter(t => { const k = tkey(t); return !seenS.has(k) && seenS.add(k); });
-      const seenA = new Set(), all = l.results.filter(x => x.wrapperType === 'collection' && x.collectionName).sort((a, b) => (b.releaseDate || '').localeCompare(a.releaseDate || '')).filter(x => { const k = x.collectionName.toLowerCase(); return !seenA.has(k) && seenA.add(k); });
-      const small = x => / - (single|ep)$/i.test(x.collectionName), albums = all.filter(x => !small(x)), singles = all.filter(small);
-      const name = (s.results[0] && s.results[0].artistName) || (l.results[0] && l.results[0].artistName) || v.name || 'Artist', genre = (s.results[0] && s.results[0].primaryGenreName) || (l.results[0] && l.results[0].primaryGenreName) || '';
-      const play = songs.slice(0, 25), pop = mk('div'), paintPop = () => { pop.replaceChildren(...(play.length ? [muSec('Popular', muRows(play, null, 10))] : [])); muPaintRows(); };
-      const sub = [genre, songs.length ? songs.length + (songs.length === 1 ? ' song' : ' songs') : '', all.length ? all.length + (all.length === 1 ? ' release' : ' releases') : ''].filter(Boolean).join(' · ');
-      const card = x => muCard({ title: x.collectionName.replace(/ - (single|ep)$/i, ''), sub: (x.releaseDate || '').slice(0, 4) + (small(x) ? (/ - ep$/i.test(x.collectionName) ? ' · EP' : ' · Single') : ' · Album'), img: art600(x.artworkUrl100), go: () => muGo({ v: 'album', id: x.collectionId }) });
-      const grid = items => { const g = muShelf(items); g.classList.add('wrap'); return g; };
-      const parts = [muPlayHero(name, sub, play, { kind: 'Artist', round: true, name, img: songs[0] && songs[0].art }), pop];
-      if (albums.length) parts.push(muSec('Albums', grid(albums.map(card))));
-      if (singles.length) parts.push(muSec('Singles and EPs', grid(singles.map(card))));
+    muCat('artist', v, v.src || 'apple').then(r => {
+      if (tok !== muTok) return;
+      const d = r.d, src = r.src, name = d.name || v.name || 'Artist', songs = d.songs, rel = d.albums.length + d.singles.length;
+      const play = songs.slice(0, 25), pop = mk('div'), paintPop = () => { pop.replaceChildren(...(play.length ? [muSec(d.songsTitle || 'Popular', muRows(play, null, 10))] : [])); muPaintRows(); };
+      const sub = [d.genre, songs.length ? songs.length + (songs.length === 1 ? ' song' : ' songs') : '', rel ? rel + (rel === 1 ? ' release' : ' releases') : ''].filter(Boolean).join(' · ');
+      const grid = items => { const g = muShelf(items); g.classList.add('wrap'); return g; }, look = d.lookup || (!d.art && src !== 'sc');
+      const parts = [muPlayHero(name, sub, play, { kind: 'Artist · ' + MU_CAT[src].name, round: true, ...(look ? { name, img: d.art } : { img: d.art }) })];
+      if (r.src !== r.want || r.want === 'apple') parts.push(muNote(muCaption(r)));
+      parts.push(pop);
+      if (d.about) parts.push(muSec('About', Object.assign(mk('p', 'mu-about'), { textContent: d.about })));
+      if (d.albums.length) parts.push(muSec('Albums', grid(d.albums.map(x => muAlbumCard(x, src, true)))));
+      if (d.singles.length) parts.push(muSec('Singles and EPs', grid(d.singles.map(x => muAlbumCard(x, src, true)))));
       if (songs.length > 10) parts.push(muSec('All songs', muRows(songs, null, 20)));
-      if (!songs.length && !all.length) parts.push(muEmpty('Nothing here yet', 'Try searching for this artist by name.'));
+      if (d.related.length) parts.push(muSec('Fans might also like', muShelf(d.related.map(x => muArtistCard(x, src)))));
+      if (!songs.length && !rel) parts.push(muEmpty('Nothing here yet', 'Try searching for this artist by name.'));
       paintPop(); fill(...parts);
-      muTopSongs(name, songs).then(top => { if (tok !== muTok || !top.length) return; const have = new Set(top.map(tkey)), full = top.length < 10 ? [...top, ...songs.filter(t => !have.has(tkey(t)))].slice(0, 25) : top; play.splice(0, play.length, ...full); paintPop(); }).catch(() => { /* keep the store order */ });
-    });
+      if (d.later) d.later().then(top => { if (tok !== muTok || !top.length) return; const have = new Set(top.map(tkey)), full = top.length < 10 ? [...top, ...songs.filter(t => !have.has(tkey(t)))].slice(0, 25) : top; play.splice(0, play.length, ...full); paintPop(); }).catch(() => { /* keep the store order */ });
+    }).catch(e => { if (tok === muTok) fill(muHead(v.name || 'Artist'), muEmpty('Couldn’t load that artist', e && e.code && e.code !== 'none' && e.code !== 'failed' ? e.message : 'Check your connection and try again.')); });
   } else if (v.v === 'album') {
     fill(muHead('Album'), muSkel(4));
-    fitunes('https://itunes.apple.com/lookup?id=' + v.id + '&entity=song').then(d => {
-      const al = d.results[0] || {}, songs = d.results.filter(x => x.kind === 'song').map(fromItunes);
-      fill(muPlayHero(al.collectionName || 'Album', [al.artistName, (al.releaseDate || '').slice(0, 4), songs.length + ' songs'].filter(Boolean).join(' · '), songs, { kind: 'Album', img: art600(al.artworkUrl100) }), muRows(songs));
-    }).catch(() => fill(muEmpty('Couldn’t load that album', 'Check your connection and try again.')));
+    muCat('album', v, v.src || 'apple').then(r => {
+      if (tok !== muTok) return;
+      const d = r.d, songs = d.tracks.map(t => ({ ...t, album: t.album || d.title, art: t.art || d.art }));
+      const parts = [muPlayHero(d.title || 'Album', [d.artist, d.year, songs.length + (songs.length === 1 ? ' song' : ' songs')].filter(Boolean).join(' · '), songs, { kind: muKindName(d.kind) + ' · ' + MU_CAT[r.src].name, img: d.art })];
+      if (r.src !== r.want || r.want === 'apple') parts.push(muNote(muCaption(r)));
+      parts.push(muRows(songs)); fill(...parts);
+    }).catch(e => { if (tok === muTok) fill(muEmpty('Couldn’t load that album', e && e.code && e.code !== 'none' && e.code !== 'failed' ? e.message : 'Check your connection and try again.')); });
   } else {
     const pl = v.v === 'list' ? muPl.find(x => x.id === v.id) : null;
     const list = v.v === 'liked' ? muLiked : v.v === 'recent' ? muRecent : pl ? pl.tracks : [];

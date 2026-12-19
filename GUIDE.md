@@ -116,7 +116,7 @@ Go through these in order. Each one tests a different piece.
 | 23 | On the home page, press **+** left of the search bar | A menu offers **Add image** and **AI model**. Add image is greyed out if no image-reading model is available. |
 | 24 | **Settings → Privacy → Study Page First**, switch it on, then open a new tab | A plain study page shows first, and District loads about one second later with no input. Switch on **Require an Input** next to it and the page waits until you triple-click its big heading (or type `district`). |
 | 25 | Open **Games** twice (go to Music in between) | The order of the games is different each time. Pick a source in the Source menu, click a game: it opens that source's copy. |
-| 26 | **Music**, then click the **SoundCloud** button at the bottom, search for a song and click it under **On SoundCloud** | The song plays. Click **yt-dlp** again to go back to YouTube Music. |
+| 26 | **Music**, then click the **SoundCloud** button at the bottom, search for a song and click it under **Songs** | The line under the title says **From SoundCloud.** and the song plays. Artists are SoundCloud profiles, and opening one shows its tracks and albums. Click **yt-dlp** again to go back to YouTube Music, and the same search is asked again. |
 | 27 | On the home page, open the search-engine menu (the logo left of the search bar) | A compact two-column list opens right under the button and fits on short screens, with no scrolling of the page. |
 | 28 | **Contact → Send a message** | A form with what-it-is-about buttons, a subject and a message. There is no sign-in. |
 | 29 | Fill it in and press **Open in my email app** | Your email app opens with the subject and message already written. **Copy message** copies the same text. |
@@ -124,7 +124,7 @@ Go through these in order. Each one tests a different piece.
 | 31 | **Games → District Games → Word Guess**, type `zzzzz` and press Enter | It says that word isn't in the word list and doesn't use up a try. |
 | 32 | **Settings → Experiments → Light or Dark Mode → Light** | District turns light. It is no longer in the ⋮ menu. |
 | 33 | Stop District, run `cd ~/District && npm run music:install`, then `npm start` | The text it prints includes **Music: yt-dlp ... is ready.** |
-| 34 | **Music**, check that the **yt-dlp** button is already lit (you don't have to pick it), search for a song and click it | The song plays. Drag the progress bar and it jumps there. Under the results there is an **On YouTube Music** list. |
+| 34 | **Music**, check that the **yt-dlp** button is already lit (you don't have to pick it), search for a song and click it | The song plays. Drag the progress bar and it jumps there. The line under the title says **From YouTube Music.**, and artists and albums open YouTube Music's own artist and album pages. |
 
 If a site won't load in one engine, try another. Different engines work on different sites. That is the whole point of having three.
 

@@ -19,6 +19,9 @@ console.log(`  ${fs.existsSync(path.join(root, '.env')) ? 'OK  ' : 'INFO'}   ${f
   const spots = [process.env.YT_DLP_PATH, path.join(root, 'bin', exe), ...(process.env.PATH || '').split(path.delimiter).filter(Boolean).map((d) => path.join(d, exe)), '/usr/local/bin/yt-dlp', '/usr/bin/yt-dlp'].filter(Boolean);
   const found = spots.find((p) => { try { return fs.statSync(p).isFile(); } catch { return false; } });
   console.log(`  ${found ? 'OK  ' : 'INFO'}   ${found ? 'yt-dlp found (YouTube Music and SoundCloud sources are on)' : 'yt-dlp is not installed, so the YouTube Music and SoundCloud sources are off. To turn it on run:  npm run music:install'}`);
+  // youtubei.js is what reads YouTube Music's own songs, albums and artists for the yt-dlp source
+  const yl = fs.existsSync(path.join(root, 'node_modules', 'youtubei.js'));
+  console.log(`  ${yl ? 'OK  ' : 'INFO'}   ${yl ? 'youtubei.js found (YouTube Music search, albums and artists are on)' : 'youtubei.js is missing, so the yt-dlp source falls back to Apple Music for search, albums and artists. Run:  npm install'}`);
 }
 say(fs.existsSync(path.join(root, 'public', 'vendor', 'sapphire.js')), 'The browser-extension engine is built', 'Run:  npm install   (or: node scripts/build-sapphire.mjs)');
 

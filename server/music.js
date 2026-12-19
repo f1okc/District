@@ -29,6 +29,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { registerYtMusic } from './ytmusic.js';
 
 const YT_ID = /^[A-Za-z0-9_-]{11}$/;
 const SC_ID = /^sc:(\d{3,14})$/;                 // a SoundCloud track: "sc:" and its number
@@ -183,7 +184,9 @@ export function registerMusic(app, { env, root }) {
     if (!id || !title) return null;
     const names = Array.isArray(e.artists) ? e.artists.map((a) => (typeof a === 'string' ? a : a && a.name)).filter(Boolean) : [];
     const who = names.length ? names.join(', ') : e.artist || e.creator || e.uploader || e.channel || '';
-    return { id, title, artist: String(who).replace(/\s*-\s*Topic$/i, '').replace(/\s+/g, ' ').trim().slice(0, 100), dur: Math.round(Number(e.duration) || 0), art: thumbOf(e, id, kind) };
+    const out = { id, title, artist: String(who).replace(/\s*-\s*Topic$/i, '').replace(/\s+/g, ' ').trim().slice(0, 100), dur: Math.round(Number(e.duration) || 0), art: thumbOf(e, id, kind) };
+    if (kind === 'sc') { const m = /^https?:\/\/(?:www\.)?soundcloud\.com\/([A-Za-z0-9_-]{1,60})\/?$/i.exec(String(e.uploader_url || '')); out.artistId = m ? m[1] : ''; }   // the uploader's profile name
+    return out;
   }
   async function search(q, limit, kind) {
     const key = kind + '|' + limit + '|' + q.toLowerCase(), hit = searches.get(key);
@@ -287,6 +290,59 @@ export function registerMusic(app, { env, root }) {
     catch (e) { return reply.code(e.http || 502).send({ error: e.message || MSG.failed, code: e.code || 'failed' }); }
   });
 
+  /* ---- SoundCloud profiles and albums (through yt-dlp's own SoundCloud code) ---- */
+  const lists = new Map(), listPending = new Map();
+  const SC_USER = /^[A-Za-z0-9_-]{1,60}$/, SC_SET = /^([A-Za-z0-9_-]{1,60})\/sets\/([A-Za-z0-9_:-]{1,120})$/;
+  const parseJson = (out) => { try { return JSON.parse(String(out).trim().split('\n').filter((l) => l.startsWith('{')).pop() || ''); } catch { return null; } };
+  async function scJson(key, args, ttl, timeout = 60000) {
+    const hit = lists.get(key); if (hit && hit.until > Date.now()) return hit.v;
+    const st = await status(); if (!st.ytdlp) throw oops('missing');
+    if (Date.now() < gate_.sc.parked) throw oops('parked', 'sc');
+    if (listPending.has(key)) return listPending.get(key);
+    const p = jobs.run(() => run(state.bin, [...baseArgs(), ...args], { timeout })).then((r) => {
+      if (r.code !== 0) { const why = r.err || r.spawnError || (r.timedOut ? 'timed out' : ''); console.warn('  [music] sc ' + key + ': ' + firstError(why)); const e = explain(why, 'sc'); giveUp('sc', e); throw e; }
+      const j = parseJson(r.out); if (!j) throw oops('failed');
+      gate_.sc.streak = 0; lists.set(key, { v: j, until: Date.now() + ttl }); if (lists.size > 150) lists.delete(lists.keys().next().value);
+      return j;
+    }).finally(() => listPending.delete(key));
+    listPending.set(key, p); return p;
+  }
+  const scUserName = (j, fallback) => String((j && j.title) || fallback).replace(/\s*\((?:All|Tracks|Albums|Sets|Reposts|Likes)\)\s*$/i, '').trim().slice(0, 80) || fallback;
+  app.get('/api/music/catalog/sc/user', async (req, reply) => {
+    const name = String((req.query && req.query.name) || '');
+    if (!SC_USER.test(name)) return reply.code(400).send({ error: 'That is not a SoundCloud profile name.', code: 'bad_id' });
+    if (limited(req.ip)) { const e = oops('limit'); return reply.code(e.http).send({ error: e.message, code: e.code }); }
+    const base = 'https://soundcloud.com/' + name;
+    const [tr, al] = await Promise.allSettled([
+      scJson('u|' + name + '|t', ['--flat-playlist', '-J', '--playlist-end', '50', '--', base + '/tracks'], 900_000),
+      scJson('u|' + name + '|a', ['--flat-playlist', '-J', '--playlist-end', '30', '--', base + '/albums'], 900_000)
+    ]);
+    if (tr.status === 'rejected' && al.status === 'rejected') { const e = tr.reason; return reply.code(e.http || 502).send({ error: e.message || MSG.failed, code: e.code || 'failed' }); }
+    const who = scUserName(tr.status === 'fulfilled' ? tr.value : al.value, name), seen = new Set();
+    const tracks = (tr.status === 'fulfilled' ? tr.value.entries || [] : []).map((e) => toItem(e, 'sc')).filter((x) => x && !seen.has(x.id) && seen.add(x.id)).map((x) => ({ ...x, artist: x.artist || who, artistId: x.artistId || name }));
+    const albums = (al.status === 'fulfilled' ? al.value.entries || [] : []).map((e) => {
+      const m = /^https?:\/\/(?:www\.)?soundcloud\.com\/(.+)$/i.exec(String((e && (e.url || e.webpage_url)) || '')), id = m ? m[1].replace(/[?#].*$/, '') : '';
+      return SC_SET.test(id) && e.title ? { id, title: String(e.title).replace(/\s+/g, ' ').trim().slice(0, 160), artist: who, artistId: name, year: '', art: '' } : null;
+    }).filter(Boolean);
+    reply.header('Cache-Control', 'private, max-age=300');
+    return { name, display: who, tracks, albums };
+  });
+  app.get('/api/music/catalog/sc/set', async (req, reply) => {
+    const id = String((req.query && req.query.id) || ''), m = SC_SET.exec(id);
+    if (!m) return reply.code(400).send({ error: 'That is not a SoundCloud album.', code: 'bad_id' });
+    if (limited(req.ip)) { const e = oops('limit'); return reply.code(e.http).send({ error: e.message, code: e.code }); }
+    try {
+      /* every song in the set is read once (only its plain-file version, so it stays quick); songs with no full version are kept in the list but are skipped when played */
+      const j = await scJson('s|' + id, ['-J', '--ignore-no-formats-error', '--extractor-args', 'soundcloud:formats=http_*', '--playlist-end', '40', '--', 'https://soundcloud.com/' + id], 1_800_000, 90000);
+      const seen = new Set(), by = String(j.uploader || '').trim().slice(0, 80);
+      const tracks = (j.entries || []).map((e) => toItem(e, 'sc')).filter((x) => x && !seen.has(x.id) && seen.add(x.id)).map((x) => ({ ...x, artist: x.artist || by, artistId: x.artistId || m[1] }));
+      if (!tracks.length) throw oops('unavailable', 'sc');
+      const date = String(j.release_date || j.upload_date || '');
+      reply.header('Cache-Control', 'private, max-age=600');
+      return { id, title: String(j.title || '').slice(0, 160), artist: by || (tracks[0] && tracks[0].artist) || '', artistId: m[1], year: /^\d{4}/.test(date) ? date.slice(0, 4) : '', art: thumbOf(j, '', 'sc') || (tracks[0] && tracks[0].art) || '', kind: String(j.album_type || 'album').toLowerCase(), tracks };
+    } catch (e) { return reply.code(e.http || 502).send({ error: e.message || MSG.failed, code: e.code || 'failed' }); }
+  });
+
   app.get('/api/music/stream', async (req, reply) => {
     const id = String((req.query && req.query.id) || '');
     if (!ID_OK(id)) return reply.code(400).send({ error: 'That is not a song id.', code: 'bad_id' });
@@ -352,5 +408,7 @@ export function registerMusic(app, { env, root }) {
     return reply;
   });
 
-  return { status };
+  /* YouTube Music's own catalog (songs, albums, artists, covers) is its own file */
+  const ytm = registerYtMusic(app, { env, limited });
+  return { status: async () => ({ ...(await status()), ytmusic: await ytm.status() }) };
 }

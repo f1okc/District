@@ -507,13 +507,14 @@ const CREDITS = [
     ['Open models', 'Llama (Meta), GPT-OSS (OpenAI), Qwen (Alibaba Cloud), Gemma (Google), SmolLM and others, each under its creator’s license.', ['Various'], 'l-meta']
   ] },
   { t: 'Music', i: 'i-music', c: [
-    ['Apple iTunes Search API', 'Song, album and artist details, cover art and the Top Songs chart.', ['Apple'], 'b-apple'],
-    ['Deezer', 'Artist pictures and each artist’s top songs.', ['Images', 'Charts'], 'b-deezer'],
+    ['Apple iTunes Search API', 'The backup for song, album and artist lists and covers, used when the chosen source has none of its own. Also the home page’s Top Songs chart.', ['Apple'], 'b-apple'],
+    ['Deezer', 'Backup artist pictures and top songs, and the pictures on the home page’s artist cards.', ['Images', 'Charts'], 'b-deezer'],
     ['Wikipedia', 'Backup artist pictures.', ['Images'], 'b-wikipedia'],
     ['YouTube Player API', 'The YT Music source plays through the YouTube player.', ['YouTube'], 'b-youtube'],
     ['yt-dlp', 'Runs on your District server to search YouTube Music and SoundCloud and stream songs for the yt-dlp and SoundCloud sources. Install it with npm run music:install.', ['Open source'], 'i-music'],
-    ['SoundCloud', 'A second place to find full-length songs when YouTube Music can’t give one. Looked up through yt-dlp on your server, never saved.', ['Streaming'], 'i-music'],
-    ['Piped', 'Finds the right recording and streams audio for the Piped source.', ['Open source'], 'b-piped'],
+    ['youtubei.js', 'Reads YouTube Music’s own songs, albums, artists and covers on your server, for the yt-dlp source.', ['MIT'], 'i-music'],
+    ['SoundCloud', 'Its own songs, profiles and albums, and a second place to find full-length songs when YouTube Music can’t give one. Looked up through yt-dlp on your server, never saved.', ['Streaming'], 'i-music'],
+    ['Piped', 'Its own music search, albums and artists, plus the right recording and the audio stream for the Piped source.', ['Open source'], 'b-piped'],
     ['Invidious', 'A second place to look up songs, videos and streams.', ['Open source'], 'b-invidious'],
     ['LRCLIB', 'Synced and plain lyrics.', ['Free API'], 'i-mic-vocal']
   ] },

@@ -63,12 +63,12 @@ async function muFind(t) {
 }
 /* yt-dlp: the District server asks yt-dlp (a free program) to find a song on YouTube Music and hands the sound to the browser.
    It only works when yt-dlp is installed on the server (npm run music:install). Nothing here goes through the proxy tunnel, because it is District's own server. */
-const muYt = { ok: false, known: false, at: 0, p: null, said: false };
+const muYt = { ok: false, ytm: false, known: false, at: 0, p: null, said: false };
 function muYtLoad(force) {
   if (muYt.p) return muYt.p;
   if (!force && muYt.known && (muYt.ok || Date.now() - muYt.at < 15000)) return Promise.resolve(muYt);
   return muYt.p = fetch('/api/status', { cache: 'no-store' }).then(r => r.json()).then(j => {
-    muYt.known = true; muYt.at = Date.now(); muYt.ok = !!(j.music && j.music.ytdlp);
+    muYt.known = true; muYt.at = Date.now(); muYt.ok = !!(j.music && j.music.ytdlp); muYt.ytm = !!(j.music && j.music.ytmusic);   /* ytm: the server can read YouTube Music's own lists */
     /* yt-dlp is the automatic source: it is used unless the listener has picked another one by hand. (engineV3 is only written when they do.) */
     if (muYt.ok && !store.get('district.music.engineV3', false) && mp.pref !== 'ytdlp' && !mp.q.length) mp.pref = mp.engine = 'ytdlp';
     if (muBuilt) muPaintBar();
@@ -175,9 +175,9 @@ async function mpLoad(startAt) {
   mp.engine = mp.pref; const my = ++mp.run; mp.loading = true; mp.playing = false; mp.pos = 0; mp.dur = t.dur || 0; mpEmit(); muLyr = null; muLyrKey = '';
   if (prefs.musicRecent !== false) { muRecent = [t, ...muRecent.filter(x => tkey(x) !== tkey(t))].slice(0, 40); muSave('recent', muRecent); }
   try {
-    /* The sources to try, in order. A song picked straight from SoundCloud or YouTube Music stays there. Otherwise the chosen source goes first,
+    /* The sources to try, in order. A song picked straight from SoundCloud stays there, and one picked from YouTube Music can also be played from Piped by its own video id. Otherwise the chosen source goes first,
        and yt-dlp's two sites back each other up before Piped is used. Piped and "YT Music (direct)" have no backup, as before. */
-    const pref = mp.pref, plan = t.sc ? ['sc'] : t.yt ? ['ytdlp'] : pref === 'ytdlp' ? ['ytdlp', 'sc', 'piped'] : pref === 'sc' ? ['sc', 'ytdlp', 'piped'] : [pref];
+    const pref = mp.pref, plan = t.sc ? ['sc'] : t.yt ? ['ytdlp', 'piped'] : pref === 'ytdlp' ? ['ytdlp', 'sc', 'piped'] : pref === 'sc' ? ['sc', 'ytdlp', 'piped'] : [pref];
     let ok = false, firstWhy = null;
     for (const eng of plan) {
       mp.engine = eng; let vids;
@@ -190,11 +190,12 @@ async function mpLoad(startAt) {
             continue;
           }
           vids = eng === 'sc' ? await scFind(t) : await ytdlpFind(t);
-        } else vids = await muFind(t);
+        } else vids = t.pv ? [t.pv] : t.yt ? [t.yt] : await muFind(t);   /* a song picked from Piped's or YouTube Music's lists already knows its video */
         if (my !== mp.run) return;
       } catch (e) { if (my !== mp.run) return; if (!firstWhy && muSrv()) firstWhy = e; if (plan.length === 1) throw e; continue; }
       for (const id of vids) { try { await engPlay(id, my); ok = true; break; } catch (e) { if (my !== mp.run) return; if (!firstWhy && muSrv()) firstWhy = e; if (muSrv() && YT_STOP.test((e && e.code) || '')) break; } }
       if (my !== mp.run) return;
+      if (!ok && t.pv && !muSrv()) { try { for (const id of await muFind(t)) { if (id === t.pv) continue; try { await engPlay(id, my); ok = true; break; } catch (e) { if (my !== mp.run) return; } } } catch { /* nothing else found */ } if (my !== mp.run) return; }   /* its own video would not play: look it up by name */
       if (ok) break;
       if (eng === 'ytdlp') delete muVid['yt|' + tkey(t)]; else if (eng === 'sc') delete muVid['sc|' + tkey(t)];
     }
@@ -226,6 +227,7 @@ async function mpSwitch(e) {
   const t = mp.q[mp.i], pos = mp.pos, was = mp.playing || mp.loading;
   engPause(); mp.engine = mp.pref = e; muSave('engine', e); muSave('engineV3', true);   /* a hand-picked source is remembered and wins over the automatic one */
   if (t && was) mpLoad(pos);
+  if (muBuilt && muCur.v === 'search' && muCur.q) muRender();   /* the new source has its own search, so the results are asked for again */
 }
 const muIsLiked = t => muLiked.some(x => tkey(x) === tkey(t));
 function muToggleLike(t) {
