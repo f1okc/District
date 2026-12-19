@@ -68,11 +68,9 @@ const Play = (() => {
         if (!run || run.g !== g) return;
         const win = o.win !== false, prev = best[g.id], better = win && (g.lower || score > 0) && (prev == null || (g.lower ? score < prev : score > prev));
         if (better) { best[g.id] = score; saveBest(); }
-        if (!o.quiet) { if (win) { streak++; Ach.track('mgWins'); Ach.max('mgStreak', streak); beep('win'); } else { streak = 0; beep('lose'); } }
-        const hit = g.goal != null && win && (g.lower ? score <= g.goal : score >= g.goal);
-        if (hit) Ach.unlock('mg-' + g.id);
+        if (!o.quiet) { if (win) { streak++; beep('win'); } else { streak = 0; beep('lose'); } }
         if (!o.quiet) { stats[g.id] = (stats[g.id] || 0) + 1; store.set(PL_STATS, stats); }
-        paintBest(bar, g); return { better, hit };
+        paintBest(bar, g); return { better };
       },
       restart() { start(g); },
       /* run fn when the player leaves this game */
@@ -80,7 +78,7 @@ const Play = (() => {
       /* end of a round: saves the score, then shows a result screen. o.title, o.text and o.win (false = lost) are optional. */
       finish(score, o = {}) {
         const r = api.report(score, o) || {}, win = o.win !== false;
-        return api.over(o.title || (win ? 'Nice run' : 'Game over'), (o.text || 'Score ' + fmtBest(g, score)) + (r.better ? ' · New best!' : '') + (r.hit ? ' · Achievement earned' : ''));
+        return api.over(o.title || (win ? 'Nice run' : 'Game over'), (o.text || 'Score ' + fmtBest(g, score)) + (r.better ? ' · New best!' : ''));
       },
       /* a plain screen over the game: a title, a line of text and a button that plays again */
       over(title, sub, label) {
@@ -125,12 +123,11 @@ const Play = (() => {
     ui.help.textContent = g.how || '';
     const api = makeApi(g, root, bar);
     run = { g, api, t0: Date.now() };
-    Ach.flag('mgPlay'); Ach.uniq('mgGames', g.id); Ach.uniq('mgDays', new Date().toISOString().slice(0, 10));
     try { g.play(root, api); } catch (e) { console.error(e); root.textContent = 'This game hit a problem. Press restart to try again.'; }
   }
   function stop(keepView) {
     if (!run) return;
-    secs += (Date.now() - run.t0) / 1000; store.set(PL_SECS, Math.round(secs)); Ach.max('mgMinutes', Math.floor(secs / 60));
+    secs += (Date.now() - run.t0) / 1000; store.set(PL_SECS, Math.round(secs));
     run.api.cleanup(); run = null; if (!keepView && ui) ui.stage.replaceChildren();
   }
 
@@ -149,18 +146,16 @@ const Play = (() => {
     ui.empty.hidden = !!list.length;
     ui.count.textContent = games.length + ' mini-game' + (games.length === 1 ? '' : 's') + ' · everything runs inside District';
     ui.chips.querySelectorAll('.gchip').forEach(c => c.setAttribute('aria-pressed', c.dataset.c === cat));
-    const a = Ach.count(); ui.ach.textContent = 'Achievements · ' + a.done + ' of ' + a.total;
     const pick = games.length ? games[Math.floor(new Date().getDate() * 7 % games.length)] : null;
     ui.daily.replaceChildren(); if (pick && cat === 'all' && !q) { const h = mk('div', 'pl-dh'), l = mk('small'), b = mk('b'), p = mk('span'), go = mk('button', 'cta'); l.textContent = 'Today’s pick'; b.textContent = pick.name; p.textContent = pick.desc; go.type = 'button'; go.textContent = 'Play'; go.addEventListener('click', () => open(pick.id)); const ic = mk('span', 'pl-ic'); ic.style.setProperty('--h', hue(pick.id)); ic.append(svg('i-' + (LUCIDE[pick.icon] ? pick.icon : 'gamepad-2'))); const tx = mk('div'); tx.append(l, b, p); h.append(ic, tx, go); ui.daily.append(h); }
   }
   function build(host) {
     const root = mk('div', 'pl'), list = mk('div', 'pl-list'), play = mk('div', 'pl-play'); play.hidden = true;
     /* list view */
-    const head = mk('header', 'pl-head'), hd = mk('div'), h1 = mk('h1'), count = mk('p'), tools = mk('div', 'pl-tools'), search = mk('label', 'gm-search'), inp = mk('input'), ach = mk('button', 'btn');
+    const head = mk('header', 'pl-head'), hd = mk('div'), h1 = mk('h1'), count = mk('p'), tools = mk('div', 'pl-tools'), search = mk('label', 'gm-search'), inp = mk('input');
     h1.textContent = 'District Games'; hd.append(h1, count);
     inp.type = 'search'; inp.placeholder = 'Search mini-games'; inp.setAttribute('aria-label', 'Search mini-games'); inp.autocomplete = 'off'; search.append(svg('s-search'), inp);
-    ach.type = 'button'; ach.addEventListener('click', () => openInternal('district:achievements'));
-    tools.append(search, ach); head.append(hd, tools);
+    tools.append(Play.modeBtn(), search); head.append(hd, tools);
     const chips = mk('div', 'gm-chips'); chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Categories');
     PL_CATS.forEach(([id, label]) => { const b = mk('button', 'gchip'); b.type = 'button'; b.dataset.c = id; b.textContent = label; b.addEventListener('click', () => { cat = id; render(); }); chips.append(b); });
     const daily = mk('div', 'pl-daily'), grid = mk('div', 'pl-grid'), empty = mk('p', 'gm-empty'); empty.textContent = 'No mini-games match that.'; empty.hidden = true;
@@ -176,7 +171,7 @@ const Play = (() => {
     pbar.append(back, title, status, sc, bst, rs, snd, fs);
     const stage = mk('div', 'pl-root'), help = mk('p', 'pl-help'); play.append(pbar, stage, help);
     root.append(list, play); host.append(root);
-    ui = { root, list, play, grid, chips, daily, empty, count, ach, stage, help, bar: { title, score: sc.querySelector('b'), best: bst.querySelector('b'), status } };
+    ui = { root, list, play, grid, chips, daily, empty, count, stage, help, bar: { title, score: sc.querySelector('b'), best: bst.querySelector('b'), status } };
     render();
   }
   function open(id) {
@@ -192,29 +187,41 @@ const Play = (() => {
   return {
     add(g) {
       if (games.some(x => x.id === g.id)) return; games.push(g); luSym(g.icon || 'gamepad-2'); if (!LUCIDE[g.icon]) g.icon = 'gamepad-2';
-      if (g.goal != null) Ach.add([{ id: 'mg-' + g.id, name: g.goalName || g.name + ' Pro', desc: g.goalText || ('Reach ' + g.goal + ' in ' + g.name + '.'), icon: 'i-' + (LUCIDE[g.icon] ? g.icon : 'trophy'), cat: 'Mini-games', ev: 'mgGoal:' + g.id, goal: 1, pts: 15 }]);
     },
     all: () => games, load, build, render, open, leave, stop: () => stop(false), running: () => !!run, built: () => !!ui, util
   };
 })();
 
-/* the switch at the top of the Games page: Web games or District Games */
+/* the switch between Web games and District Games: a square button next to the search bar */
 (function () {
   const sc = el.gmScroll; if (!sc) return;
-  const bar = mk('div', 'gm-modebar'), host = mk('div'); host.id = 'pl-host'; host.hidden = true;
-  let mode = store.get(PL_MODE, 'web') === 'district' ? 'district' : 'web', sw;
+  const host = mk('div'); host.id = 'pl-host'; host.hidden = true;
+  let mode = store.get(PL_MODE, 'web') === 'district' ? 'district' : 'web';
+  const btns = [];
+  const INFO = {
+    web: ['gamepad-2', 'District Games: small games that play right inside District. Click to switch.'],
+    district: ['globe', 'Web games: the big libraries of browser games. Click to switch.']
+  };
+  const paint = b => {
+    const [ic, tip] = INFO[mode]; luSym(ic); b.replaceChildren(svg('i-' + ic)); b.dataset.hint = tip; b.setAttribute('aria-label', tip);
+  };
   const apply = async () => {
     const d = mode === 'district'; sc.classList.toggle('pl-on', d); host.hidden = !d;
-    if (sw) sw.set(mode);
+    btns.forEach(paint);
     if (d) {
       if (!el.gmPlay.hidden && typeof gmClose === 'function') gmClose(false);
       try { await Play.load(); } catch { host.replaceChildren(Object.assign(mk('p', 'gm-empty'), { textContent: 'The mini-games couldn’t be loaded. Check that District is running with its server, then try again.' })); return; }
       if (!Play.built()) Play.build(host); else Play.render();
     } else if (Play.running()) Play.leave();
+    sc.scrollTop = 0;
   };
   const set = m => { mode = m; store.set(PL_MODE, m); apply(); };
-  sw = seg([['web', 'Web games'], ['district', 'District Games']], mode, set, 'Games section');
-  bar.append(sw); sc.prepend(bar); sc.append(host);
+  Play.modeBtn = () => {
+    const b = mk('button', 'icon-btn hint gm-modebtn'); b.type = 'button'; paint(b); btns.push(b);
+    b.addEventListener('click', () => set(mode === 'district' ? 'web' : 'district')); return b;
+  };
+  const wt = sc.querySelector('.gm-tools'); if (wt) wt.prepend(Play.modeBtn());
+  sc.append(host);
   Play.setMode = set; Play.mode = () => mode;
   /* open the right side when the Games page is first shown */
   let started = false;

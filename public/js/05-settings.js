@@ -6,7 +6,7 @@ const SOON = {
   donations: ['Donations', 'i-hand-coins', 'Ways to support District will be listed here. This page isn’t open yet.']
 };
 /* pages District builds itself in JavaScript (see 13-extensions-page.js and 19-soundboard.js) */
-const APP = { extensions: ['Extensions', 'i-puzzle'], soundboard: ['Soundboard', 'i-audio-lines'], tasks: ['Task Manager', 'i-activity'], achievements: ['Achievements', 'i-trophy'] };
+const APP = { extensions: ['Extensions', 'i-puzzle'], soundboard: ['Soundboard', 'i-audio-lines'] };
 const APP_PAGES = {};
 const QUICK_META = { extensions: 'Extensions', soundboard: 'Soundboard', donations: 'Donations', contact: 'Contact', docs: 'Docs' };
 const DOCS_URL = 'district:docs', CONTACT_URL = 'district:contact';
@@ -96,11 +96,10 @@ const ctls = {};
 const getv = k => k === 'engine' ? defEngine : prefs[k];
 function setv(k, v) {
   if (k === 'engine') { setDefault(v); return; }
-  prefs[k] = v; store.set('district.prefs', prefs); applyPrefs();
-  if (['theme', 'accent', 'font', 'bg', 'corner', 'wmStyle', 'textSize'].includes(k)) { Ach.flag('customize'); if (k === 'theme') Ach.uniq('themes', v); }
-  if (k === 'skin') { Ach.flag('skin'); Ach.uniq('skins', v); }
-  if ((k === 'preCloak' || k === 'favCloak') && v) Ach.flag('disguise');
-  if (k === 'lightMode' && v === 'light') Ach.flag('lightMode');
+  const run = () => { prefs[k] = v; store.set('district.prefs', prefs); applyPrefs(); if (k === 'skin' && ctls.skin) ctls.skin(v); };
+  /* a new skin changes the whole layout, so fade between the two looks instead of jumping */
+  if (k === 'skin' && prefs.skin !== v && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches && prefs.pageAnim !== false) { try { document.startViewTransition(run); return; } catch { /* fall back to a plain switch */ } }
+  run();
 }
 function setDefault(id) {
   if (!ENGINES[id]) return;

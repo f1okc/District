@@ -41,14 +41,15 @@ Want AI chat with your own key? Copy `.env.example` to `.env`, fill in the keys 
 | **Scratch Views games** | About 1,400 Scratch games from `nineloavesstudios-hash/Scratch-Views-CDN`, downloaded through the proxy tunnel. |
 | **AI with your own key** | Chat through Groq, Google Gemini or OpenRouter. Your key stays on the server. |
 | **Site add-ons** | Paste or load a userscript or a CSS style, and it runs inside the sites you open. |
-| **District Games** | A switch on the Games page turns it into a shelf of 33 small games that run inside District (arcade, puzzle, word, brain, board and casual). Best scores and a per-game achievement are saved in the browser. Games are single files in `public/js/play/`. |
-| **Mirror game source** | A link index of about 790 browser ports and unofficial PC ports, read at runtime through the tunnel from three public GitHub lists (Ultimate Catalog Of Web Game Ports, Browser Games Directory, Awesome Unofficial PC Ports). Adult titles are filtered out. Opening one loads the real site in a District tab through the proxy. District hosts none of it. |
+| **District Games** | A small square button next to the search bar on the Games page (hover for what it does) turns the page into a shelf of 33 small games that run inside District (arcade, puzzle, word, brain, board and casual). Best scores are saved in the browser. Games are single files in `public/js/play/`. |
+| **Mirror game source** | A link index of about 790 browser ports and unofficial PC ports, read at runtime through the tunnel from three public GitHub lists (Ultimate Catalog Of Web Game Ports, Browser Games Directory, Awesome Unofficial PC Ports). Adult titles are filtered out. Opening one plays the site inside the Games page, loaded through the proxy. District hosts none of it. |
+| **Internet Archive game source** | About 2,700 classic DOS and arcade games from the Internet Archive's free Software Library and Internet Arcade, listed through its search API and played in the Archive's own in-browser emulator. District hosts none of it. |
+| **Game list order** | The Games page is shuffled every time it opens. Picking a source in the Source menu makes a clicked game open that source's copy. Games that show code or a black screen are handled: wrapper pages are unwrapped, nested pages are filled in, locked frames get temporary storage, and a globe button loads a stubborn game through the proxy. |
 | **Skins** | Seven full looks for the browser (District, Classic, Vertical tabs, Islands, Dock, Retro, Focus), picked in Settings → Skins. |
 | **Light mode (experimental)** | Settings → Customize, or the ⋮ menu. The first-run screen always stays dark. |
 | **Study Page First** | Optional (off by default). New tabs open an original, made-up study page first. Triple-click its heading or type `district` to continue. |
 | **Tab Disguise** | Changes the browser tab's name and icon together (presets use plain symbols on color tiles, not real logos, or your own name and image). |
-| **Task Manager** | `district://tasks` or Shift+Esc. Open tabs, page weight, data loaded, District's own memory use, background jobs, and Sleep or End for a tab. Browsers do not share per-tab memory, so that is not shown. |
-| **Achievements** | `district://achievements`. Small goals from using District and from the mini-games. Saved on the device only. |
+| **Audius music source** | An optional third source on the Music page and in Settings → Music (never the default). It adds a Trending row and an On Audius search list, plays through the proxy, and falls back to Piped for songs Audius doesn't have. |
 | **+ button on the search bar** | Add up to four pictures for District AI (when a model that can read images is available) and pick the AI model. |
 
 Pick the proxy engine in **Settings → Privacy → Proxy Engine**. "Automatic" uses Scramjet.
@@ -95,7 +96,7 @@ data/                made on first run, never committed: Rammerhead's session fi
 
 - **nimbus-api is not included.** It creates throwaway accounts to get around a streaming site's free-trial limits.
 - **goose.ai is not included.** It copies a Chrome browser's network fingerprint to get past DuckDuckGo's bot protection. AI chat here uses the official free APIs instead.
-- **No YouTube audio downloading, and no extra free-music sources.** The music project you linked pulls audio from YouTube with yt-dlp and stores it, so it was not copied. The Music page keeps using iTunes for the catalog and Piped or Invidious for playback.
+- **No YouTube audio downloading.** The music project you linked pulls audio from YouTube with yt-dlp and stores it, so it was not copied. The Music page uses iTunes for the catalog and Piped or Invidious for playback. Audius is the one extra source, and it is optional.
 
 ## Good to know
 

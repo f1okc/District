@@ -55,14 +55,6 @@ const mirrorParse = {
 };
 const mirrorClean = list => { const seen = new Set(), out = []; list.forEach(g => { const k = g.name.toLowerCase() + '|' + g.url; if (seen.has(k) || MIRROR_BAD.test(g.name) || MIRROR_BAD.test(g.url)) return; seen.add(k); out.push(g); }); return out; };
 
-/* opens a Mirror entry in a District tab, so the real site loads through the proxy */
-function mirrorOpen(G, v, same) {
-  Ach.flag('mirrorOpen');
-  if (prefs.gamesRecent) { gmRecent = [G.k, ...gmRecent.filter(k => k !== G.k)].slice(0, 12); store.set('district.games.recent', gmRecent); }
-  toast('Opening ' + G.name + ' through the proxy', 'info');
-  if (same) goTo({ url: v.url, label: G.name }); else openLinkInTab(v.url);
-}
-
 if (typeof GSRC !== 'undefined') {
   GSRC.mirror = 'Mirror';
   GLOAD.mirror = () => gmCached('mirror', async () => {

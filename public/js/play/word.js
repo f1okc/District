@@ -17,7 +17,7 @@
   /* ---------------- Word Guess ---------------- */
   Play.add({
     id: 'wordguess', name: 'Word Guess', cat: 'word', icon: 'spell-check', desc: 'Find the hidden five-letter word in six tries.', how: 'Type a five-letter word and press Enter. Green: right letter, right place. Yellow: right letter, wrong place. Grey: not in the word. Any five letters are accepted; there is no dictionary check.',
-    lower: true, fmt: v => v + ' tries', goal: 3, goalName: 'Word Wizard', goalText: 'Find the word in 3 tries or fewer.',
+    lower: true, fmt: v => v + ' tries',
     play(root, a) {
       const ans = pick(FIVE); let row = 0, cur = '', done = false; const key = {};
       const board = mk('div', 'pl-cells'); board.style.cssText = 'grid-template-columns:repeat(5,1fr);max-width:300px;gap:6px'; root.append(board);
@@ -51,7 +51,6 @@
   /* ---------------- Hangman ---------------- */
   Play.add({
     id: 'hangman', name: 'Hangman', cat: 'word', icon: 'type', desc: 'Guess the word before the drawing is finished.', how: 'Type or tap letters. Six wrong guesses and the round is lost. Your score is how many words in a row you solve.',
-    goal: 5, goalName: 'Wordsmith', goalText: 'Solve 5 Hangman words in a row.',
     play(root, a) {
       const cv = a.canvas(240, 200), g = cv.g, T = a.theme; let streak = 0, word = '', cat = '', got = new Set(), bad = new Set(), done = false;
       const hint = mk('p', 'pl-mid'), wEl = mk('div', 'pl-big'); wEl.style.cssText = 'letter-spacing:.16em;font-variant-numeric:tabular-nums;word-break:break-all';
@@ -85,7 +84,6 @@
   /* ---------------- Word Scramble ---------------- */
   Play.add({
     id: 'scramble', name: 'Word Scramble', cat: 'word', icon: 'shuffle', desc: 'Unscramble as many words as you can in 60 seconds.', how: 'Type the word that the jumbled letters make and press Enter. Skip a word if you’re stuck.',
-    goal: 10, goalName: 'Unjumbler', goalText: 'Unscramble 10 words in one 60-second round.',
     play(root, a) {
       let word = '', left = 60, score = 0, over = false, last = ''; const pool = shuffle([...new Set(SCR)]);
       const tiles = mk('div', 'pl-row'), inp = mk('input', 'pl-input'), msg = mk('p', 'pl-mid'); inp.autocomplete = 'off'; inp.autocapitalize = 'off'; inp.spellcheck = false; inp.setAttribute('aria-label', 'Your answer'); inp.placeholder = 'Type the word';
@@ -107,7 +105,7 @@
   /* ---------------- Typing Sprint ---------------- */
   Play.add({
     id: 'typing', name: 'Typing Sprint', cat: 'word', icon: 'keyboard', desc: 'Type common words as fast as you can for 30 seconds.', how: 'Start typing the highlighted word. Press space to move on. The clock starts with your first key. Score is words per minute.',
-    fmt: v => v + ' WPM', goal: 40, goalName: 'Quick Fingers', goalText: 'Type 40 words per minute in Typing Sprint.',
+    fmt: v => v + ' WPM',
     play(root, a) {
       const words = Array.from({ length: 120 }, () => pick(TYPE)); let i = 0, ok = 0, chars = 0, wrong = 0, t0 = 0, over = false;
       const clock = mk('div', 'pl-big'), box = mk('div'), inp = mk('input', 'pl-input'); clock.textContent = '30';

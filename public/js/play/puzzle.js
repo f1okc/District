@@ -9,7 +9,6 @@
   /* ---------------- 2048 ---------------- */
   Play.add({
     id: 'g2048', name: '2048', cat: 'puzzle', icon: 'layout-grid', desc: 'Slide and merge tiles to build bigger numbers.', how: 'Arrow keys or WASD slide every tile. On a touch screen, swipe on the board. Equal tiles merge into one.',
-    goal: 2000, goalName: 'Power of Two', goalText: 'Score 2,000 points in 2048.',
     play(root, a) {
       let b = Array(16).fill(0), score = 0, over = false;
       const wrap = grid(root, 4, 420, 8); wrap.style.cssText += ';padding:8px;background:var(--surface);border-radius:14px;touch-action:none';
@@ -43,7 +42,7 @@
   /* ---------------- Minesweeper ---------------- */
   Play.add({
     id: 'mines', name: 'Minesweeper', cat: 'puzzle', icon: 'bomb', desc: 'Clear the field without touching a mine.', how: 'Click to open a square. Right-click (or switch to Flag mode) to mark a mine. Numbers say how many mines touch a square. Click a number with enough flags around it to open the rest.',
-    lower: true, fmt: v => v + 's', goal: 60, goalName: 'Bomb Squad', goalText: 'Clear the minefield in 60 seconds or less.',
+    lower: true, fmt: v => v + 's',
     play(root, a) {
       const N = 9, M = 10; let mines = null, open = Array(N * N).fill(false), flag = Array(N * N).fill(false), t0 = 0, done = false, flagMode = false, flags = 0;
       const wrap = grid(root, N, 410, 3), cells = [];
@@ -89,7 +88,7 @@
   /* ---------------- Slide puzzle ---------------- */
   Play.add({
     id: 'slide', name: 'Slide 15', cat: 'puzzle', icon: 'move', desc: 'Slide the numbered tiles back into order.', how: 'Click a tile next to the gap to slide it (clicking further along the row slides the whole row). Arrow keys also work.',
-    lower: true, fmt: v => v + ' moves', goal: 120, goalName: 'Smooth Slider', goalText: 'Solve Slide 15 in 120 moves or fewer.',
+    lower: true, fmt: v => v + ' moves',
     play(root, a) {
       const N = 4; let b = [...Array(N * N).keys()].map(i => (i + 1) % (N * N)), moves = 0, done = false;
       const sw = (i, j) => { [b[i], b[j]] = [b[j], b[i]]; };
@@ -119,7 +118,7 @@
   /* ---------------- Lights Out ---------------- */
   Play.add({
     id: 'lights', name: 'Lights Out', cat: 'puzzle', icon: 'lightbulb', desc: 'Turn every light off. Each press flips its neighbours too.', how: 'Click a light: it and the four lights touching it switch. Switch them all off in as few presses as you can.',
-    lower: true, fmt: v => v + ' presses', goal: 12, goalName: 'Bright Idea', goalText: 'Clear Lights Out in 12 presses or fewer.',
+    lower: true, fmt: v => v + ' presses',
     play(root, a) {
       const N = 5; let L = Array(N * N).fill(false), moves = 0, done = false;
       const press = i => { const x = i % N, y = (i / N) | 0;[[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < N && Y < N) L[Y * N + X] = !L[Y * N + X]; }); };
@@ -135,7 +134,7 @@
   /* ---------------- Memory match ---------------- */
   Play.add({
     id: 'memory', name: 'Memory Match', cat: 'puzzle', icon: 'copy', desc: 'Flip cards and find every pair.', how: 'Click two cards to flip them. Matching pairs stay up. Fewer tries is better.',
-    lower: true, fmt: v => v + ' tries', goal: 12, goalName: 'Elephant Memory', goalText: 'Match every pair in 12 tries or fewer.',
+    lower: true, fmt: v => v + ' tries',
     play(root, a) {
       const IC = ['heart', 'sun', 'moon', 'fish', 'bird', 'cat', 'rocket', 'apple']; IC.forEach(luSym);
       const deck = shuffle([...IC, ...IC]); let up = [], matched = new Set(), tries = 0, lock = false;
@@ -160,7 +159,7 @@
   /* ---------------- Flood ---------------- */
   Play.add({
     id: 'flood', name: 'Flood Fill', cat: 'puzzle', icon: 'palette', desc: 'Turn the whole board one colour, starting in the corner.', how: 'Pick a colour: the block in the top-left corner changes to it and swallows every touching square of that colour. Fill the board in 25 moves or fewer.',
-    lower: true, fmt: v => v + ' moves', goal: 21, goalName: 'Colour Master', goalText: 'Flood the board in 21 moves or fewer.',
+    lower: true, fmt: v => v + ' moves',
     play(root, a) {
       const N = 14, S = 28, MAX = 25, C = PAL.slice(0, 6), cv = a.canvas(N * S, N * S), g = cv.g;
       let b = Array.from({ length: N * N }, () => rand(0, 5)), moves = 0, done = false;
@@ -184,7 +183,7 @@
   /* ---------------- Tower of Hanoi ---------------- */
   Play.add({
     id: 'hanoi', name: 'Tower Shift', cat: 'puzzle', icon: 'layers', desc: 'Move the whole stack to the last peg, one disc at a time.', how: 'Click a peg to lift its top disc, then click another peg to put it down. A bigger disc can never sit on a smaller one. The fewest possible moves is 15.',
-    lower: true, fmt: v => v + ' moves', goal: 15, goalName: 'Perfect Tower', goalText: 'Solve Tower Shift in the fewest possible moves (15).',
+    lower: true, fmt: v => v + ' moves',
     play(root, a) {
       const D = 4; let pegs = [[4, 3, 2, 1], [], []], held = null, moves = 0, done = false;
       const wrap = mk('div', 'pl-row'); wrap.style.cssText = 'gap:14px;align-items:flex-end;width:100%;max-width:560px'; root.append(wrap);

@@ -174,7 +174,7 @@ function buildSettings() {
       lbl('Servers'), row('Test Connection', 'Check that District can reach the AI servers and see which are online.', btn('Test', aiTest))
     ]),
     sec('music', 'Music', 's-music', 'Where songs come from, and what District remembers.', [
-      row('Default Source', 'Piped plays audio through the proxy and is the default. YT Music uses YouTube’s own player, straight from YouTube and not proxied. You can also switch on the Music page.', (() => { const w = dropdown({ k: 'muEngine', t: 'Default Source', o: MU_ENGINES, onPick: v => mpSwitch(v) }); w.paint(mp.pref); return w; })()),
+      row('Default Source', 'Piped plays audio through the proxy and is the default. YT Music uses YouTube’s own player, straight from YouTube and not proxied. Audius plays independent artists (and shows what is trending there); songs it does not have play through Piped. You can also switch on the Music page.', (() => { const w = dropdown({ k: 'muEngine', t: 'Default Source', o: MU_ENGINES, onPick: v => mpSwitch(v) }); w.paint(mp.pref); return w; })()),
       row('Remember Recently Played', 'Keep a list of songs you played so you can jump back in.', toggleNode(prefs.musicRecent !== false, v => setv('musicRecent', v), 'Remember Recently Played')),
       row('Clear Recently Played', 'Forget the songs you played recently.', btn('Clear', () => { muRecent = []; muSave('recent', []); if (muBuilt) muRender(); toast('Recently played cleared.'); })),
       row('Clear Liked Songs', 'Remove every song from Liked songs.', btn('Clear', () => { muLiked = []; muSave('liked', []); if (muBuilt) { muRender(); muPaintBar(); } toast('Liked songs cleared.'); }, true)),
@@ -266,7 +266,7 @@ el.appMenu.addEventListener('keydown', e => {
 el.appMenu.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   closeAppMenu();
-  ({ newtab: () => prefs.tabsBar ? newTab() : goHome(), dup: dupTab, reopen: reopenTab, clear: clearTabs, exts: openExtPanel, history: () => openSettings('history'), bm: () => { setv('noBm', !prefs.noBm); syncSettings(); }, link: copyLink, full: () => el.fs.click(), tasks: () => openInternal('district:tasks'), ach: () => openInternal('district:achievements'), mode: () => { setv('lightMode', prefs.lightMode === 'light' ? 'dark' : 'light'); syncSettings(); }, settings: openSettings, about: () => openInternal(ABOUT) })[b.dataset.act]();
+  ({ newtab: () => prefs.tabsBar ? newTab() : goHome(), dup: dupTab, reopen: reopenTab, clear: clearTabs, exts: openExtPanel, history: () => openSettings('history'), bm: () => { setv('noBm', !prefs.noBm); syncSettings(); }, link: copyLink, full: () => el.fs.click(), mode: () => { setv('lightMode', prefs.lightMode === 'light' ? 'dark' : 'light'); syncSettings(); }, settings: openSettings, about: () => openInternal(ABOUT) })[b.dataset.act]();
 });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#app-menu,#menu-btn')) closeAppMenu(); });
 addEventListener('blur', () => { // focus moved into a page frame (or another window)
@@ -342,7 +342,7 @@ function paintSplit(cand) {
   }));
   el.splGo.disabled = splPick.length !== 2;
 }
-el.splGo.addEventListener('click', () => { split = splPick.slice(); cur = split[0]; setSp(50); el.splitDialog.close(); render(); Ach.flag('split'); });
+el.splGo.addEventListener('click', () => { split = splPick.slice(); cur = split[0]; setSp(50); el.splitDialog.close(); render(); });
 el.splCancel.addEventListener('click', () => el.splitDialog.close());
 el.splSwap.addEventListener('click', () => { split.reverse(); render(); });
 el.splExit.addEventListener('click', () => { split = null; render(); });

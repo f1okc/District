@@ -42,7 +42,6 @@ async function plusSend(text) {
   if (!plusVision().length) { toast('None of the available models can read images right now, so the image was left out.'); }
   newChat();
   atts = imgs.map(a => ({ kind: 'img', name: a.name, data: a.data })); paintAtts();
-  Ach.flag('attachImg');
   await aiSend(text.trim() || 'What is in this image?');
 }
 
@@ -60,7 +59,7 @@ function plusMenu(view) {
     all.forEach(m => {
       const b = mk('button', 'pp-m'), n = mk('span'), tag = mk('small'); b.type = 'button'; b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', m.id === sel);
       n.textContent = m.name; tag.textContent = isVision(m.id) ? 'Sees images' : m.local ? 'On device' : ''; b.append(n, tag, svg('s-check'));
-      b.addEventListener('click', () => { aiPrefs.model = m.id; saveAiPrefs(); if (aiCur) aiCur.model = m.id; if (aiReady) paintTools(); plusPaint(); plusClose(); toast('AI model set to ' + m.name + '.'); Ach.flag('pickModel'); });
+      b.addEventListener('click', () => { aiPrefs.model = m.id; saveAiPrefs(); if (aiCur) aiCur.model = m.id; if (aiReady) paintTools(); plusPaint(); plusClose(); toast('AI model set to ' + m.name + '.'); });
       list.append(b);
     });
     pop.replaceChildren(head, list); const on = list.querySelector('[aria-checked=true]'); if (on) on.scrollIntoView({ block: 'nearest' }); return;

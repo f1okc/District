@@ -8,14 +8,21 @@ function closeMenus() { $$('.engmenu').forEach(m => { m.hidden = true; }); $$('.
 function buildEngine(w) {
   w.innerHTML = '<button type="button" class="engbtn" aria-haspopup="menu" aria-expanded="false"><svg class="i cur"><use href="#l-google"/></svg><svg class="i s chev"><use href="#s-chev"/></svg></button>' +
     '<div class="engmenu" role="menu" aria-label="Search engine" hidden><h4>Search with</h4>' +
-    Object.entries(ENGINES).map(([id, g]) => '<button type="button" class="engopt" role="menuitemradio" data-engine="' + id + '" aria-checked="false"><span class="lg"><svg class="i"><use href="#' + g.logo + '"/></svg></span><span class="tx"><b>' + g.label + '</b><small>' + g.sub + '</small></span><svg class="i s chk"><use href="#s-check"/></svg></button>').join('') + '</div>';
+    Object.entries(ENGINES).map(([id, g]) => '<button type="button" class="engopt" role="menuitemradio" data-engine="' + id + '" title="' + g.sub + '" aria-checked="false"><span class="lg"><svg class="i"><use href="#' + g.logo + '"/></svg></span><span class="tx"><b>' + g.label + '</b><small>' + g.sub + '</small></span><svg class="i s chk"><use href="#s-check"/></svg></button>').join('') + '</div>';
   const b = w.querySelector('.engbtn'), m = w.querySelector('.engmenu'), opts = [...m.querySelectorAll('.engopt')];
-  const open = v => { closeMenus(); m.hidden = !v; b.setAttribute('aria-expanded', v); if (v) (m.querySelector('[aria-checked=true]') || opts[0]).focus(); };
+  /* keep the menu on screen: open upward when there is more room above, and scroll inside the menu when neither side fits */
+  const fit = () => {
+    m.classList.remove('eng-up'); m.style.maxHeight = '';
+    const r = b.getBoundingClientRect(), below = innerHeight - r.bottom - 22, above = r.top - (r.top > 110 ? 118 : 22), need = m.scrollHeight + 4;   /* the top bar covers the first 104px */
+    if (need <= below) return;
+    const up = above > below; m.classList.toggle('eng-up', up); if (need > (up ? above : below)) m.style.maxHeight = Math.max(150, up ? above : below) + 'px';
+  };
+  const open = v => { closeMenus(); m.hidden = !v; b.setAttribute('aria-expanded', v); if (v) { fit(); (m.querySelector('[aria-checked=true]') || opts[0]).focus({ preventScroll: true }); const on = m.querySelector('[aria-checked=true]'); if (on) on.scrollIntoView({ block: 'nearest' }); } };
   b.addEventListener('click', () => open(m.hidden));
   b.addEventListener('keydown', e => { if (e.key === 'ArrowDown') { e.preventDefault(); open(true); } });
   m.addEventListener('keydown', e => {
     const i = opts.indexOf(document.activeElement);
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); opts[(i + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length].focus(); }
+    if (/^Arrow(Down|Up|Left|Right)$/.test(e.key)) { e.preventDefault(); opts[(i + (/Down|Right/.test(e.key) ? 1 : -1) + opts.length) % opts.length].focus(); }
     else if (e.key === 'Tab') closeMenus();
   });
   m.addEventListener('click', e => { const o = e.target.closest('.engopt'); if (o) { closeMenus(); b.focus(); setEngine(o.dataset.engine); } });
@@ -322,7 +329,7 @@ el.scForm.addEventListener('submit', e => {
 
 /* Bookmarks */
 let bms = store.get('district.bm', []).filter(b => b && typeof b.url === 'string' && typeof b.name === 'string' && isIcon(b.icon)), popBm = null, popAnchor = null;
-function commitBms() { store.set('district.bm', bms); renderBms(); syncStar(); if (bms.length) Ach.flag('bookmark'); }
+function commitBms() { store.set('district.bm', bms); renderBms(); syncStar(); }
 function renderBms() {
   el.bmbar.hidden = !bms.length;
   el.bmbar.replaceChildren(...bms.map(b => {

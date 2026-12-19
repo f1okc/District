@@ -6,7 +6,6 @@
   /* ---------------- Whack-a-Mole ---------------- */
   Play.add({
     id: 'whack', name: 'Whack-a-Mole', cat: 'casual', icon: 'hand', desc: 'Tap the moles. Leave the bombs alone.', how: 'Tap each mole as it pops up. Tapping a bomb costs you 3 points. You have 30 seconds. Keys 1 to 9 hit the holes in the same layout as a phone keypad (7 8 9 on top).',
-    goal: 25, goalName: 'Mole Patrol', goalText: 'Score 25 in one round of Whack-a-Mole.',
     play(root, a) {
       let left = 30, score = 0, over = false, spawn = 0; const holes = Array(9).fill(null);
       const wrap = mk('div', 'pl-cells'); wrap.style.cssText = 'grid-template-columns:repeat(3,1fr);max-width:380px;gap:12px'; root.append(wrap);
@@ -32,7 +31,6 @@
   /* ---------------- Rock Paper Scissors ---------------- */
   Play.add({
     id: 'rps', name: 'Rock Paper Scissors', cat: 'casual', icon: 'scissors', desc: 'Outguess a computer that watches your habits.', how: 'Pick rock, paper or scissors. The computer studies what you tend to play. Win as many rounds as you can before losing 3. Keys R P S work too.',
-    goal: 10, goalName: 'Mind Reader', goalText: 'Win 10 rounds of Rock Paper Scissors in one run.',
     play(root, a) {
       const M = [['Rock', 'mountain', 'r'], ['Paper', 'hand', 'p'], ['Scissors', 'scissors', 's']]; M.forEach(m => luSym(m[1])); let wins = 0, lives = 3, hist = [], over = false, trans = {}, freq = [0, 0, 0];
       const arena = mk('div', 'pl-row'), msg = mk('p', 'pl-mid'), row = mk('div', 'pl-row'); arena.style.cssText = 'gap:40px;min-height:140px'; root.append(arena, msg, row);
@@ -60,7 +58,6 @@
   /* ---------------- Pocket Mint (idle) ---------------- */
   Play.add({
     id: 'mint', name: 'Pocket Mint', cat: 'casual', icon: 'coins', desc: 'Click to mint coins, then buy machines that mint them for you.', how: 'Click the coin. Spend coins on upgrades that earn more per click or earn coins on their own. Your mint is saved in this browser and keeps its progress between visits (it only earns while this page is open).',
-    goal: 5000, goalName: 'Small Fortune', goalText: 'Mint 5,000 coins in Pocket Mint.',
     play(root, a) {
       const KEY = 'district.pl.mint', U = [['Hand stamp', 'Earn +1 per click', 15, 0, 1.18, 'click'], ['Auto-minter', 'Mints 1 coin a second', 25, 1, 1.15], ['Coin press', 'Mints 5 a second', 150, 5, 1.15], ['Mini mint', 'Mints 25 a second', 900, 25, 1.15], ['District Bank', 'Mints 120 a second', 5200, 120, 1.15]];
       const st = Object.assign({ coins: 0, total: 0, own: [0, 0, 0, 0, 0] }, store.get(KEY, {})); if (!Array.isArray(st.own) || st.own.length !== 5) st.own = [0, 0, 0, 0, 0];
@@ -84,7 +81,6 @@
   /* ---------------- Higher or Lower ---------------- */
   Play.add({
     id: 'hilo', name: 'Higher or Lower', cat: 'casual', icon: 'spade', desc: 'Will the next card be higher or lower?', how: 'A card is showing. Guess whether the next one is higher or lower. Ace is low and King is high. A matching card is a push. One wrong guess ends the run. Keys: up arrow for higher, down arrow for lower.',
-    goal: 8, goalName: 'Card Sense', goalText: 'Get 8 guesses right in a row in Higher or Lower.',
     play(root, a) {
       const RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SU = [['spade', '#222'], ['heart', '#c4413a'], ['diamond', '#c4413a'], ['club', '#222']]; SU.forEach(s => luSym(s[0]));
       let deck = [], cur, streak = 0, over = false, busy = false;

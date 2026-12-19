@@ -34,7 +34,7 @@ const TB_EXTRA = [
   ...TB_PAGES.map(([u, n, ic]) => ({ id: 'go-' + u.slice(9), name: n, desc: 'Open the ' + n + ' page.', icon: ic, run: tbPage(u) }))
 ];
 const tbExtra = id => TB_EXTRA.find(x => x.id === id);
-const tbSave = () => { store.set(TB_KEY, tb); tbRender(); Ach.flag('toolbar'); };
+const tbSave = () => { store.set(TB_KEY, tb); tbRender(); };
 const tbShown = id => !tb.hide.includes(id);
 
 /* zoom and dark page work on the page frame, one tab at a time */

@@ -6,7 +6,6 @@
   /* ---------------- Tic-Tac-Toe ---------------- */
   Play.add({
     id: 'tictactoe', name: 'Tic-Tac-Toe', cat: 'board', icon: 'x', desc: 'Beat the computer as long as you can. It learns as you win.', how: 'You are X. Win rounds to build a streak; a draw keeps you going; one loss ends the run. The computer plays better after every win.',
-    goal: 4, goalName: 'Three in a Row', goalText: 'Win 4 rounds in a row in Tic-Tac-Toe.',
     play(root, a) {
       const L = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
       const win = b => { for (const [x, y, z] of L) if (b[x] && b[x] === b[y] && b[y] === b[z]) return b[x]; return b.every(Boolean) ? 'd' : 0; };
@@ -37,7 +36,6 @@
   /* ---------------- Connect Four ---------------- */
   Play.add({
     id: 'connect4', name: 'Connect Four', cat: 'board', icon: 'circle-dot', desc: 'Line up four discs before the computer does.', how: 'Click a column to drop a disc. Get four in a row in any direction. Beat the computer to build a streak; it thinks further ahead after each win.',
-    goal: 3, goalName: 'Four Wins', goalText: 'Win 3 games in a row in Connect Four.',
     play(root, a) {
       const R = 6, C = 7;
       const wins4 = b => { for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const p = b[r * C + c]; if (!p) continue; for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) { let k = 1; while (k < 4) { const rr = r + dr * k, cc = c + dc * k; if (rr < 0 || rr >= R || cc < 0 || cc >= C || b[rr * C + cc] !== p) break; k++; } if (k === 4) return p; } } return b.every(Boolean) ? 3 : 0; };
@@ -67,7 +65,6 @@
   /* ---------------- Reversi ---------------- */
   Play.add({
     id: 'reversi', name: 'Reversi', cat: 'board', icon: 'circle', desc: 'Flip the computer’s discs by trapping them between yours.', how: 'You are the light discs. Place a disc so it traps a line of dark discs between two of yours; they flip. Dots show legal squares. Whoever has more discs at the end wins. Corners are strong.',
-    goal: 40, goalName: 'Board Control', goalText: 'Win Reversi with 40 discs or more.',
     play(root, a) {
       const N = 8, DIRS = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
       const W = [[100, -20, 10, 5, 5, 10, -20, 100], [-20, -50, -2, -2, -2, -2, -50, -20], [10, -2, 1, 1, 1, 1, -2, 10], [5, -2, 1, 0, 0, 1, -2, 5], [5, -2, 1, 0, 0, 1, -2, 5], [10, -2, 1, 1, 1, 1, -2, 10], [-20, -50, -2, -2, -2, -2, -50, -20], [100, -20, 10, 5, 5, 10, -20, 100]].flat();
@@ -109,7 +106,7 @@
   /* ---------------- Pig ---------------- */
   Play.add({
     id: 'pig', name: 'Pig Dice', cat: 'board', icon: 'dices', desc: 'Push your luck: first to 100 wins.', how: 'On your turn, roll as many times as you like and add the rolls up. Roll a 1 and you lose the turn’s points. Press Hold to bank them. First to 100 wins. Space rolls, H holds.',
-    lower: true, fmt: v => v + ' turns', goal: 13, goalName: 'Lucky Streak', goalText: 'Win Pig Dice in 13 of your turns or fewer.',
+    lower: true, fmt: v => v + ' turns',
     play(root, a) {
       let me = 0, cp = 0, pot = 0, turns = 0, mine = true, over = false, busy = false;
       const sc = mk('div', 'pl-row'), die = mk('div', 'pl-cell'), msg = mk('p', 'pl-mid'), row = mk('div', 'pl-row');

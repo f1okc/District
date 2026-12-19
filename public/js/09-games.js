@@ -1,6 +1,6 @@
 const GPFX = { a: 'https://cdn.jsdelivr.net/gh/AlexDuyNguyen/gamesiteallprojects@main/games/', e: 'https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/', s: 'https://cdn.jsdelivr.net/gh/BradleyLikesCoding/thingy@main/semag/', u: 'https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile/UGS-Files/' };
 const APP_VERSION = '3';
-const GSRC = { alpha: 'Alpha', nth: 'NTH', selenite: 'Selenite', ugs: 'UGS', dominum: 'Dominum', gnmath: 'GN Math', lumin: 'Lumin', nebula: 'Nebula CDN', seraph: 'Seraph', ckv: 'CKV', truffled: 'Truffled', ugcdn: 'UG-CDN', x3kh0: '3kh0 Assets', x8rr: 'X8rr', gfiles: 'gfiles', scratch: 'Scratch Views', chili: 'ChiliBowl', fgd: 'FGD (Flash)', offline: 'Offline HTML' };
+const GSRC = { alpha: 'Alpha', nth: 'NTH', selenite: 'Selenite', ugs: 'UGS', dominum: 'Dominum', gnmath: 'GN Math', lumin: 'Lumin', nebula: 'Nebula CDN', seraph: 'Seraph', ckv: 'CKV', truffled: 'Truffled', ugcdn: 'UG-CDN', x3kh0: '3kh0 Assets', x8rr: 'X8rr', gfiles: 'gfiles', scratch: 'Scratch Views', chili: 'ChiliBowl', fgd: 'FGD (Flash)', offline: 'Offline HTML', archive: 'Internet Archive' };
 /* experimental sources: off until switched on in Settings > Experiments */
 const GEXP = {};
 const gmOn = id => !GEXP[id] || !!(prefs.exp && prefs.exp[id]);
@@ -28,14 +28,14 @@ function fmtUGS(file) {
   if (words.length) words[0] = words[0].charAt(0).toUpperCase() + words[0].slice(1);
   return words.join(' ').replace(/\s+/g, ' ').trim();
 }
-let gmReady = false, gmList = [], gmView = [], gmShown = 0, gmSrcSel = 'all', gmGenre = 'all', gmSort = 'az', gmCur = null, gmVer = 0, gmRun = 0, gmBlob = '', gmHtml = '', gmTimer = 0, gmAfterT = 0, gmIO = null;
+let gmReady = false, gmList = [], gmView = [], gmShown = 0, gmSrcSel = 'all', gmGenre = 'all', gmSort = 'rnd', gmSeen = false, gmCur = null, gmVer = 0, gmRun = 0, gmBlob = '', gmHtml = '', gmTimer = 0, gmAfterT = 0, gmIO = null;
 const gmMap = new Map(), gmStat = {};
 let gmFav = new Set(store.get('district.games.fav', []).filter(k => typeof k === 'string')), gmRecent = store.get('district.games.recent', []).filter(k => typeof k === 'string');
 function gmAdd(items, src) {
   items.forEach(g => {
     const k = gmNorm(g.name || '') || (g.keep && g.name ? 'u' + [...g.name].map(c => c.codePointAt(0).toString(36)).join('').slice(0, 48) : ''); if (!k || /\$\{|undefined/.test(g.name)) return;
     let G = gmMap.get(k);
-    if (!G) { G = { k, name: g.name.trim(), v: [], genre: '', thumb: '', tok: '' }; gmMap.set(k, G); gmList.push(G); }
+    if (!G) { G = { k, name: g.name.trim(), v: [], genre: '', thumb: '', tok: '', r: Math.random() }; gmMap.set(k, G); gmList.push(G); }
     G.v.push({ url: g.url, src, base: !!g.base, direct: !!g.direct, swf: !!g.swf, px: !!g.px, mirror: !!g.mirror, file: g.file || '', id: g.id || '' });
     if (g.genre && !G.genre) G.genre = g.genre; if (g.thumb && !G.thumb) G.thumb = g.thumb; if (g.tok && !G.tok) G.tok = g.tok;
   });
@@ -340,7 +340,21 @@ const GLOAD = {
   },
   chili: () => gmCached('chili', () => loadPack('chili')),
   fgd: () => gmCached('fgd', () => loadPack('fgd')),
-  offline: () => gmCached('offline', () => loadPack('offline'))
+  offline: () => gmCached('offline', () => loadPack('offline')),
+  /* Internet Archive: its free "Software Library" of old DOS games and its arcade collection. Each one plays in the Archive's own in-browser emulator. */
+  archive: () => gmCached('archive', async () => {
+    const q = (col, page, rows) => 'https://archive.org/advancedsearch.php?q=' + enc('collection:' + col) + '&fl[]=identifier&fl[]=title&sort[]=' + enc('downloads desc') + '&rows=' + rows + '&page=' + page + '&output=json';
+    const get = u => jjson(u).catch(() => fjson(u, 20000));
+    const sets = await Promise.all([[ 'softwarelibrary_msdos_games', 1, 1000, 'DOS' ], [ 'softwarelibrary_msdos_games', 2, 1000, 'DOS' ], [ 'internetarcade', 1, 700, 'Arcade' ]].map(([c, pg, n, kind]) => get(q(c, pg, n)).then(d => ((d.response && d.response.docs) || []).map(x => ({ x, kind }))).catch(() => [])));
+    const out = [];
+    sets.flat().forEach(({ x, kind }) => {
+      if (!x.identifier || !x.title) return;
+      const name = String(x.title).replace(/^MS-DOS:\s*/i, '').replace(/\s*\((?:19|20)\d\d\)\s*$/, '').replace(/^(.+?),\s*(The|A|An)$/i, '$2 $1').replace(/\s+/g, ' ').trim(); if (!name) return;
+      out.push({ name, url: 'https://archive.org/embed/' + encodeURIComponent(x.identifier), thumb: 'https://archive.org/services/img/' + encodeURIComponent(x.identifier), direct: true, genre: kind === 'Arcade' ? 'arcade' : 'classic' });
+    });
+    if (!out.length) throw new Error('none');
+    return out;
+  })
 };
 async function gmLoadSource(id) {
   if (!GLOAD[id] || gmStat[id] === 'ld' || gmStat[id] === 'ok') return;
@@ -391,6 +405,9 @@ function gmImage(box, G) {
   else if (G.tok) luminThumb(G.tok).then(u => { if (u) { G.thumb = u; start(u); } else { im.remove(); box.classList.add('nothumb'); } });
   else { im.remove(); box.classList.add('nothumb'); }
 }
+/* which version to open: when the list is filtered by a source, the game opens from that source and not the default one */
+const gmVerFor = G => { if (gmSrcSel === 'all') return 0; const i = gmVs(G).findIndex(v => v.src === gmSrcSel); return i < 0 ? 0 : i; };
+const gmShuffle = () => gmList.forEach(G => { G.r = Math.random(); });
 function gmCard(G, i, small) {
   const c = mk('div', 'gcard'), b = mk('button', 'gplay'), img = mk('div', 'gimg'), ov = mk('div', 'gov'), meta = mk('div', 'gmeta'), n = mk('b'), sm = mk('small'), f = mk('button', 'gfav');
   c.style.setProperty('--i', small ? 0 : i % 14);
@@ -398,9 +415,9 @@ function gmCard(G, i, small) {
   img.style.setProperty('--h', gmHue(G.k)); img.dataset.i = G.name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?';
   gmImage(img, G);
   ov.append(svg('s-play')); img.append(ov);
-  n.textContent = G.name; const srcs = [...new Set(gmVs(G).map(v => GSRC[v.src] || v.src))];
+  n.textContent = G.name; const srcs = [...new Set(gmVs(G).map(v => v.src))].sort((a, b) => (b === gmSrcSel) - (a === gmSrcSel)).map(k => GSRC[k] || k);
   sm.textContent = srcs.slice(0, 2).join(' · ') + (srcs.length > 2 ? ' +' + (srcs.length - 2) : ''); meta.append(n, sm); b.append(img, meta);
-  b.addEventListener('click', () => gmGo(G));
+  b.addEventListener('click', () => gmGo(G, gmVerFor(G)));
   f.type = 'button'; f.setAttribute('aria-label', 'Save ' + G.name + ' to favorites'); f.setAttribute('aria-pressed', gmFav.has(G.k)); f.append(svg('s-star'));
   f.addEventListener('click', () => { gmToggleFav(G); f.setAttribute('aria-pressed', gmFav.has(G.k)); });
   c.append(b, f); return c;
@@ -422,9 +439,7 @@ function gmFindLink(src, slug) {
 }
 let gmWant = '', gmPending = null, gmLinkRun = 0;
 function gmGo(G, ver) {
-  Ach.flag('gameOpen');
   const mv = gmVs(G)[ver || 0] || gmVs(G)[0];
-  if (mv && mv.mirror) { mirrorOpen(G, mv); return; }
   const url = gmLink(G, ver);
   if (entry().url === url && !el.gmPlay.hidden) return;
   gmPending = { url, G, i: ver || 0 };
@@ -473,7 +488,7 @@ function gmApply(keepScroll) {
   const L = gmList.filter(G => (!q || G.name.toLowerCase().includes(q) || (qk && G.k.includes(qk))) && G.v.some(v => gmOn(v.src)) && (gmSrcSel === 'all' || G.v.some(v => v.src === gmSrcSel)) && (gmGenre === 'all' || (gmGenre === 'fav' ? gmFav.has(G.k) : G.genre === gmGenre)));
   if (gmSort === 'az') L.sort((a, b) => a.name.localeCompare(b.name)); else if (gmSort === 'za') L.sort((a, b) => b.name.localeCompare(a.name));
   else if (gmSort === 'multi') L.sort((a, b) => b.v.length - a.v.length || a.name.localeCompare(b.name));
-  else for (let i = L.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [L[i], L[j]] = [L[j], L[i]]; }
+  else { const rank = G => !q ? 0 : G.name.toLowerCase().startsWith(q) ? 0 : 1; L.sort((a, b) => rank(a) - rank(b) || a.r - b.r); }
   gmView = L; gmShown = 0; el.gmGrid.replaceChildren(); gmMoreCards();
   el.gmEmpty.hidden = !!L.length;
   const filtered = !!q || gmSrcSel !== 'all' || gmGenre !== 'all';
@@ -491,11 +506,11 @@ function gmRows(hide) {
 }
 function gmInit() {
   gmReady = true;
-  const ws = dropdown({ k: 'gmsort', t: 'Sort', o: [['az', 'A to Z'], ['za', 'Z to A'], ['multi', 'Most sources'], ['rnd', 'Shuffle']], onPick: v => { gmSort = v; gmApply(); } });
+  const ws = dropdown({ k: 'gmsort', t: 'Sort', o: [['rnd', 'Random'], ['az', 'A to Z'], ['za', 'Z to A'], ['multi', 'Most sources']], onPick: v => { gmSort = v; gmApply(); } });
   ws.paint(gmSort); el.gmSortWrap.append(ws);
   gmEmbedded(); gmCount(); gmBuildSrc(); gmBuildChips(); gmApply(true);
   let qt = 0; el.gmQ.addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => gmApply(), 140); });
-  el.gmRand.addEventListener('click', () => { const L = gmView.length ? gmView : gmList; if (L.length) gmGo(L[Math.random() * L.length | 0]); });
+  el.gmRand.addEventListener('click', () => { const L = gmView.length ? gmView : gmList; if (L.length) { const G = L[Math.random() * L.length | 0]; gmGo(G, gmVerFor(G)); } });
   gmIO = new IntersectionObserver(es => { if (es[0].isIntersecting && gmShown < gmView.length) gmMoreCards(); }, { root: el.gmScroll, rootMargin: '500px' });
   gmIO.observe(el.gmMore);
   el.gmBack.addEventListener('click', gmLeave);
@@ -504,6 +519,8 @@ function gmInit() {
   el.gmPfull.addEventListener('click', () => { if (el.gmFrame.requestFullscreen) el.gmFrame.requestFullscreen().catch(() => {}); });
   el.gmPcloak.addEventListener('click', gmOpenCloaked);
   el.gmPfav.addEventListener('click', () => { if (gmCur) gmToggleFav(gmCur); });
+  luSym('globe'); el.gmPprox.append(svg('i-globe'));
+  el.gmPprox.addEventListener('click', () => { if (!gmCur) return; gmProx = !gmProx; el.gmPprox.setAttribute('aria-pressed', gmProx); gmLoad(); toast(gmProx ? 'Loading this game through the proxy.' : 'Loading this game directly.', 'info'); });
   el.gmPsave.addEventListener('click', () => { setv('gamesSaves', !prefs.gamesSaves); syncSettings(); paintSave(); gmLoad(); toast(prefs.gamesSaves ? 'Game saves on. Games can keep their progress.' : 'Game saves off. Games run in a sandbox.'); });
   gmRemote();
 }

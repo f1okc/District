@@ -171,9 +171,6 @@ function render() {
     if (sd) pn.dataset.side = sd; else delete pn.dataset.side;
   });
   const visUrl = u => vis.some(t => t.entries[t.i].url === u);
-  Ach.max('tabsOpen', tabs.length);
-  vis.forEach(t => { const u = t.entries[t.i].url; if (isInternal(u)) Ach.uniq('pages', u.slice(9).split('/')[0]); else if (u) Ach.uniq('sites', hostOf(u)); });
-  if (visUrl(INTERNAL)) Ach.flag('openSettings');
   const startKey = vis.map(t => t.entries[t.i].url ? '' : (t.sid || (t.sid = ++splashSid)) + ':' + t.i).join('|'), startShown = !!startKey.replace(/\|/g, '');
   if (startShown && startKey !== splashKey) splashNext(); splashKey = startKey; splashWas = startShown;
   el.panes.classList.toggle('is-split', !!split); el.splitbar.hidden = el.splheads.hidden = !split; el.sideSplit.setAttribute('aria-pressed', !!split);
@@ -182,7 +179,7 @@ function render() {
   aiWas = visUrl(AI_URL);
   const gUrl = vis.map(t => t.entries[t.i].url).find(isGamesPane);
   if (gUrl) { gamesShow(); gmSync(gUrl); }
-  else if (!tabs.some(t => isGamesPane(t.entries[t.i].url))) { if (!el.gmPlay.hidden) gmClose(true); else if (gmReady && (gmGenre !== 'all' || el.gmQ.value)) gmClose(true); }
+  else { gmSeen = false; if (!tabs.some(t => isGamesPane(t.entries[t.i].url))) { if (!el.gmPlay.hidden) gmClose(true); else if (gmReady && (gmGenre !== 'all' || el.gmQ.value)) gmClose(true); } }
   if (visUrl(MUSIC_URL)) musicShow();
   if (visUrl(YOUTUBE_URL)) youtubeShow();
   if (!tabs.some(t => t.entries[t.i].url === YOUTUBE_URL)) ytStop();

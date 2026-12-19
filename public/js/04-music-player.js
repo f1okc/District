@@ -1,10 +1,11 @@
 /* ================= Music (district://music) ================= */
 const MU_IV = ['https://invidious.nerdvpn.de', 'https://inv.nadeko.net', 'https://invidious.drgns.space', 'https://vid.puffyan.us', 'https://invidious.privacyredirect.com'];
 const MU_PIPED = ['https://pipedapi.kavin.rocks', 'https://api.piped.privacydev.net', 'https://pipedapi.adminforge.de'];
-const MU_ENGINES = [['piped', 'Piped'], ['ytm', 'YT Music (direct)']];
+const MU_ENGINES = [['piped', 'Piped'], ['ytm', 'YT Music (direct)'], ['audius', 'Audius']];
+let AUDIUS = 'https://api.audius.co/v1'; const AUD_APP = 'app_name=District';
 const MU_STARTERS = ['Taylor Swift', 'Drake', 'Billie Eilish', 'The Weeknd', 'Dua Lipa', 'Kendrick Lamar', 'Ed Sheeran', 'Olivia Rodrigo', 'Bruno Mars', 'Ariana Grande'];
 const MU_MOODS = ['Pop hits', 'Hip-hop', 'Rock classics', 'Lo-fi beats', 'Study focus', 'Workout', 'Chill', 'Throwbacks'];
-const mp = { q: [], i: -1, playing: false, loading: false, pos: 0, dur: 0, run: 0, vol: +store.get('district.music.vol', .8), shuffle: !!store.get('district.music.shuffle', false), repeat: +store.get('district.music.repeat', 0), engine: (store.get('district.music.engineV2', false) ? store.get('district.music.engine', 'piped') : 'piped') === 'ytm' ? 'ytm' : 'piped', pref: '' };
+const mp = { q: [], i: -1, playing: false, loading: false, pos: 0, dur: 0, run: 0, vol: +store.get('district.music.vol', .8), shuffle: !!store.get('district.music.shuffle', false), repeat: +store.get('district.music.repeat', 0), engine: (e => (e === 'ytm' || e === 'audius') ? e : 'piped')(store.get('district.music.engineV2', false) ? store.get('district.music.engine', 'piped') : 'piped'), pref: '' };
 mp.pref = mp.engine;
 let muLiked = store.get('district.music.liked', []), muRecent = store.get('district.music.recent', []), muPl = store.get('district.music.lists', []);
 const muArt = store.get('district.music.artists', {}), muVid = store.get('district.music.vids', {});
@@ -61,6 +62,23 @@ async function muFind(t) {
   if (!out.length) throw new Error('nothing found');
   muVid[key] = out.slice(0, 4).map(x => x.videoId); const ks = Object.keys(muVid); if (ks.length > 600) delete muVid[ks[0]]; muSave('vids', muVid); return muVid[key];
 }
+/* Audius: a free streaming site for independent artists. Look a song up there and play its stream (it plays through the proxy tunnel). */
+const audStream = id => AUDIUS + '/tracks/' + enc(id) + '/stream?' + AUD_APP;
+const audTrack = x => ({ title: x.title, artist: (x.user && x.user.name) || '', album: '', art: x.artwork && (x.artwork['480x480'] || x.artwork['1000x1000'] || x.artwork['150x150']) || '', dur: x.duration || 0, aud: x.id });
+async function audFind(t) {
+  if (t.aud) return t.aud;
+  const key = 'aud|' + tkey(t); if (muVid[key]) return muVid[key][0];
+  const j = await fjson(AUDIUS + '/tracks/search?' + AUD_APP + '&limit=12&query=' + enc(t.artist + ' ' + t.title), 8000), want = t.title.toLowerCase().replace(/\s*[([].*$/, '').trim(), first = t.artist.toLowerCase().split(' ')[0];
+  const best = (j.data || []).filter(x => x.id && x.is_streamable !== false && x.title).map(x => {
+    const ti = x.title.toLowerCase(); let sc = 0;
+    if (ti === want || ti.includes(want) || (ti.length > 3 && want.includes(ti))) sc += 5;
+    if (((x.user && x.user.name) || '').toLowerCase().includes(first)) sc += 4;
+    if (t.dur && x.duration && Math.abs(x.duration - t.dur) < 6) sc += 2;
+    return { id: x.id, sc };
+  }).sort((a, b) => b.sc - a.sc)[0];
+  if (!best || best.sc < 9) throw new Error('not on Audius');
+  muVid[key] = [best.id]; const ks = Object.keys(muVid); if (ks.length > 600) delete muVid[ks[0]]; muSave('vids', muVid); return best.id;
+}
 async function pipedStream(id) {
   const pick = a => a.filter(x => x.url).sort((x, y) => Math.abs((x.bitrate || 0) - 130000) - Math.abs((y.bitrate || 0) - 130000))[0];
   for (const base of MU_PIPED) { try { const j = await fjson(base + '/streams/' + id, 8000), m4 = (j.audioStreams || []).filter(x => /mp4|m4a/i.test(x.mimeType || x.format || '')), s = pick(m4.length ? m4 : j.audioStreams || []); if (s) return s.url; } catch { /* next */ } }
@@ -70,8 +88,9 @@ async function pipedStream(id) {
 
 /* the engines: YT Music (YouTube player) and Piped (plain audio) */
 const muAudio = new Audio(); muAudio.preload = 'auto';
-muAudio.addEventListener('ended', () => { if (mp.engine === 'piped') mpNext(true); });
-muAudio.addEventListener('error', () => { if (mp.engine === 'piped' && muAudio.src) { mp.playing = false; mpEmit(); } });
+const muPlain = () => mp.engine !== 'ytm';   /* Piped and Audius both play plain audio through one audio tag */
+muAudio.addEventListener('ended', () => { if (muPlain()) mpNext(true); });
+muAudio.addEventListener('error', () => { if (muPlain() && muAudio.src) { mp.playing = false; mpEmit(); } });
 function ytEnsure() {
   if (ytP) return Promise.resolve(ytP);
   return ytLoading || (ytLoading = new Promise((res, rej) => {
@@ -93,7 +112,7 @@ async function engPlay(id) {
     await new Promise((res, rej) => { ytWait = { res, rej, tm: setTimeout(() => { ytWait = null; rej(new Error('timeout')); }, 9000) }; p.loadVideoById(id); });
   } else {
     if (ytP && ytP.pauseVideo) ytP.pauseVideo();
-    DP.src(muAudio, await pipedStream(id)); muAudio.volume = mp.vol; await muAudio.play(); mp.playing = true; mp.loading = false;
+    DP.src(muAudio, mp.engine === 'audius' ? audStream(id) : await pipedStream(id)); muAudio.volume = mp.vol; await muAudio.play(); mp.playing = true; mp.loading = false;
   }
 }
 const engPause = () => { if (mp.engine === 'ytm') { if (ytP && ytP.pauseVideo) ytP.pauseVideo(); } else muAudio.pause(); mp.playing = false; mpEmit(); };
@@ -103,7 +122,7 @@ function engVol(v) { mp.vol = v; muSave('vol', v); if (ytP && ytP.setVolume) ytP
 setInterval(() => {
   if (!mp.q.length) return;
   if (mp.engine === 'ytm' && ytP && ytP.getCurrentTime && mp.playing) { mp.pos = ytP.getCurrentTime() || 0; mp.dur = ytP.getDuration() || mp.q[mp.i].dur || 0; }
-  else if (mp.engine === 'piped' && muAudio.src) { mp.pos = muAudio.currentTime || 0; mp.dur = muAudio.duration || mp.q[mp.i].dur || 0; }
+  else if (muPlain() && muAudio.src) { mp.pos = muAudio.currentTime || 0; mp.dur = muAudio.duration || mp.q[mp.i].dur || 0; }
   else return;
   mpTick();
 }, 400);
@@ -114,15 +133,23 @@ async function mpLoad(startAt) {
   mp.engine = mp.pref; const my = ++mp.run; mp.loading = true; mp.playing = false; mp.pos = 0; mp.dur = t.dur || 0; mpEmit(); muLyr = null; muLyrKey = '';
   if (prefs.musicRecent !== false) { muRecent = [t, ...muRecent.filter(x => tkey(x) !== tkey(t))].slice(0, 40); muSave('recent', muRecent); }
   try {
-    const vids = await muFind(t); if (my !== mp.run) return;
+    let vids;
+    if (t.aud && mp.engine !== 'audius') mp.engine = 'audius';   /* a song picked from Audius always plays from Audius */
+    if (mp.engine === 'audius') {
+      try { vids = [await audFind(t)]; if (my !== mp.run) return; }
+      catch { if (my !== mp.run) return; mp.engine = 'piped'; toast('“' + t.title + '” isn’t on Audius, so it plays through Piped.'); }   /* only for this song */
+    }
+    if (!vids) vids = await muFind(t);
+    if (my !== mp.run) return;
     let ok = false;
     for (const id of vids) { try { await engPlay(id); ok = true; break; } catch { if (my !== mp.run) return; } }
+    if (!ok && mp.engine === 'audius' && !t.aud) { mp.engine = 'piped'; toast('Audius couldn’t play “' + t.title + '”, trying Piped.'); for (const id of await muFind(t)) { try { await engPlay(id); ok = true; break; } catch { if (my !== mp.run) return; } } }
     if (!ok) throw new Error('unplayable');
     if (startAt) engSeek(startAt);
   } catch { if (my === mp.run) { mp.loading = false; toast('Couldn’t play “' + t.title + '”. Skipping.'); mpNext(true); } }
   mpEmit();
 }
-function mpPlay(list, i) { mp.q = list.slice(); mp.i = i; mpLoad(); Ach.flag('songPlay'); }
+function mpPlay(list, i) { mp.q = list.slice(); mp.i = i; mpLoad(); }
 function mpNext(auto) {
   if (!mp.q.length) return;
   if (auto && mp.repeat === 2) { mpLoad(); return; }

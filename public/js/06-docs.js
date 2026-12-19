@@ -197,15 +197,16 @@ function DOCS() {
     { id: 'games', g: 'Apps', t: 'Games', icon: 's-games',
       lede: 'A searchable library of games, with a link for every one.',
       body: () => [
-        docP('At the top of the Games page, a switch changes the page between **Web games** (the big library below) and **District Games** (small games that run inside District itself, see [[playables|District Games]]).'),
+        docP('Next to the search bar on the Games page there is a small square button. Hover over it to see what it does and click it to switch the page between **Web games** (the big library below) and **District Games** (small games that run inside District itself, see [[playables|District Games]]).'),
         docH2('Finding games'),
         docP('`district://games` pulls its library from **' + sources + ' different sources**. Search by name, filter by genre, or use the **Source** dropdown on the right of the search row to narrow things down to one source at a time. It shows how many games each source has.'),
-        docP('The **Sort** menu orders the list A to Z, Z to A, by most sources, or shuffled, and the shuffle button next to it opens a random game. Continue Playing and Favorites get their own rows once you’ve played a few.'),
+        docP('The list is **shuffled every time you open the page**, so you always see something different first. The **Sort** menu can also order it A to Z, Z to A or by most sources, and the shuffle button next to it opens a random game. When a source is picked in the Source menu, clicking a game opens **that source’s** copy of it. Continue Playing and Favorites get their own rows once you’ve played a few.'),
         docH2('Playing a game'),
         docP('The bar above a game has these controls:'),
         docTable(['Control', 'What it does'], [
           ['**Back**', 'Stops the game and returns to the games list. Pressing Esc or closing the game’s tab does the same.'],
           ['**Source**', 'Appears when a game is available from more than one source. Pick one to switch versions: the game reloads and its address updates to match.'],
+          ['**Globe**', 'Appears for games that load straight from another site. If a game stays blank, press it to load the game through the proxy instead.'],
           ['**Star**', 'Adds the game to your Favorites.'],
           ['**Reload**', 'Reloads the game.'],
           ['**Shield**', 'Lets the game keep its progress. See the note below.'],
@@ -220,8 +221,12 @@ function DOCS() {
         docP('One of the sources is **Scratch Views**: about 1,400 Scratch games kept in a GitHub repository (`nineloavesstudios-hash/Scratch-Views-CDN`) and served from a CDN. District’s copy of the list is built in, so the games show up straight away. The game files themselves are big (10 to 20 MB each), so they are downloaded **through the proxy tunnel**, with a progress bar, and the cover pictures go through it too. If the first CDN doesn’t answer, District tries the next one.'),
         docCall('note', 'District also checks the repository in the background (at most every 6 hours) for games added after this copy was built. To refresh the built-in list itself, run `npm run games:scratch` on the server. Scratch games need to run with their own storage, so this source skips the extra sandbox the other sources get.'),
         docH2('Mirror'),
-        docP('**Mirror** is a source built from three public lists of browser ports and unofficial PC ports: the Ultimate Catalog of Web Game Ports, the Browser Games Directory and Awesome Unofficial PC Ports. District reads those lists through the tunnel when the Games page opens and adds around 790 entries. Adult titles are left out. Opening a Mirror game **opens the real site in a new District tab**, so it loads through the proxy, instead of playing inside the Games page. When a game also comes from other sources, Mirror is listed last in its Source menu.'),
+        docP('**Mirror** is a source built from three public lists of browser ports and unofficial PC ports: the Ultimate Catalog of Web Game Ports, the Browser Games Directory and Awesome Unofficial PC Ports. District reads those lists through the tunnel when the Games page opens and adds around 790 entries. Adult titles are left out. Mirror games **play inside the Games page**, loaded through the proxy, so you stay in the same tab. When a game also comes from other sources, Mirror is listed last in its Source menu.'),
         docCall('warn', 'District doesn’t host any of these games. They are other people’s projects: many are unofficial fan ports of commercial games, some need game files that you have to bring, and sites come and go. The PC ports entries open a project page where you download the port. They are not games you can play in the tab.', 'About Mirror'),
+        docH2('Internet Archive'),
+        docP('**Internet Archive** adds about 2,700 classic DOS and arcade games from the Archive’s own free Software Library and Internet Arcade. Each one plays in the Archive’s in-browser emulator, so it can be slow on older computers. Use the keyboard to play and press Esc to let go of the mouse.'),
+        docH2('Games that show code or a black screen'),
+        docP('Some libraries serve a game as a small wrapper page that holds the real game in a frame, and some CDNs hand out pages as plain text. District opens the real game page itself, fills in pages that sit inside other pages, and gives locked game frames temporary storage so they don’t crash. A game that comes straight from another website (UG-CDN, for example) is given the permissions it needs. If a game is still blank, press the **globe** button in the player to load it through the proxy.'),
         docH2('Game libraries'),
         docP('Settings → Games can refresh every library, and clear your recently-played or favorites lists. The Experiments section in Settings has a short list of extra sources that are off by default and can be switched on individually.')
         ,docH2('Your own games and sources'),
@@ -251,32 +256,8 @@ function DOCS() {
         docP('Each game shows how to play under the board, and has its own keys (arrow keys or WASD for most, number keys where they fit). On a touch screen you can tap, drag or swipe instead.'),
         docH2('Scores and sound'),
         docP('The bar above a game shows your **Score** and **Best**. **Restart** starts a new round, the speaker button turns sound effects on or off, and **Full screen** fills the screen. Best scores are saved in this browser. For games where a lower number wins (moves, tries or time), the lowest is kept.'),
-        docH2('Achievements'),
-        docP('Every game has its own achievement for reaching a goal score, and there are a few for playing a lot. See them all on [[achievements|Achievements]].'),
         docCall('note', 'Word Guess accepts any five letters, because District has no dictionary to check against. Pocket Mint saves its coins and machines in this browser, and it only earns while the page is open.'),
         docCall('tip', 'More games are added over time. A game is one file with a short description, so adding one means adding a file to `public/js/play/` and listing it in `PLAY_FILES` in `public/js/25-playables.js`.', 'Adding your own')
-      ] },
-    { id: 'tasks', g: 'Apps', t: 'Task Manager', icon: 'i-activity',
-      lede: 'See what is open and what is running, and end or sleep things you don’t need.',
-      body: () => [
-        docH2('Opening it'),
-        docP('Open it from the ⋮ menu, from `district://tasks`, or with **Shift+Esc**.'),
-        docH2('What it shows'),
-        docTable(['Part', 'What it tells you'], [
-          ['**Tiles at the top**', 'How many tabs are open, how much memory District’s own scripts use, how much this site has stored, whether the District server is up (and which proxy engines it has), and how long this page has been open.'],
-          ['**Tabs**', 'One row per tab with its type or proxy engine, **page weight**, **data loaded**, how long it has been open and when you last used it. Click a row to go to that tab.'],
-          ['**Background**', 'Things that keep going without a tab: music, the soundboard, an on-device AI model, an AI reply being written, extensions and the service worker. Each has a button to pause, stop or turn it off.']
-        ]),
-        docH2('Sleep and End'),
-        docP('**Sleep** unloads a tab’s page to free memory. The tab stays in the strip and loads again the next time you open it. **End** closes the tab (**Reopen Closed Tab** brings it back). The tab you are looking at can’t be put to sleep.'),
-        docCall('warn', 'Browsers don’t tell a web page how much memory another tab uses, so District can’t show that number. **Page weight** is how many elements are on the page and **data loaded** is how much the page downloaded. They are good for comparing tabs, not exact memory.', 'What it can’t do')
-      ] },
-    { id: 'achievements', g: 'Apps', t: 'Achievements', icon: 'i-trophy',
-      lede: 'Small goals for trying things in District. Nothing to buy and nothing shared.',
-      body: () => [
-        docP('`district://achievements` lists every achievement with a progress bar. They unlock by doing things: opening pages, customizing District, using the tools, playing mini-games. A small pop-up appears when you get one.'),
-        docUL(['Filter by category, or by **Unlocked** and **Still to get**.', 'The ring at the top counts how many you have and your points.', 'Each District Game adds one for reaching its goal score.']),
-        docCall('note', 'Progress is saved on this device only. It isn’t sent anywhere and it doesn’t unlock anything: it’s for fun.')
       ] },
     { id: 'music', g: 'Apps', t: 'Music', icon: 's-music',
       lede: 'A streaming-style app for songs and artists.',
@@ -287,7 +268,8 @@ function DOCS() {
         docH2('Playback sources'),
         docTable(['Source', 'How it plays'], [
           ['**Piped** (default)', 'Streams the audio through the proxy.'],
-          ['**YT Music (direct)**', 'Plays through YouTube’s own player, which loads straight from YouTube and is **not** proxied. It is only used if you pick it yourself.']
+          ['**YT Music (direct)**', 'Plays through YouTube’s own player, which loads straight from YouTube and is **not** proxied. It is only used if you pick it yourself.'],
+          ['**Audius**', 'A free service for independent artists. Pick it and the Music home page gets a **Trending on Audius** row and search adds an **On Audius** list. A song from iTunes’ catalog plays from Audius when it can be found there, and otherwise plays through Piped. Audio goes through the proxy. It is only used if you pick it yourself.']
         ]),
         docP('The default can be changed in Settings → Music, or on the Music page.'),
         docCall('tip', 'Music keeps playing even if you close the Music tab. The toolbar’s now-playing controls stay live, and reopening Music drops you right back into the same queue.')
@@ -483,7 +465,6 @@ function DOCS() {
           [docKeys('Esc'), 'Close a menu, leave a game, or stop inspecting'],
           [docKeys('Space'), 'Play or pause, on the Music page'],
           [docKeys('Alt+Arrow keys'), 'Reorder a shortcut while editing'],
-          [docKeys('Shift+Esc'), 'Open the Task Manager'],
           [docKeys('F12 | Ctrl+Shift+I'), 'Open developer tools']
         ])
       ] },
@@ -502,8 +483,6 @@ function DOCS() {
           [docAddr('district://docs'), 'These docs'],
           [docAddr('district://contact'), 'Contact'],
           [docAddr('district://soundboard'), 'Soundboard'],
-          [docAddr('district://tasks'), 'Task Manager'],
-          [docAddr('district://achievements'), 'Achievements'],
           [docAddr('district://extensions'), 'Extensions'],
           [docAddr('district://donations'), 'Donations (coming soon)']
         ])
@@ -512,7 +491,7 @@ function DOCS() {
       lede: 'Fixes for the most common problems.',
       body: () => [
         docFaq([
-          ['A video or song won’t play', 'Switch the source (Piped or YouTube (direct) for video, Piped or YT Music (direct) for audio) from the watch page, the Music player, or Settings. If everything fails, check that the District server is running.'],
+          ['A video or song won’t play', 'Switch the source (Piped or YouTube (direct) for video; Piped, YT Music (direct) or Audius for audio) from the watch page, the Music player, or Settings. If everything fails, check that the District server is running.'],
           ['A site won’t load through the proxy', 'Try another **Proxy Engine** in Settings → Privacy (Scramjet, Ultraviolet or Rammerhead). If none of them work, use **Open without proxy** on the error screen, or turn **Use Proxy for Sites** off.'],
           ['Music, videos or sites say they need the server', 'Everything that goes through a proxy, plus the AI keys, comes from the District server. Start it with `npm start`, then open the address it prints.'],
           ['The games library looks smaller than it should', 'A few sources are read straight from GitHub, which can briefly rate-limit requests. **Refresh Game Libraries** in Settings → Games after a minute usually brings the rest back.'],

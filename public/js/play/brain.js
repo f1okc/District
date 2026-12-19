@@ -7,7 +7,7 @@
   /* ---------------- Reaction ---------------- */
   Play.add({
     id: 'reaction', name: 'Reaction Time', cat: 'brain', icon: 'zap', desc: 'Click the moment the screen turns green.', how: 'Wait for green, then click or press space as fast as you can. Go too early and the round restarts. Your score is the average of five rounds.',
-    lower: true, fmt: v => v + ' ms', goal: 260, goalName: 'Lightning', goalText: 'Average under 260 ms over five rounds of Reaction Time.',
+    lower: true, fmt: v => v + ' ms',
     play(root, a) {
       const pad = mk('button', 'pl-cell'); pad.type = 'button'; pad.style.cssText = 'width:100%;max-width:560px;height:280px;aspect-ratio:auto;border-radius:20px;font-size:1.6rem;color:#fff;background:#8a4a46;flex-direction:column;gap:6px'; root.append(pad);
       const sub = mk('p', 'pl-mid'); root.append(sub);
@@ -34,7 +34,6 @@
   /* ---------------- Simon ---------------- */
   Play.add({
     id: 'simon', name: 'Simon Says', cat: 'brain', icon: 'music', desc: 'Watch the pattern, then repeat it from memory.', how: 'Watch the pads light up, then press them in the same order. Each round adds one more. Keys Q W A S also work.',
-    goal: 10, goalName: 'Perfect Pitch', goalText: 'Repeat a 10-step pattern in Simon Says.',
     play(root, a) {
       const PADS = [['#e5736a', 330, 'q'], ['#5ab0e0', 392, 'w'], ['#6cc38a', 262, 'a'], ['#e6cf5c', 440, 's']];
       const wrap = mk('div', 'pl-cells'); wrap.style.cssText = 'grid-template-columns:1fr 1fr;max-width:360px;gap:12px'; root.append(wrap);
@@ -61,7 +60,6 @@
   /* ---------------- Number memory ---------------- */
   Play.add({
     id: 'numbers', name: 'Number Memory', cat: 'brain', icon: 'hash', desc: 'Remember a number that gets one digit longer every level.', how: 'A number appears for a moment. When it disappears, type it in and press Enter. One mistake ends the run.',
-    goal: 9, goalName: 'Digit Keeper', goalText: 'Remember a 9-digit number in Number Memory.',
     play(root, a) {
       let level = 1, num = '', over = false;
       const big = mk('div', 'pl-big'), bar = mk('div'), fill = mk('i'), inp = mk('input', 'pl-input'), msg = mk('p', 'pl-mid');
@@ -84,7 +82,6 @@
   /* ---------------- Math sprint ---------------- */
   Play.add({
     id: 'math', name: 'Math Sprint', cat: 'brain', icon: 'calculator', desc: 'Answer quick sums for 45 seconds.', how: 'Type the answer and press Enter. Questions get harder as you go. A wrong answer just lets you try again.',
-    goal: 20, goalName: 'Human Calculator', goalText: 'Answer 20 questions in one 45-second Math Sprint.',
     play(root, a) {
       let left = 45, score = 0, miss = 0, ans = 0, over = false;
       const clock = mk('div', 'pl-mid'), q = mk('div', 'pl-big'), inp = mk('input', 'pl-input'), msg = mk('p', 'pl-mid'); q.style.fontSize = '3rem'; inp.inputMode = 'numeric'; inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'Answer'); inp.placeholder = 'Answer'; root.append(clock, q, inp, msg);
@@ -102,7 +99,6 @@
   /* ---------------- Colour match (Stroop) ---------------- */
   Play.add({
     id: 'stroop', name: 'Colour Clash', cat: 'brain', icon: 'palette', desc: 'Pick the colour of the ink, not what the word says.', how: 'A colour word appears in coloured ink. Press the button for the ink colour, not the word. A wrong answer costs 2 seconds. Keys 1 2 3 4 also work.',
-    goal: 25, goalName: 'Clear Eyed', goalText: 'Get 25 right in one 30-second round of Colour Clash.',
     play(root, a) {
       let left = 30, score = 0, cur = 0, over = false;
       const clock = mk('div', 'pl-mid'), word = mk('div', 'pl-big'), row = mk('div', 'pl-row'); word.style.cssText = 'font-size:4rem;min-height:1.4em'; root.append(clock, word, row);
@@ -118,7 +114,6 @@
   /* ---------------- Count up (number order memory) ---------------- */
   Play.add({
     id: 'countup', name: 'Count Up', cat: 'brain', icon: 'binary', desc: 'Remember where the numbers were, then tap them in order.', how: 'Numbers appear on the grid. Tap 1 and the rest hide. Tap the squares in order from memory. Three strikes and the run ends.',
-    goal: 9, goalName: 'Chimp Brain', goalText: 'Clear a Count Up round with 9 numbers.',
     play(root, a) {
       const C = 8, R = 5; let n = 4, strikes = 0, next = 1, hidden = false, over = false, cleared = 0;
       const wrap = mk('div', 'pl-cells'); wrap.style.cssText = `grid-template-columns:repeat(${C},1fr);max-width:560px;gap:6px`; root.append(wrap);

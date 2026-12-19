@@ -1,3 +1,6 @@
+/* tidy up: the Achievements feature was removed, so forget anything it saved */
+try { localStorage.removeItem('district.ach'); } catch { /* storage blocked */ }
+
 /* 9. KEYBOARD SHORTCUTS */
 document.addEventListener('keydown', e => {
   if (prefs.panic && prefs.panicKey && e.key === prefs.panicKey && !e.repeat && !e.target.classList.contains('keycap')) { goAway(prefs.panicUrl || SAFE_URL); return; }

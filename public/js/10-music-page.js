@@ -8,7 +8,7 @@ function muBuild() {
   el.muQ.addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(muSearchGo, 320); });
   el.muQ.addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(qt); muSearchGo(); } });
   el.muBack.addEventListener('click', () => { const p = muStack.pop(); if (p) { muCur = p; muRender(); } });
-  el.muEng.replaceChildren(...MU_ENGINES.map(([k, n]) => { const b = mk('button', 'mu-seg'); b.type = 'button'; b.textContent = n; b.dataset.k = k; b.title = k === 'ytm' ? 'Plays through the YouTube player' : 'Plays audio streams directly'; b.addEventListener('click', () => { mpSwitch(k); muPaintBar(); }); return b; }));
+  el.muEng.replaceChildren(...MU_ENGINES.map(([k, n]) => { const b = mk('button', 'mu-seg'); b.type = 'button'; b.textContent = n; b.dataset.k = k; b.title = k === 'ytm' ? 'Plays through the YouTube player' : k === 'audius' ? 'Independent artists from Audius (songs it does not have play through Piped)' : 'Plays audio streams directly'; b.addEventListener('click', () => { mpSwitch(k); muPaintBar(); }); return b; }));
   el.muNewlist.addEventListener('click', async () => { const n = await muAskName('New playlist', '', 'Create'); if (n) { const L = { id: 'p' + Date.now().toString(36), name: n, tracks: [] }; muPl.push(L); muSave('lists', muPl); muPaintLists(); muGo({ v: 'list', id: L.id }); } });
   el.muPlay.addEventListener('click', mpToggle); el.muPrev.addEventListener('click', mpPrev); el.muNext.addEventListener('click', () => mpNext(false));
   el.muShuf.addEventListener('click', () => { mp.shuffle = !mp.shuffle; muSave('shuffle', mp.shuffle); muPaintBar(); });
@@ -145,8 +145,13 @@ function muRender() {
     const picks = [...muRecent, ...muLiked.filter(l => !muRecent.some(r => tkey(r) === tkey(l)))].slice(0, 6);
     if (picks.length) parts.push(muSec('Quick picks', muQuick(picks)));
     if (muRecent.length) parts.push(muSec('Jump back in', muShelf(muRecent.slice(0, 10).map(t => muCard({ title: t.title, sub: t.artist, img: t.art, go: () => mpPlay(muRecent, muRecent.indexOf(t)) })))));
+    const aud = mp.pref === 'audius' ? muSec('Trending on Audius', muSkel(8)) : null; if (aud) parts.push(aud);
     parts.push(chart, muSec('Popular artists', muShelf(MU_STARTERS.map(n => muCard({ title: n, sub: 'Artist', round: true, name: n, go: () => muOpenArtist(0, n) })))), muSec('Start with a mood', muMoods()));
     fill(...parts);
+    if (aud) fjson(AUDIUS + '/tracks/trending?' + AUD_APP + '&limit=20').then(d => {
+      if (tok !== muTok) return; const list = (d.data || []).filter(x => x.id && x.title).map(audTrack); if (!list.length) throw new Error('empty');
+      aud.replaceWith(muSec('Trending on Audius', muShelf(list.slice(0, 14).map((t, i) => muCard({ title: t.title, sub: t.artist, img: t.art, go: () => mpPlay(list, i) })))));
+    }).catch(() => { if (tok === muTok) aud.remove(); });
     fjson('https://rss.applemarketingtools.com/api/v2/us/music/most-played/20/songs.json').then(d => {
       if (tok !== muTok) return; const list = (d.feed.results || []).map(x => ({ title: x.name, artist: x.artistName, album: '', art: art600(x.artworkUrl100), dur: 0 }));
       if (!list.length) throw new Error('empty');
@@ -164,8 +169,13 @@ function muRender() {
       if ((muFilter === 'all' || muFilter === 'songs') && songs.length) parts.push(muSec('Songs', muRows(muFilter === 'all' ? songs.slice(0, 20) : songs)));
       if ((muFilter === 'all' || muFilter === 'artists') && artists.length) parts.push(muSec('Artists', muShelf(artists.map(x => muCard({ title: x.artistName, sub: x.primaryGenreName || 'Artist', round: true, name: x.artistName, img: (albums.find(y => y.artistName === x.artistName) || {}).artworkUrl100 ? art600(albums.find(y => y.artistName === x.artistName).artworkUrl100) : '', go: () => muGo({ v: 'artist', id: x.artistId, name: x.artistName }) })))));
       if ((muFilter === 'all' || muFilter === 'albums') && albums.length) parts.push(muSec('Albums', muShelf(albums.map(x => muCard({ title: x.collectionName, sub: x.artistName + (x.releaseDate ? ' · ' + x.releaseDate.slice(0, 4) : ''), img: art600(x.artworkUrl100), go: () => muGo({ v: 'album', id: x.collectionId }) })))));
-      if (parts.length < 3) parts.push(muEmpty('No results', 'Check the spelling or try another search.'));
+      if (parts.length < 3 && mp.pref !== 'audius') parts.push(muEmpty('No results', 'Check the spelling or try another search.'));
       fill(...parts);
+      if (mp.pref === 'audius' && (muFilter === 'all' || muFilter === 'songs')) fjson(AUDIUS + '/tracks/search?' + AUD_APP + '&limit=12&query=' + enc(v.q)).then(d => {
+        if (tok !== muTok) return; const list = (d.data || []).filter(x => x.id && x.title && x.is_streamable !== false).map(audTrack);
+        if (list.length) { box.append(muSec('On Audius', muRows(list))); muPaintRows(); }
+        else if (parts.length < 3) box.append(muEmpty('No results', 'Check the spelling or try another search.'));
+      }).catch(() => { if (tok === muTok && parts.length < 3) box.append(muEmpty('No results', 'Check the spelling or try another search.')); });
     });
   } else if (v.v === 'artist') {
     fill(muHead(v.name || 'Artist'), muSkel(6));

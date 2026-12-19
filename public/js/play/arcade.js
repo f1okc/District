@@ -7,7 +7,6 @@
   /* ---------------- Snake ---------------- */
   Play.add({
     id: 'snake', name: 'Snake', cat: 'arcade', icon: 'worm', desc: 'Eat, grow, and don’t bite yourself.', how: 'Arrow keys or WASD to steer. On a touch screen, swipe on the board.',
-    goal: 25, goalName: 'Snake Charmer', goalText: 'Eat 25 apples in one round of Snake.',
     play(root, a) {
       const N = 20, S = 24, cv = a.canvas(N * S, N * S), g = cv.g, T = a.theme, V = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
       const KEY = { ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down', ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right' };
@@ -36,7 +35,6 @@
   /* ---------------- Breakout ---------------- */
   Play.add({
     id: 'breakout', name: 'Brick Breaker', cat: 'arcade', icon: 'brick-wall', desc: 'Bounce the ball and clear every brick.', how: 'Move the mouse or finger, or use the left and right arrow keys. Click, tap or press space to launch the ball.',
-    goal: 600, goalName: 'Wall Crusher', goalText: 'Score 600 points in Brick Breaker.',
     play(root, a) {
       const W = 480, H = 520, cv = a.canvas(W, H), g = cv.g, T = a.theme, held = a.keys((k) => { if (k === ' ') launch(); });
       const cols = 10, rows = 6, bw = (W - 20) / cols, bh = 20, pw = 88;
@@ -85,7 +83,6 @@
   /* ---------------- Pong ---------------- */
   Play.add({
     id: 'pong', name: 'Pong Rally', cat: 'arcade', icon: 'circle-dot', desc: 'Beat a computer that gets quicker with every point.', how: 'Move the mouse or finger up and down, or use W and S (or the arrow keys). You have 3 lives.',
-    goal: 8, goalName: 'Rally Master', goalText: 'Win 8 points in Pong Rally.',
     play(root, a) {
       const W = 640, H = 400, cv = a.canvas(W, H), g = cv.g, T = a.theme, held = a.keys(), ph = 78;
       let py = H / 2, ay = H / 2, ball, score = 0, lives = 3, aiSp = 215, over = false, wait = 0;
@@ -118,7 +115,6 @@
   /* ---------------- Flap ---------------- */
   Play.add({
     id: 'flap', name: 'Flap', cat: 'arcade', icon: 'bird', desc: 'Tap to flap through the gaps.', how: 'Click, tap or press space (or the up arrow) to flap.',
-    goal: 15, goalName: 'High Flyer', goalText: 'Pass 15 gaps in Flap.',
     play(root, a) {
       const W = 360, H = 540, cv = a.canvas(W, H), g = cv.g, T = a.theme, G = H - 56;
       let y = H / 2, v = 0, pipes = [], t = 0, score = 0, dead = false, started = false, gap = 160;
@@ -150,7 +146,6 @@
   /* ---------------- Hurdle (runner) ---------------- */
   Play.add({
     id: 'hurdle', name: 'Hurdle Run', cat: 'arcade', icon: 'footprints', desc: 'Jump the blocks and keep running.', how: 'Click, tap or press space or the up arrow to jump. Hold a little longer for a higher jump.',
-    goal: 400, goalName: 'Marathoner', goalText: 'Run 400 in Hurdle Run.',
     play(root, a) {
       const W = 720, H = 260, GY = 200, cv = a.canvas(W, H), g = cv.g, T = a.theme;
       let y = GY, vy = 0, obs = [], dist = 0, speed = 300, next = 500, dead = false, started = false, held = false, tick = 0;
@@ -183,7 +178,6 @@
   /* ---------------- Stack ---------------- */
   Play.add({
     id: 'stack', name: 'Tower Stack', cat: 'arcade', icon: 'layers', desc: 'Drop each slab right on top of the last.', how: 'Click, tap or press space to drop the moving slab. Lining it up exactly keeps it full size.',
-    goal: 20, goalName: 'Skyscraper', goalText: 'Stack 20 floors in Tower Stack.',
     play(root, a) {
       const W = 360, H = 560, FH = 26, cv = a.canvas(W, H), g = cv.g, T = a.theme;
       let floors = [{ x: 80, w: 200 }], cur, dir = 1, sp = 150, cam = 0, falls = [], dead = false, perfect = 0, msg = '', msgT = 0;
@@ -219,7 +213,7 @@
   /* ---------------- Meteor Dodge ---------------- */
   Play.add({
     id: 'dodge', name: 'Meteor Dodge', cat: 'arcade', icon: 'rocket', desc: 'Slip your ship between falling rocks.', how: 'Move the mouse or finger sideways, or use the left and right arrow keys or A and D.',
-    lower: false, fmt: v => v + 's', goal: 40, goalName: 'Star Pilot', goalText: 'Survive 40 seconds in Meteor Dodge.',
+    lower: false, fmt: v => v + 's',
     play(root, a) {
       const W = 480, H = 540, cv = a.canvas(W, H), g = cv.g, T = a.theme, held = a.keys();
       let x = W / 2, rocks = [], t = 0, spawn = 0, dead = false, stars = Array.from({ length: 40 }, () => [rand(0, W), rand(0, H), Math.random() * 1.6 + .4]);
@@ -248,7 +242,6 @@
   /* ---------------- Aim ---------------- */
   Play.add({
     id: 'aim', name: 'Aim Trainer', cat: 'arcade', icon: 'crosshair', desc: 'Pop as many targets as you can in 30 seconds.', how: 'Click or tap each target before it shrinks away. Misses count against your accuracy.',
-    goal: 45, goalName: 'Sharpshooter', goalText: 'Pop 45 targets in Aim Trainer.',
     play(root, a) {
       const W = 640, H = 400, cv = a.canvas(W, H), g = cv.g, T = a.theme;
       let tg, hits = 0, miss = 0, left = 30, over = false, pops = [];

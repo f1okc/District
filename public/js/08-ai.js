@@ -470,7 +470,6 @@ async function aiRun(chat, back = 2) {
   }
 }
 async function aiSend(text) {
-  Ach.flag('aiSend');
   if (aiBusy) return;
   const chat = aiCur; text = text.trim();
   if (!text && !atts.length) return;
