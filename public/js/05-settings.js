@@ -24,7 +24,7 @@ function parseDistrict(v) {
 const THEMES = { gray: ['#c9ccd3', '#62666f', '#474a52'], indigo: ['#b9beff', '#4f5cec', '#7c4fe8'], sakura: ['#ffb4d2', '#d6336c', '#e0457f'], ocean: ['#9bdcff', '#0284c7', '#2563eb'], forest: ['#a7f3c0', '#15803d', '#0f766e'], sunset: ['#ffc59a', '#c2410c', '#be123c'], amber: ['#ffd98a', '#b45309', '#c2410c'] };
 const FONTS = { system: 'ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif', humanist: 'Optima,Candara,"Segoe UI",Seravek,"Gill Sans",sans-serif', geometric: '"Avenir Next",Avenir,Montserrat,"Century Gothic",Futura,sans-serif', rounded: 'ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",system-ui,sans-serif', serif: 'Georgia,"Times New Roman",serif', classic: 'Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif', mono: 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace', typewriter: '"Courier New",Courier,"Lucida Console",monospace', casual: '"Comic Sans MS","Chalkboard SE","Marker Felt","Segoe Print",cursive', condensed: '"Arial Narrow","Roboto Condensed","Helvetica Neue Condensed","Franklin Gothic Medium",sans-serif' };
 const SITE_TITLES = { classroom: 'Classroom', docs: 'Untitled document - Google Docs', drive: 'My Drive - Google Drive' };
-const PREF_DEFAULTS = { v: 2, serverChecks: true, pageAnim: true, aiBtn: 'auto', aiBtnUrl: '', theme: 'gray', font: 'system', bg: 'waves', navScale: '1', tabsBar: true, shortcuts: true, compact: false, incognito: false, siteTitle: 'default', startCloak: false, panic: false, panicKey: '', panicUrl: SAFE_URL, calm: false, noBm: false, aiAnim: true, aiSave: true, aiStats: true, aiEnter: true, closePrev: false, proxyOn: true, proxyEngine: 'auto', ytRegion: 'auto', accent: '', textSize: '1', corner: 'default', tileSize: 'md', searchW: 'md', wmStyle: 'gradient', crown: true, aiModeBtn: true, quickBar: true, tileLabels: true, userName: '', ytHistory: true, ytPlayer: 'direct', splashOn: true, loadAnim: true, musicRecent: true, exp: {}, cloakOn: false, cloakPct: 30, cloakMethod: 'blank', gamesSaves: false, gamesRecent: true, gamesAnim: true };
+const PREF_DEFAULTS = { v: 2, serverChecks: true, pageAnim: true, voiceBtn: true, aiBtn: 'auto', aiBtnUrl: '', theme: 'gray', font: 'system', bg: 'waves', navScale: '1', tabsBar: true, shortcuts: true, compact: false, incognito: false, siteTitle: 'default', startCloak: false, panic: false, panicKey: '', panicUrl: SAFE_URL, calm: false, noBm: false, aiAnim: true, aiSave: true, aiStats: true, aiEnter: true, closePrev: false, proxyOn: true, proxyEngine: 'auto', ytRegion: 'auto', accent: '', textSize: '1', corner: 'default', tileSize: 'md', searchW: 'md', wmStyle: 'gradient', crown: true, aiModeBtn: true, quickBar: true, tileLabels: true, userName: '', ytHistory: true, ytPlayer: 'direct', splashOn: true, loadAnim: true, musicRecent: true, exp: {}, cloakOn: false, cloakPct: 30, cloakMethod: 'blank', gamesSaves: false, gamesRecent: true, gamesAnim: true };
 const saved0 = store.get('district.prefs', {});
 if (saved0 && typeof saved0 === 'object' && (!saved0.exp || typeof saved0.exp !== 'object')) saved0.exp = {};
 let prefs = { ...PREF_DEFAULTS, ...(saved0 && typeof saved0 === 'object' ? saved0 : {}) };
@@ -54,6 +54,7 @@ const SCHEMA = {
     { k: 'splashOn', t: 'Rotating Tagline', d: 'Show a new tip or joke under the District name every time you open the home page, and every minute while you stay on it.', type: 'toggle' },
     { k: 'loadAnim', t: 'Loading Animation', d: 'Show a District loading screen while a site is opening.', type: 'toggle' },
     { k: 'pageAnim', t: 'Page Animations', d: 'Pages and menus fade and slide in gently. Switch off for no movement.', type: 'toggle' },
+    { k: 'voiceBtn', t: 'Voice Buttons', d: 'Show a microphone button on the search bars and in the AI chat. Your browser’s own speech service hears you, and that does not go through District’s tunnel.', type: 'toggle' },
     { k: 'shortcuts', t: 'New Tab Shortcuts', d: 'Show the shortcuts bar on the new tab page.', type: 'toggle' },
     { k: 'compact', t: 'Compact App Header', d: 'Shrink the tabs and toolbar to a slimmer size.', type: 'toggle' },
     { k: 'noBm', t: 'Hide Bookmarks Bar', d: 'Hide the bookmarks bar under the toolbar.', type: 'toggle' }
@@ -109,7 +110,7 @@ function applyPrefs() {
   r.style.setProperty('--font', FONTS[prefs.font] || FONTS.system); r.style.setProperty('--navz', Number(prefs.navScale) || 1);
   el.start.dataset.bg = prefs.bg;
   const ck = (prefs.cloakOn ? 1 : 0) + ':' + prefs.cloakPct; if (ck !== clLast) { clLast = ck; cloakSync(); }
-  c.toggle('pg-calm', prefs.pageAnim === false); c.toggle('ai-calm', !prefs.aiAnim); c.toggle('gm-calm', !prefs.gamesAnim); el.aiFoot.textContent = prefs.aiEnter ? 'Enter to send · Shift+Enter for a new line · AI can make mistakes.' : 'Ctrl+Enter to send · Enter for a new line · AI can make mistakes.';
+  c.toggle('pg-calm', prefs.pageAnim === false); c.toggle('no-voice', prefs.voiceBtn === false); c.toggle('ai-calm', !prefs.aiAnim); c.toggle('gm-calm', !prefs.gamesAnim); el.aiFoot.textContent = prefs.aiEnter ? 'Enter to send · Shift+Enter for a new line · AI can make mistakes.' : 'Ctrl+Enter to send · Enter for a new line · AI can make mistakes.';
   const acc = /^#[0-9a-f]{6}$/i.test(prefs.accent || '') ? prefs.accent : '';
   if (acc) { r.style.setProperty('--acc', acc); r.style.setProperty('--grad', 'linear-gradient(135deg,' + acc + ',color-mix(in srgb,' + acc + ' 55%,#000))'); }
   r.style.fontSize = (Number(prefs.textSize) || 1) * 100 + '%'; r.dataset.corner = prefs.corner || 'default'; r.dataset.tile = prefs.tileSize || 'md'; r.dataset.sw = prefs.searchW || 'md'; r.dataset.wm = prefs.wmStyle || 'gradient';
@@ -335,7 +336,11 @@ function dropdown(r) {
   const paint = v => { lab.textContent = (r.o.find(x => x[0] === v) || r.o[0])[1]; opts.forEach(o => o.setAttribute('aria-selected', o.dataset.v === v)); };
   const open = () => {
     closeDd(); list.hidden = false; b.setAttribute('aria-expanded', 'true');
-    const rc = b.getBoundingClientRect(), up = rc.bottom + list.offsetHeight + 12 > innerHeight && rc.top > list.offsetHeight + 12;
+    /* open downward unless the list would run past the bottom of the box that scrolls (or the window) and there is more room above */
+    let lo = 0, hi = innerHeight;
+    for (let n = w.parentElement; n && n !== document.body; n = n.parentElement) { if (/(auto|scroll|hidden)/.test(getComputedStyle(n).overflowY)) { const q = n.getBoundingClientRect(); lo = Math.max(lo, q.top); hi = Math.min(hi, q.bottom); } }
+    const rc = b.getBoundingClientRect(), need = list.scrollHeight + 14, below = hi - rc.bottom - 10, above = rc.top - lo - 10, up = need > below && above > below;
+    list.style.maxHeight = Math.max(150, Math.min(300, up ? above : below)) + 'px';
     list.style.top = up ? 'auto' : ''; list.style.bottom = up ? 'calc(100% + 6px)' : '';
     (opts.find(o => o.getAttribute('aria-selected') === 'true') || opts[0]).focus();
   };

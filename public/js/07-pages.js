@@ -156,7 +156,7 @@ function buildSettings() {
       lbl('Look'), ...pickRows('customize', ['theme', 'accent', 'font', 'textSize', 'corner', 'wmStyle', 'crown']),
       lbl('Start page'), ...pickRows('customize', ['engine', 'bg', 'userName', 'splashOn', 'shortcuts', 'tileSize', 'tileLabels', 'searchW', 'quickBar']),
       lbl('Layout'), ...pickRows('customize', ['navScale', 'tabsBar', 'compact', 'noBm', 'loadAnim', 'pageAnim']),
-      lbl('AI button'), ...pickRows('customize', ['aiModeBtn', 'aiBtn', 'aiBtnUrl']), ...restRows('customize')
+      lbl('AI button and voice'), ...pickRows('customize', ['aiModeBtn', 'aiBtn', 'aiBtnUrl', 'voiceBtn']), ...restRows('customize')
     ]),
     sec('toolbar', 'Toolbar', 'i-panel-top', 'Pick which buttons show in the toolbar, and add your own.', [toolbarCards()]),
     sec('privacy', 'Privacy', 's-shield', 'Useful on shared or school computers. Everything here stays on this device.', [

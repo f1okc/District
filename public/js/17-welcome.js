@@ -77,7 +77,7 @@ function openWelcome(fromStart) {
     ] },
     { name: 'Features', sub: 'What to show', icon: 'i-toggle-right', build: () => [
       head('i-toggle-right', 'Which features do you want?', 'Switch off what you won’t use. You can turn anything back on in Settings.'),
-      optGrid(['engine', 'tabsBar', 'shortcuts', 'quickBar', 'aiModeBtn', 'splashOn', 'noBm', 'userName'])
+      optGrid(['engine', 'tabsBar', 'shortcuts', 'quickBar', 'aiModeBtn', 'splashOn', 'voiceBtn', 'noBm', 'userName'])
     ] },
     { name: 'Toolbar', sub: 'Extra buttons', icon: 'i-panel-top', build: () => {
       const g = mk('div', 'wl-opts'); TB_EXTRA.filter(x => !x.id.startsWith('go-')).forEach(x => g.append(tbCard(x)));
@@ -91,7 +91,7 @@ function openWelcome(fromStart) {
     { name: 'Tour', sub: 'Where things are', icon: 'i-map', build: () => {
       const g = mk('div', 'wl-tours');
       g.append(
-        tour('i-search', 'The address bar', 'Type a search or a web address. Press / or Ctrl+K from anywhere to jump to it. The button on its left picks the search engine.'),
+        tour('i-search', 'The address bar', 'Type a search or a web address. Press / or Ctrl+K from anywhere to jump to it. The button on its left picks the search engine, and the microphone on its right lets you search by voice.'),
         tour('i-layout-grid', 'Tabs and the side bar', 'Open up to 20 tabs. The side bar on the left opens Home, Games, Music, YouTube and AI.'),
         tour('i-gamepad-2', 'Games, Music and YouTube', 'Play thousands of games, listen to anything, and watch videos, all inside District.'),
         tour('i-puzzle', 'Extensions', 'The puzzle button next to the menu opens your extensions. Add real Chrome extensions from the Extensions page.'),
@@ -148,8 +148,7 @@ function openWelcome(fromStart) {
   document.addEventListener('keydown', onKey, true);
   const top = mk('div', 'wl-bar'); prog.append(fill); top.append(count, prog);
   foot.append(back, next); main.append(top, body, foot); shell.append(side, main);
-  const bg = mk('div', 'wl-bg'); bg.setAttribute('aria-hidden', 'true'); bg.append(mk('i'), mk('i'), mk('i'));
-  root.append(bg, shell); document.body.append(root); wlEl = root;
+  root.append(shell); document.body.append(root); wlEl = root;
   paint(); next.focus({ preventScroll: true });
 }
 /* every setting row District knows about, so the screen can pick the ones it wants by name */

@@ -89,27 +89,47 @@ const BX = (() => {
     })();
     const at = (anchor && anchor.isConnected ? anchor : null) || document.querySelector('[data-bx="' + extId + '"]') || el.extBtn || el.menuBtn, r = at.getBoundingClientRect();
     popup.style.top = r.bottom + 8 + 'px'; popup.style.left = Math.max(8, Math.min(innerWidth - popup.offsetWidth - 8 || innerWidth - 396, r.right - 380)) + 'px'; popup.style.right = 'auto';
-    popup.hidden = false; popupExt = extId; popup.dataset.ext = extId; popup.style.width = '380px'; popup.style.height = '200px';
-    fit(popup, r);
-    sapphire.mountExtensionPopup(popup.firstChild, extId, tabId).then(ok => { if (!ok) { hidePopup(); toast('That extension has no popup.'); } });
+    popup.hidden = false; popupExt = extId; popup.dataset.ext = extId; popup.style.width = '380px'; popup.style.height = '300px';
+    popup.classList.add('bx-wait');   // stays invisible until its real size is known, so you never watch it grow
+    sapphire.mountExtensionPopup(popup.firstChild, extId, tabId).then(ok => { if (!ok) { hidePopup(); toast('That extension has no popup.'); } else fit(popup, r); });
   }
-  /* Popups are as big as their page (like Chrome: 25 to 800 wide, 25 to 600 high). The page is same-origin here, so its size can be read. */
-  let fitTimer = 0;
+  /* Popups are as big as their page (like Chrome: 25 to 800 wide, 25 to 600 high). The page is same-origin here, so its size can be read.
+     The box waits until the page has loaded and its size has stopped changing, then appears once at that size. Later changes snap, with no slow resize. */
+  let fitTimer = 0, fitRO = null;
   function fit(box, r) {
-    clearInterval(fitTimer); let n = 0, lw = 0, lh = 0;
+    clearInterval(fitTimer); if (fitRO) { fitRO.disconnect(); fitRO = null; }
+    const frame = box.firstChild;
+    /* The page's own size, not the size of the box it is in. (scrollWidth and scrollHeight never go below the box, so using them
+       made the popup shrink a little on every check. Letting the page shrink-wrap for an instant gives its real size.) */
+    const measure = () => {
+      const d = frame.contentDocument; if (!d || !d.body || d.readyState !== 'complete' || d.URL === 'about:blank') return null;
+      const e = d.documentElement, kept = e.getAttribute('style');
+      e.style.width = 'max-content'; e.style.height = 'max-content';
+      const q = e.getBoundingClientRect(), w = Math.ceil(Math.max(q.width, d.body.scrollWidth)), h = Math.ceil(Math.max(q.height, d.body.scrollHeight));
+      if (kept === null) e.removeAttribute('style'); else e.setAttribute('style', kept);
+      return [Math.min(800, Math.max(200, w)) + 2, Math.min(Math.max(120, innerHeight - 90), 600, Math.max(120, h)) + 2];   // + 2 for the box's border
+    };
+    const place = ([w, h]) => { box.style.width = w + 'px'; box.style.height = h + 'px'; box.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px'; };
+    let n = 0, last = '', same = 0, cur = [380, 300];
+    const reveal = () => {
+      clearInterval(fitTimer); if (box.hidden) return;
+      place(cur); box.classList.remove('bx-wait');
+      try {   // after it is showing, follow the page if it grows (snap, no animation)
+        const d = frame.contentDocument; fitRO = new ResizeObserver(() => { try { const m = measure(); if (m && (Math.abs(m[0] - cur[0]) > 1 || Math.abs(m[1] - cur[1]) > 1)) { cur = m; place(m); } } catch { /* not readable */ } });
+        fitRO.observe(d.documentElement); fitRO.observe(d.body);
+      } catch { /* the size stays as it is */ }
+    };
     fitTimer = setInterval(() => {
-      if (box.hidden || ++n > 60) { clearInterval(fitTimer); return; }
-      try {
-        const d = box.firstChild.contentDocument; if (!d || !d.body) return;
-        const w = Math.min(800, Math.max(200, Math.ceil(Math.max(d.documentElement.scrollWidth, d.body.scrollWidth)))), h = Math.min(Math.max(120, innerHeight - 90), 600, Math.max(120, Math.ceil(Math.max(d.documentElement.scrollHeight, d.body.scrollHeight))));
-        if (w !== lw || h !== lh) { lw = w; lh = h; box.style.width = w + 'px'; box.style.height = h + 'px'; box.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px'; }
-      } catch { /* not loaded yet, or not readable */ }
-    }, 100);
+      if (box.hidden) { clearInterval(fitTimer); return; }
+      let m = null; try { m = measure(); } catch { /* not readable yet */ }
+      if (m) { const k = m.join('x'); same = k === last ? same + 1 : 0; last = k; cur = m; }
+      if (same >= 2 || ++n > 30) reveal();   // steady for ~150 ms, or give up waiting after ~2 s
+    }, 60);
   }
   function hidePopup() {
     if (!popup || popup.hidden) return;
     try { sapphire.unmountExtensionPopup(popup.firstChild); } catch { /* already gone */ }
-    popup.hidden = true; popupExt = null;
+    popup.hidden = true; popupExt = null; clearInterval(fitTimer); if (fitRO) { fitRO.disconnect(); fitRO = null; }
   }
   /* The side panel some extensions ask for: a panel docked on the right, over the page */
   let side = null;

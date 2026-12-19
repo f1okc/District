@@ -107,6 +107,7 @@ Go through these in order. Each one tests a different piece.
 | 14 | Open the **Contact** page, then **Status and team** | Each check shows a green tick. A red one means something District needs is not working. |
 | 15 | Click **Soundboard** in the quick links row and tap a pad | The sound plays. The first tap on each sound downloads it through the tunnel, so it can take a second. Tap the star to favourite it, or add your own clip under **My sounds**. |
 | 16 | Open **Settings** and type `proxy` into the search box | Every setting that mentions the proxy shows up, grouped by section. |
+| 17 | Press the **microphone** on the home page search bar and say a search (Chrome asks for microphone access the first time) | The words appear in the box and the search runs when you stop talking. Voice uses your browser's own speech service, so it does not go through District's tunnel. |
 
 If a site won't load in one engine, try another. Different engines work on different sites. That is the whole point of having three.
 

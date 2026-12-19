@@ -60,3 +60,12 @@ function linkClick(e) {
 document.addEventListener('click', linkClick);
 DP.onOpen(openLinkInTab);
 document.addEventListener('auxclick', e => { if (e.button === 1) linkClick(e); });
+
+/* microphone buttons on the search bars (they hide themselves where the browser has no speech recognition) */
+voiceAttach(el.omni);
+voiceAttach(el.q, { after: el.q.closest('.field') });
+voiceAttach(el.muQ);
+voiceAttach(el.ytQ);
+voiceAttach(el.gmQ, { submit: false });
+voiceAttach(el.docFilter, { submit: false });
+voiceAttach(el.spFilter, { submit: false });

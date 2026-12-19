@@ -171,6 +171,9 @@ function DOCS() {
       body: () => [
         docH2('What you can type'),
         docP('Type a search term, a website address, or a `district://` address into the address bar and press Enter. The same box sits on the home page, and whatever you type there is mirrored into the address bar as you type it.'),
+        docH2('Search by voice'),
+        docP('The **microphone** button on the right of a search bar listens to you and fills the box with what you say. On the address bar, the home page search, Music and YouTube it then searches by itself when you stop talking. Press it again to stop early. The same button is on the Games, Docs, Extensions, Soundboard and Settings search boxes (which just filter as you speak) and in the AI chat (which adds your words to the message and leaves it for you to send).'),
+        docCall('note', 'Voice uses your browser’s own speech recognition. In Chrome, the sound is sent to Google’s speech service, and that does not go through District’s tunnel. The first press asks your browser for microphone access. If the button is missing, your browser has no speech recognition. You can hide the buttons in **Settings → Customize → AI button and voice**.'),
         docH2('Search engines'),
         docP('The little engine icon on the left of the address bar picks the search engine: Google (most results), DuckDuckGo (private, Bing-backed), Bing (Microsoft), Brave (independent index), Startpage (Google results, no tracking) or Ecosia (plants trees). The suggestions under the box come from the engine you picked. Results open like any other page, through the proxy, so they load right inside District. The **AI** button at the right of the home page’s search bar opens the AI of the engine you picked: Google AI Mode, Bing Copilot, Duck.ai, Ask Brave, Vanish (Startpage) or Ecosia AI. Its name changes with the engine. **Settings → Customize → AI Button Opens** can point it at one engine, at District’s own AI page, or at an address of your own, where `{q}` stands for your search words.'),
         docCall('note', 'Each engine decides what its AI page does with your search words. Some open with your question already filled in, others open an empty chat. Startpage and Ecosia don’t publish an AI address that takes a question.'),
@@ -255,7 +258,7 @@ function DOCS() {
         docH2('Modes and tools'),
         docP('`district://ai` has several modes to choose from in the composer:'),
         docUL(['Normal', 'Tutor', 'Explain simply', 'Concise', 'Code helper', 'Creative']),
-        docP('The composer also has a **Quiz me** button, file attachments and voice input. Each reply shows response stats (model, token count and speed) underneath.'),
+        docP('The composer also has a **Quiz me** button, file attachments and a microphone for voice input (see [[address|Address bar and search]] for how voice works and where the sound goes). Each reply shows response stats (model, token count and speed) underneath.'),
         docH2('Models'),
         docP('It can answer from three hosted providers (Groq, Cloudflare and NVIDIA, reached through the proxy) or from a small model running entirely on your own device through transformers.js. The on-device option is slower to start and smaller in scope, but it needs no server once it’s downloaded.'),
         docP('If you run your own District server and put a free API key for **Groq**, **Google Gemini** or **OpenRouter** in its `.env` file, those models show up under the **My Groq**, **My Gemini** and **My OpenRouter** tabs of the model picker and are chosen first. The key stays on the server.'),

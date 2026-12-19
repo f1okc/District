@@ -123,7 +123,7 @@ function buildSoundboard(root) {
   /* top bar: search, stop, volume, overlap */
   const bar = mk('form', 'exa-bar sb-bar'), field = mk('input'), clear = mk('button', 'exa-clr'), top = mk('div', 'sb-top'), stop = mk('button', 'btn sb-stop');
   field.type = 'search'; field.placeholder = 'Search sounds'; field.setAttribute('aria-label', 'Search sounds'); field.autocomplete = 'off'; field.spellcheck = false;
-  clear.type = 'button'; clear.hidden = true; clear.setAttribute('aria-label', 'Clear search'); clear.append(svg('i-x')); bar.append(svg('i-search'), field, clear);
+  clear.type = 'button'; clear.hidden = true; clear.setAttribute('aria-label', 'Clear search'); clear.append(svg('i-x')); bar.append(svg('i-search'), field, clear); voiceAttach(field, { submit: false });
   stop.type = 'button'; stop.disabled = true; stop.append(svg('i-square'), 'Stop all'); stop.addEventListener('click', sbStop); top.append(bar, stop);
   const ctl = mk('div', 'sb-ctl'), vol = mk('div', 'sb-vol'), vi = mk('span', 'sb-vi'), rg = mk('input', 'rng'), rv = mk('span', 'rv');
   rg.type = 'range'; rg.min = 0; rg.max = 100; rg.step = 1; rg.value = sb.vol; rg.setAttribute('aria-label', 'Volume');

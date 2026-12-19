@@ -112,3 +112,53 @@ function toast(text, kind) {
   while (toastShown.length > 3) { const o = toastShown.pop(); o.node.remove(); }
   requestAnimationFrame(() => n.classList.add('on')); run(life);
 }
+
+/* ---------- voice input ----------
+   A microphone button that fills a search bar (or the AI chat box) with what you say.
+   It uses the browser's own speech recognition. In Chrome that sends the sound to Google's speech service,
+   so it does not go through District's tunnel. The button is hidden where the browser has no speech recognition. */
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+if (!SpeechRec) document.body.classList.add('no-sr');
+let voiceLive = null;   // the listening session that is running right now, if any
+const VOICE_ERR = {
+  'not-allowed': 'Microphone access is blocked. Allow it for this site in your browser, then try again.',
+  'service-not-allowed': 'Your browser won’t let this site use speech recognition.',
+  'audio-capture': 'No microphone was found.',
+  'no-speech': 'I didn’t hear anything. Press the microphone and try again.',
+  'network': 'The speech service couldn’t be reached. Check your connection and try again.',
+  'language-not-supported': 'Your browser can’t recognize this language.'
+};
+function voiceStop() { if (voiceLive) { try { voiceLive.r.stop(); } catch { /* already over */ } } }
+/* Starts listening into `input`, or stops if this button is already listening.
+   o.append: add to what is there (the AI chat) instead of replacing it (search bars). o.submit: press Enter once you stop talking. o.onText: called after the text changes. */
+function voiceListen(input, btn, o = {}) {
+  if (!SpeechRec) { toast('Voice input isn’t supported in this browser.', 'err'); return; }
+  const again = voiceLive && voiceLive.btn === btn; voiceStop(); if (again) return;
+  if (!store.get('district.voiceNote', false)) { store.set('district.voiceNote', true); toast('Your browser’s speech service hears what you say. Speak now.', 'info'); }
+  let r; try { r = new SpeechRec(); } catch { toast('Voice input couldn’t start.', 'err'); return; }
+  const st = { r, btn }, keep = o.append ? input.value : '', glue = keep && !/\s$/.test(keep) ? ' ' : '';
+  let said = '', final = false, failed = false;
+  r.interimResults = true; r.continuous = false; r.maxAlternatives = 1; r.lang = navigator.language || 'en-US';
+  r.onstart = () => { voiceLive = st; btn.classList.add('rec'); btn.setAttribute('aria-pressed', 'true'); btn.title = 'Stop listening'; };
+  r.onresult = e => {
+    said = ''; for (const x of e.results) said += x[0].transcript;
+    final = e.results[e.results.length - 1].isFinal;
+    input.value = (keep + glue + said).trimStart(); input.dispatchEvent(new Event('input', { bubbles: true })); if (o.onText) o.onText();
+  };
+  r.onerror = e => { if (e.error === 'aborted') return; failed = true; toast(VOICE_ERR[e.error] || 'Voice input stopped.', 'err'); };
+  r.onend = () => {
+    if (voiceLive === st) voiceLive = null;
+    btn.classList.remove('rec'); btn.setAttribute('aria-pressed', 'false'); btn.title = btn.dataset.title || 'Voice input';
+    if (!failed && said.trim() && o.submit) { const f = input.form; if (f && f.requestSubmit) f.requestSubmit(); else input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true })); }
+    else if (!o.submit) input.focus();
+  };
+  try { r.start(); } catch { toast('Voice input couldn’t start. Try again in a moment.', 'err'); }
+}
+/* A microphone button for a search bar, placed right after `input` (or after o.after). Returns the button. */
+function voiceAttach(input, o = {}) {
+  if (!input || input.dataset.voice) return null;
+  const b = mk('button', 'icon-btn vbtn'); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', o.label || 'Voice search');
+  b.dataset.title = b.title = o.label || 'Voice search'; b.append(svg('s-mic'));
+  b.addEventListener('click', () => voiceListen(input, b, { submit: o.submit !== false, append: !!o.append, onText: o.onText }));
+  input.dataset.voice = '1'; (o.after || input).after(b); return b;
+}

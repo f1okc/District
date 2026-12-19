@@ -15,7 +15,7 @@ const AI_SUGS = [['s-bulb', 'Explain recursion simply'], ['s-pencil', 'Write a h
 let chats = store.get('district.ai.chats', []).filter(c => c && typeof c.id === 'string' && Array.isArray(c.msgs));
 let aiPrefs = store.get('district.ai.prefs', {}); if (!aiPrefs || typeof aiPrefs !== 'object') aiPrefs = {};
 let aiCur = null, aiBusy = false, aiAbort = null, aiLive = null, aiLiveChat = null, aiReady = false, aiWas = false;
-let aiModels = [], aiRaw = [], aiVoice = '', aiTts = !!window.speechSynthesis, aiModelMenu = null, aiModeMenu = null, atts = [], stick = true, rec = null, speaking = 0, ttsRun = 0, patchRaf = 0;
+let aiModels = [], aiRaw = [], aiVoice = '', aiTts = !!window.speechSynthesis, aiModelMenu = null, aiModeMenu = null, atts = [], stick = true, speaking = 0, ttsRun = 0, patchRaf = 0;
 const aiBad = new Set(), aiMenus = []; let aiNewId = '';
 const closeAiMenus = () => aiMenus.forEach(m => m.close());
 const escH = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -482,18 +482,7 @@ function aiRegen() {
 }
 
 /* voice in and read aloud use the browser */
-let recog = null;
-function micToggle() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { toast('Voice input isn’t supported in this browser.'); return; }
-  if (recog) { recog.stop(); return; }
-  const r = recog = new SR(), base = el.aiInput.value;
-  r.interimResults = true; r.continuous = false; r.lang = navigator.language || 'en-US';
-  r.onresult = e => { let t = ''; for (const x of e.results) t += x[0].transcript; el.aiInput.value = (base + (base && !/\s$/.test(base) ? ' ' : '') + t).trimStart(); autosize(); };
-  r.onerror = e => toast(e.error === 'not-allowed' ? 'Microphone access was blocked.' : 'Voice input stopped.');
-  r.onend = () => { recog = null; el.aiMic.classList.remove('rec'); el.aiMic.setAttribute('aria-pressed', 'false'); el.aiInput.focus(); };
-  r.start(); el.aiMic.classList.add('rec'); el.aiMic.setAttribute('aria-pressed', 'true');
-}
+const micToggle = () => voiceListen(el.aiInput, el.aiMic, { append: true, submit: false, onText: autosize });
 const paintSpeak = () => $$('.foot [data-act=speak]').forEach(b => b.setAttribute('aria-pressed', !!speaking));
 function stopSpeak() { if (window.speechSynthesis) speechSynthesis.cancel(); speaking = 0; paintSpeak(); }
 function speak(text) {
