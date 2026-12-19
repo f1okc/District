@@ -76,19 +76,19 @@ export function splitUploadTitle(raw, channel = '') {
 /* ---------- cleaning a list of results ---------- */
 /* Drops altered copies and over-long runtimes, and keeps the first of each artist + title, so a song shows once however many uploads of it there are.
    The key ignores which side is which: re-uploads title it "Song - Artist" as often as the other way round. */
-export function tidy(items, query, maxSeconds) {
+export function tidy(items, query, maxSeconds, keepCopies = false) {   // keepCopies: lists you read show one entry per song; looking a song up wants every upload of it
   const seen = new Set();
   return items.filter((t) => {
     if ((t.dur || 0) > maxSeconds || isAlteredCopy(`${t.artist} ${t.title}`, query)) return false;
     const key = [compact(String(t.artist).split(/,|&/)[0]), compact(t.title)].sort().join('|');
-    if (seen.has(key)) return false;
+    if (!keepCopies && seen.has(key)) return false;
     seen.add(key);
     return true;
   });
 }
 
 /* Video and SoundCloud results are mixed with mixes, playlists, intros and reuploads. Keep what looks like one song, the artist's own upload first. */
-export function songsFromUploads(items, query) {
+export function songsFromUploads(items, query, keepCopies = false) {
   const ranked = [];
   for (const t of items) {
     if (!t || !t.id || !t.title) continue;
@@ -100,7 +100,7 @@ export function songsFromUploads(items, query) {
     ranked.push([(MUSIC_VIDEO.test(t.title) ? 2 : 0) + (own ? 0 : 1), { ...t, title: v.title, artist: v.artist || t.artist || '' }]);
   }
   ranked.sort((a, b) => a[0] - b[0]);
-  return tidy(ranked.map(([, t]) => t), query, SONG_MAX_S);
+  return tidy(ranked.map(([, t]) => t), query, SONG_MAX_S, keepCopies);
 }
 
 /* ---------- which result is the song we want ---------- */

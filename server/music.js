@@ -38,11 +38,10 @@ const NEEDS_JS = '2025.11.12';                 // from this yt-dlp version on, Y
 const CHUNK = 10 * 1024 * 1024;                // YouTube slows big un-ranged downloads, so the audio is fetched in 10 MB pieces
 const THUMB = /^https:\/\/[a-z0-9.-]+\.(ytimg\.com|googleusercontent\.com|ggpht\.com|sndcdn\.com)\//i;
 const FORMAT = {
-  yt: 'bestaudio[ext=m4a][protocol=https]/bestaudio[protocol=https]/bestaudio',
-  // SoundCloud: a plain file (not a streaming playlist), and never the 30-second sample of a paid-only track
-  sc: 'bestaudio[protocol=http][format_id!*=preview]/bestaudio[protocol=https][format_id!*=preview]'
+  yt: 'bestaudio[ext=m4a][protocol=https]/bestaudio[protocol=https]/bestaudio'
+  // SoundCloud has no single format filter: its songs are classified from yt-dlp's whole list of formats (see scOffer)
 };
-export const MUSIC_FORMAT = FORMAT;   // scripts/music-test.mjs checks the music sources with exactly these
+export const MUSIC_FORMAT = FORMAT;
 const ID_OK = (id) => YT_ID.test(id) || SC_ID.test(id);
 const kindOf = (id) => (id.startsWith('sc:') ? 'sc' : 'yt');
 
@@ -70,7 +69,6 @@ function explain(text, kind = 'yt') {
 function explain1(text, kind) {
   const t = String(text || '');
   if (kind === 'sc') {
-    if (/Requested format is not available/i.test(t)) return oops('preview', kind);
     if (/HTTP Error 404|not found|DRM|geo|not available in your country|blocked it/i.test(t)) return oops('unavailable', kind);
     if (/HTTP Error 40[13]|HTTP Error 429|Too Many Requests|client_id/i.test(t)) return oops('blocked', kind);
     return oops('failed');
@@ -194,8 +192,8 @@ export function registerMusic(app, { env, root }) {
   }
   /* One search through yt-dlp. YouTube: YouTube Music's own "Songs" list first, then plain YouTube if that had nothing. SoundCloud: its own search.
      Every list is cleaned with x8rr's rules (server/music-rules.js): no sped-up / karaoke / live copies unless asked for, no mixes or hour-long uploads, one entry per song. */
-  async function search(q, limit, kind) {
-    const key = kind + '|' + limit + '|' + q.toLowerCase(), hit = searches.get(key);
+  async function search(q, limit, kind, copies = false) {   // copies: keep every upload of the same song (looking a song up may need to skip a sample)
+    const key = kind + '|' + limit + '|' + q.toLowerCase() + (copies ? '|copies' : ''), hit = searches.get(key);
     if (hit && hit.until > Date.now()) return hit.items;
     const st = await status(); if (!st.ytdlp) throw oops('missing');
     if (Date.now() < gate_[kind].parked) throw oops('parked', kind);
@@ -212,7 +210,7 @@ export function registerMusic(app, { env, root }) {
       if (r.code === 0) {
         let j = null; try { j = JSON.parse(r.out.trim().split('\n').filter((l) => l.startsWith('{')).pop() || ''); } catch { /* no JSON */ }
         const seen = new Set(), all = ((j && j.entries) || []).map((e) => toItem(e, kind)).filter((x) => x && !seen.has(x.id) && seen.add(x.id));
-        const items = (how === 'catalog' ? tidy(all, q, CATALOG_MAX_S) : songsFromUploads(all, q)).slice(0, limit);
+        const items = (how === 'catalog' ? tidy(all, q, CATALOG_MAX_S) : songsFromUploads(all, q, copies)).slice(0, limit);
         if (items.length) { searches.set(key, { items, until: Date.now() + 600_000 }); if (searches.size > 200) searches.delete(searches.keys().next().value); return items; }
       } else { last = explain(r.err || r.spawnError || (r.timedOut ? 'timed out' : ''), kind); console.warn('  [music] ' + kind + ' search: ' + firstError(r.err || r.spawnError || 'timed out')); }
     }
@@ -229,7 +227,23 @@ export function registerMusic(app, { env, root }) {
     const q = (artist + ' ' + title).trim();
     let item = null, err = null;
     const attempt = async (fn) => { try { return await fn(); } catch (e) { err = err || e; return null; } };
-    if (kind === 'sc') item = pickMatch(await attempt(() => search(q, 8, 'sc')) || [], { artist, title, dur }, 'upload');
+    if (kind === 'sc') {
+      /* Paid-only SoundCloud songs have a 30-second sample instead of the song, and an upload can be gone. So up to three matching uploads are OPENED here (the same step playing does,
+         and its answer is kept), and the first one that really has the song is the match. */
+      const list = await attempt(() => search(q, 8, 'sc', true)) || [], skip = new Set();
+      let sample = false;
+      for (let n = 0; n < 3 && !item; n++) {
+        const cand = pickMatch(list.filter((x) => !skip.has(x.id)), { artist, title, dur }, 'upload');
+        if (!cand) break;
+        skip.add(cand.id);
+        try { await resolve(cand.id); item = cand; }
+        catch (e) {
+          if (e.code === 'preview') sample = true;
+          else if (!['unavailable', 'failed'].includes(e.code)) { err = err || e; break; }     // blocked, paused, yt-dlp missing...: the site is the problem, not this upload
+        }
+      }
+      if (!item && sample && !err) err = oops('preview', 'sc');
+    }
     else {
       item = pickMatch(await attempt(() => search(q, 12, 'yt')) || [], { artist, title, dur }, 'catalog');
       if (!item) {
@@ -249,15 +263,28 @@ export function registerMusic(app, { env, root }) {
   const urls = new Map(), pending = new Map(), failed = new Map();
   const gate_ = { yt: { streak: 0, parked: 0 }, sc: { streak: 0, parked: 0 } };    // each site is paused on its own
   const pick = (h) => { const o = {}; for (const k of ['User-Agent', 'Accept', 'Accept-Language', 'Origin', 'Referer', 'Sec-Fetch-Mode']) { const v = h && (h[k] || h[k.toLowerCase()]); if (typeof v === 'string' && v.length < 400) o[k] = v; } return o; };
-  function readInfo(out, kind) {
-    let j; try { j = JSON.parse(out.trim().split('\n').filter((l) => l.startsWith('{')).pop() || ''); } catch { return null; }
-    const f = j && (j.url ? j : (j.requested_formats || []).find((x) => x && x.url));
-    if (!f || !/^https?:\/\//i.test(f.url)) return null;
+  function infoFrom(f, kind) {
+    if (!f || typeof f.url !== 'string' || !/^https?:\/\//i.test(f.url)) return null;
     if (f.protocol && !/^https?$/i.test(f.protocol)) return null;   // streaming playlists (m3u8) can't be handed over as one file
     if (kind === 'sc' && /preview/i.test(String(f.format_id || ''))) return null;
     const exp = Number((/[?&]expire=(\d+)/.exec(f.url) || [])[1]) * 1000;
     const until = Math.min(Date.now() + (kind === 'sc' ? 20 : 30) * 60_000, exp ? exp - 120_000 : Infinity);
     return { url: f.url, headers: pick(f.http_headers), ext: f.ext || '', size: Number(f.filesize || f.filesize_approx) || 0, until };
+  }
+  function readInfo(out, kind) {
+    let j; try { j = JSON.parse(out.trim().split('\n').filter((l) => l.startsWith('{')).pop() || ''); } catch { return null; }
+    return infoFrom(j && (j.url ? j : (j.requested_formats || []).find((x) => x && x.url)), kind);
+  }
+  /* What a SoundCloud song really offers, from yt-dlp's full list of formats. There are three different answers, and each needs its own handling:
+       whole  - a plain audio file: played straight from SoundCloud
+       pieces - only "streaming playlist" (HLS) copies: yt-dlp downloads the song itself and District plays that file
+       sample - only the 30-second preview of a paid-only song: this upload can't be used, so another one is tried */
+  function scOffer(out) {
+    let j; try { j = JSON.parse(out.trim().split('\n').filter((l) => l.startsWith('{')).pop() || ''); } catch { return {}; }
+    const all = (j && Array.isArray(j.formats) ? j.formats : []).filter((f) => f && typeof f.url === 'string' && /^https?:\/\//i.test(f.url));
+    const full = all.filter((f) => !/preview/i.test(String(f.format_id || '')));      // yt-dlp lists the worst format first, so the last one is the best
+    const whole = full.filter((f) => !f.protocol || /^https?$/i.test(f.protocol));
+    return { whole: whole.length ? infoFrom(whole[whole.length - 1], 'sc') : null, pieces: full.length > 0, sample: all.length > 0 && full.length === 0 };
   }
   function giveUp(kind, e) {
     const g = gate_[kind], name = kind === 'sc' ? 'SoundCloud' : 'YouTube';
@@ -267,8 +294,14 @@ export function registerMusic(app, { env, root }) {
     const st = await status(); if (!st.ytdlp) throw oops('missing');
     const kind = kindOf(id), errs = [], said = [];
     if (kind === 'sc') {
-      const r = await run(state.bin, [...baseArgs(), '-j', '-f', FORMAT.sc, '--', 'https://api.soundcloud.com/tracks/' + id.slice(3)], { timeout: 45000 });
-      if (r.code === 0) { const info = readInfo(r.out, 'sc'); if (info) { gate_.sc.streak = 0; urls.set(id, info); if (urls.size > 300) urls.delete(urls.keys().next().value); return info; } errs.push(oops('failed')); }
+      const r = await run(state.bin, [...baseArgs(), '-J', '--', 'https://api.soundcloud.com/tracks/' + id.slice(3)], { timeout: 45000 });
+      if (r.code === 0) {
+        const o = scOffer(r.out);
+        if (o.whole) { gate_.sc.streak = 0; urls.set(id, o.whole); if (urls.size > 300) urls.delete(urls.keys().next().value); return o.whole; }
+        if (o.pieces) { gate_.sc.streak = 0; const info = { saved: true, ext: 'mp3', size: 0, headers: {}, url: '', until: Date.now() + 20 * 60_000 }; urls.set(id, info); if (urls.size > 300) urls.delete(urls.keys().next().value); return info; }
+        errs.push(o.sample ? oops('preview', 'sc') : oops('failed', 'sc'));
+        if (!o.sample) said.push('yt-dlp found no audio formats for this song');
+      }
       else { const why = r.err || r.spawnError || (r.timedOut ? 'timed out' : ''); console.warn('  [music] ' + id + ': ' + firstError(why)); errs.push(explain(why, 'sc')); said.push(firstError(why)); }
     } else {
       const deadline = Date.now() + 75_000;
@@ -328,7 +361,7 @@ export function registerMusic(app, { env, root }) {
      Some songs cannot be streamed straight from the address yt-dlp finds (the address is refused, or it is a "playlist" stream like many SoundCloud tracks).
      yt-dlp can still download them, so the whole song is saved in a temporary folder, played from there, and thrown away after a while. (x8rr's music API works this way too.) */
   const TMP = path.join(root, 'data', 'music-tmp');
-  const FILE_FORMAT = { yt: 'bestaudio[ext=m4a]/bestaudio[ext=webm]/bestaudio/best', sc: 'bestaudio[protocol=http][format_id!*=preview]/bestaudio[format_id!*=preview]' };
+  const FILE_FORMAT = { yt: 'bestaudio[ext=m4a]/bestaudio[ext=webm]/bestaudio/best', sc: 'bestaudio[protocol=http][format_id!*=preview]/bestaudio[ext=mp3][format_id!*=preview]/bestaudio[format_id!*=preview]' };
   const AUDIO_TYPE = { m4a: 'audio/mp4', mp4: 'audio/mp4', webm: 'audio/webm', opus: 'audio/ogg', ogg: 'audio/ogg', mp3: 'audio/mpeg', aac: 'audio/aac', wav: 'audio/wav', flac: 'audio/flac' };
   const files = new Map(), filing = new Map();
   const nameOf = (id) => id.replace(/[^A-Za-z0-9_-]/g, '_');
@@ -350,7 +383,7 @@ export function registerMusic(app, { env, root }) {
     for (const extra of sets) {
       if (Date.now() > deadline) break;
       dropFiles(base);
-      const r = await run(state.bin, [...baseArgs(), '--no-progress', '--no-part', '--no-mtime', '--max-filesize', '80M', '-f', FILE_FORMAT[kind], '-o', path.join(TMP, base + '.%(ext)s'), ...extra, '--', target], { timeout: 110000 });
+      const r = await run(state.bin, [...baseArgs(), '--no-progress', '--no-part', '--no-mtime', '--max-filesize', '80M', ...(kind === 'sc' ? ['-N', '4'] : []), '-f', FILE_FORMAT[kind], '-o', path.join(TMP, base + '.%(ext)s'), ...extra, '--', target], { timeout: 110000 });
       const name = (() => { try { return fs.readdirSync(TMP).find((x) => x.startsWith(base + '.') && !/\.(part|ytdl|temp)$/.test(x)); } catch { return ''; } })();
       const size = name ? fs.statSync(path.join(TMP, name)).size : 0;
       if (r.code === 0 && size > 0) {
@@ -406,7 +439,7 @@ export function registerMusic(app, { env, root }) {
         if (first.ok) break;
         await first.body?.cancel();
         if (first.status === 416) { const cr = first.headers.get('content-range'); if (cr) reply.header('Content-Range', cr); return reply.code(416).send({ error: 'Out of range', code: 'bad_range' }); }
-        if (attempt === 0 && [403, 404, 410].includes(first.status)) { urls.delete(id); info = await resolve(id); continue; }   // the address went stale: ask for a fresh one
+        if (attempt === 0 && [403, 404, 410].includes(first.status)) { urls.delete(id); info = await resolve(id); if (info.saved) return 'fallback'; continue; }   // the address went stale: ask for a fresh one
         console.warn('  [music] ' + id + ': the audio address answered ' + first.status + ' - trying a saved copy instead');
         return 'fallback';
       }
@@ -461,10 +494,10 @@ export function registerMusic(app, { env, root }) {
     if (!(cached && cached.until > Date.now()) && limited(req.ip)) return sendErr(reply, oops('limit'));
     let info = null, why = null;
     try { info = await resolve(id); } catch (e) { why = e; }
-    if (info) { const out = await viaAddress(id, info, range, req, reply); if (out !== 'fallback') return out; why = why || oops('failed'); }
-    if (why && ['unavailable', 'blocked', 'parked', 'missing', 'busy', 'limit', 'outdated'].includes(why.code)) return sendErr(reply, why);   // a saved copy would hit the same wall
+    if (info && !info.saved) { const out = await viaAddress(id, info, range, req, reply); if (out !== 'fallback') return out; why = why || oops('failed'); }
+    if (why && ['unavailable', 'preview', 'blocked', 'parked', 'missing', 'busy', 'limit', 'outdated'].includes(why.code)) return sendErr(reply, why);   // a saved copy would hit the same wall (or, for a sample, be nothing but the sample)
     try { return sendFile(await fileFor(id), range, req, reply); }
-    catch (e) { return sendErr(reply, why && why.code === 'preview' ? why : (e.detail ? e : (why || e))); }
+    catch (e) { return sendErr(reply, e.detail ? e : (why || e)); }
   });
 
   /* the same rules file, for the browser (Piped and the YouTube player look songs up with it too) */
@@ -498,6 +531,7 @@ export function registerMusic(app, { env, root }) {
     if (/^\s*(<|#EXTM3U)/.test(b.subarray(0, 20).toString('latin1'))) return 'a web page or playlist, not audio';
     return '';
   };
+  const isAudio = (what) => /^(MP4\/M4A|WebM|Ogg|MP3|FLAC|WAV) audio$/.test(String(what || ''));
   let checking = null, lastCheck = null;
   async function runCheck() {
     const steps = [], T = () => Date.now(), secs = (t) => ((Date.now() - t) / 1000).toFixed(1) + ' s';
@@ -517,25 +551,36 @@ export function registerMusic(app, { env, root }) {
     catch (e) { add('Lists', false, 'YouTube Music lists do not work', why(e), e.code === 'missing' ? 'Run  npm install  in the District folder, then start the site again.' : 'Songs still play, but the Music page falls back to Apple Music lists.'); }
     if (st.ytdlp) {
       for (const [kind, label, q] of [['sc', 'SoundCloud', 'daft punk one more time'], ['yt', 'YouTube', 'daft punk one more time']]) {
-        let item = null; t = T();
-        searches.delete(kind + '|5|' + q);
-        try { item = (await search(q, 5, kind))[0] || null; add(label, !!item, label + ' search finds songs (' + secs(t) + ')', item ? 'first: ' + item.title + (item.artist ? ' — ' + item.artist : '') : 'It answered, but with no songs.'); }
+        let results = []; t = T();
+        searches.delete(kind + '|5|' + q + (kind === 'sc' ? '|copies' : ''));   // SoundCloud: every upload of the song is listed, so a sample can be skipped the way playing does
+        try { results = await search(q, 5, kind, kind === 'sc'); const first = results[0]; add(label, !!first, label + ' search finds songs (' + secs(t) + ')', first ? 'first: ' + first.title + (first.artist ? ' — ' + first.artist : '') : 'It answered, but with no songs.'); }
         catch (e) { add(label, false, label + ' search does not work', why(e)); continue; }
-        if (!item) continue;
-        let info = null; t = T(); urls.delete(item.id); failed.delete(item.id);
-        try { info = await jobs.run(() => doResolve(item.id)); add(label, true, label + ' can open a song (' + secs(t) + ')', 'format ' + (info.ext || '?') + (info.size ? ', ' + (info.size / 1048576).toFixed(1) + ' MB' : '')); }
-        catch (e) { add(label, false, label + ' cannot open a song', why(e), e.code === 'outdated' ? 'Update yt-dlp:  npm run music:install' : e.code === 'blocked' || e.code === 'parked' ? 'The site is refusing this computer for now. Wait 10 minutes. If it keeps happening, see Docs → Music.' : ''); }
+        if (!results.length) continue;
+        /* A SoundCloud result can be a 30-second sample (paid-only songs) or gone, so up to four are tried one after another, the same way playing a song does. */
+        const pool = results.slice(0, kind === 'sc' ? 4 : 1);
+        let item = null, info = null;
+        for (let k = 0; k < pool.length; k++) {
+          const cand = pool[k]; t = T(); urls.delete(cand.id); failed.delete(cand.id);
+          try { info = await jobs.run(() => doResolve(cand.id)); item = cand; break; }
+          catch (e) {
+            if (k < pool.length - 1 && ['preview', 'unavailable', 'failed'].includes(e.code)) { add(label, true, '“' + cand.title + (cand.artist ? ' — ' + cand.artist : '') + '” can’t be played from SoundCloud, so the next result is tried', why(e), '', true); continue; }
+            add(label, false, label + ' cannot open a song' + (k ? ' (tried ' + (k + 1) + ' results)' : ''), why(e), e.code === 'outdated' ? 'Update yt-dlp:  npm run music:install' : e.code === 'blocked' || e.code === 'parked' ? 'The site is refusing this computer for now. Wait 10 minutes. If it keeps happening, see Docs → Music.' : '');
+            break;
+          }
+        }
+        if (!info) continue;
+        add(label, true, label + ' can open a song (' + secs(t) + ')', info.saved ? 'This song only streams in pieces, so District saves a copy and plays that (it starts a few seconds later).' : 'format ' + (info.ext || '?') + (info.size ? ', ' + (info.size / 1048576).toFixed(1) + ' MB' : ''));
         let direct = false;
-        if (info) {
+        if (!info.saved) {
           t = T();
           try {
             const r = await fetchPart(info, 0, 2047, AbortSignal.timeout(25000)), b = Buffer.from(await r.arrayBuffer()), kindOf2 = sniff(b);
-            direct = r.ok && !!kindOf2; add(label, direct, label + ' audio can be downloaded straight from the site (' + secs(t) + ')', direct ? 'It is ' + kindOf2 + ' (' + b.length + ' bytes, status ' + r.status + ')' : r.ok ? 'It answered, but not with audio' + (kindOf2 ? ': ' + kindOf2 : '') + '.' : 'The site refused the audio address (status ' + r.status + ').');
+            direct = r.ok && isAudio(kindOf2); add(label, direct, label + ' audio can be downloaded straight from the site (' + secs(t) + ')', direct ? 'It is ' + kindOf2 + ' (' + b.length + ' bytes, status ' + r.status + ')' : r.ok ? 'It answered, but not with audio' + (kindOf2 ? ': ' + kindOf2 : '') + '.' : 'The site refused the audio address (status ' + r.status + ').');
           } catch (e) { add(label, false, label + ' audio could not be downloaded straight from the site', String((e && (e.cause && e.cause.code || e.message)) || e).slice(0, 160)); }
         }
-        if (!direct && info) {
+        if (!direct) {
           t = T();
-          try { const rec = await jobs.run(() => makeFile(item.id)); const head = Buffer.alloc(16); const fd = fs.openSync(rec.file, 'r'); fs.readSync(fd, head, 0, 16, 0); fs.closeSync(fd); add(label, !!sniff(head), 'The backup way works: yt-dlp downloaded the song itself (' + secs(t) + ')', (rec.size / 1048576).toFixed(1) + ' MB, ' + (sniff(head) || 'unknown type') + ' — songs will play this way'); }
+          try { const rec = await jobs.run(() => makeFile(item.id)); const head = Buffer.alloc(16); const fd = fs.openSync(rec.file, 'r'); fs.readSync(fd, head, 0, 16, 0); fs.closeSync(fd); const what = sniff(head); add(label, isAudio(what), (info.saved ? 'The saved-copy way works' : 'The backup way works') + ': yt-dlp downloaded the song itself (' + secs(t) + ')', (rec.size / 1048576).toFixed(1) + ' MB, ' + (what || 'unknown type') + (isAudio(what) ? ' — songs will play this way' : ' — a browser can’t play this'), isAudio(what) ? '' : 'Install ffmpeg (sudo apt install ffmpeg), then try again.'); }
           catch (e) { add(label, false, 'The backup way (yt-dlp downloading the song itself) does not work either', why(e)); }
         }
       }

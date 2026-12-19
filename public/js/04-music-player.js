@@ -136,11 +136,12 @@ async function ytdlpUrl(id) {
 }
 const YT_STOP = /^(missing|blocked|parked|outdated|limit|busy)$/;   /* trying the song's other versions would not help */
 /* SoundCloud: also through yt-dlp on the District server, but it is a different website with its own search, so it keeps working when YouTube is being difficult.
-   The server takes a SoundCloud upload only when it names the song AND the artist, is the same version and has the same length. */
+   The server takes a SoundCloud upload only when it names the song AND the artist, is the same version and has the same length, and it opens it first: a paid-only song that is just a
+   30-second sample is skipped for the next matching upload. */
 async function scFind(t) {
   if (t.sc) return [t.sc];
   const key = 'sc|' + tkey(t); if (muVid[key]) return muVid[key];
-  const j = await ytdApi('/api/music/find?source=sc&dur=' + (t.dur || 0) + '&artist=' + enc(t.artist || '') + '&title=' + enc(t.title), 60000);
+  const j = await ytdApi('/api/music/find?source=sc&dur=' + (t.dur || 0) + '&artist=' + enc(t.artist || '') + '&title=' + enc(t.title), 110000);
   muVid[key] = [j.item.id]; const ks = Object.keys(muVid); if (ks.length > 600) delete muVid[ks[0]]; muSave('vids', muVid); return muVid[key];
 }
 async function pipedStream(id) {
