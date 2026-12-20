@@ -273,6 +273,7 @@ Scramjet, Ultraviolet and Dynamo work this way.
 | `localhost:3000` doesn't open | In the Terminal press **Ctrl + C**, then run `HOST=0.0.0.0 npm start`. Open `http://localhost:3000` again. |
 | A site loads blank or broken | Try another **Proxy Engine** in Settings → Privacy. Some sites block proxies completely, and some work in only one engine. |
 | It says the proxy "needs the District server" | You opened the page without the server. Start it with `npm start` and open `http://localhost:3000`. |
+| A game or site gets stuck on a loading screen, or a video won't start | The ad blocker may be blocking an ad it is waiting for. Open Settings → Privacy → **Ad blocker**, press **Let through** next to the ad server in the list, and reload. Or turn **Ad Blocker** off. |
 | Dynamo breaks on a site | Dynamo is new and in alpha. Switch to Scramjet in Settings → Privacy → Proxy Engine. |
 | Ultraviolet is slow or breaks on a site | Its makers have retired it. Use Scramjet. If a page fails in Ultraviolet, the error screen has a **Try Scramjet** button. |
 | A Scratch Views game won't download | The game files are big. Check the server is running and try again. District tries three CDNs in turn. If your network blocks all of them, the game can't load. |

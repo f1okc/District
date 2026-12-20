@@ -89,7 +89,8 @@ function DOCS() {
           ['youtube', 's-youtube', 'YouTube', 'Trending, categories, search and a watch page.'],
           ['ai', 's-ai', 'AI', 'A chat assistant with modes, files, pictures and voice input.'],
           ['playables', 'i-gamepad-2', 'District Games', 'Thirty-three mini-games that run inside District.'],
-          ['privacy', 's-shield', 'Privacy and cloaking', 'Incognito, tab disguises, the panic key and the proxy.']
+          ['privacy', 's-shield', 'Privacy and cloaking', 'Incognito, tab disguises, the panic key and the proxy.'],
+          ['adblock', 's-shield', 'Ad blocker', 'Blocks ads and trackers, and what to do if a game gets stuck.']
         ]),
         docH2('Look something up'),
         docCards([
@@ -110,7 +111,7 @@ function DOCS() {
           ['[[ai|AI]]', docAddr('district://ai'), 'A chat assistant with several modes.']
         ]),
         docH2('Your data stays on this device'),
-        docP('None of it needs an account. Your tabs, shortcuts, playlists, bookmarks, history and settings are all saved on this device, inside this browser’s own storage, so they’re still here the next time you open District here.'),
+        docP('None of it needs an account. Your tabs, shortcuts, playlists, bookmarks, history and settings are all saved on this device, inside this browser’s own storage, so they’re still here the next time you open District here. The one exception is the ad blocker: its switch and “let these through” list are sent to the District server, which holds them in memory only (not on disk) so it can apply them.'),
         docNote('That storage is local to this browser on this device. Opening District somewhere else starts fresh, unless you export your data first and import it there. See [[data|Your data]].'),
         docH2('Where to next'),
         docCards([
@@ -391,6 +392,28 @@ function DOCS() {
         ]),
         docP('District’s own requests (music and video lookups, cover pictures, search suggestions and the hosted AI models) always go through the same tunnel, whichever engine you pick. Links in District’s own pages open in a new District tab through the proxy too.'),
         docP('If a page fails, the error screen offers **Try again**, **Open without proxy**, **Open in a new tab**, **Home**, and a one-click link to turn the proxy off.')
+      ] },
+    { id: 'adblock', g: 'Customize and privacy', t: 'Ad blocker', icon: 's-shield',
+      lede: 'Stops ads and trackers in the sites you open through District.',
+      body: () => [
+        docH2('What it does'),
+        docP('Every site you open through District reaches the internet through the District server. The ad blocker sits there: before the server connects to a website, it checks the name against a list of about 90,000 ad and tracker servers, and refuses the ones on it. The ad never loads. It works the same on **Scramjet**, **Ultraviolet** and **Dynamo**.'),
+        docP('It also hides the empty boxes ads leave behind, and on YouTube it skips video ads.'),
+        docH2('Turn it on or off'),
+        docP('It is **on** by default. The switch is **Ad Blocker** in Settings → Privacy. It is your own switch: turning it off changes nothing for anyone else who uses the same District server. Reload a page that is already open to see the change.'),
+        docH2('If a game or site gets stuck'),
+        docP('Some games wait for an ad to finish before they start. When the ad server is blocked, a few of them wait forever. Open Settings → Privacy → Ad blocker. **Blocked Requests** lists what was stopped, newest first. Press **Let through** next to the ad server the game was waiting for, then reload the game. You can also type a name yourself under **Let These Through**, or just turn the ad blocker off.'),
+        docH2('What it can’t do'),
+        docTable(['Limit', 'Why'], [
+          ['**YouTube video ads**', 'They come from YouTube’s own servers, so they can’t be blocked by name. District skips them with a small script instead. It is best effort: YouTube changes its page often, so it can stop working for a while.'],
+          ['**Ads served by the site itself**', 'The server only sees which website a page wants, not the full address, so it blocks whole ad servers. An ad that comes from the same server as the page stays.'],
+          ['**Pages opened another way**', 'Pages that open straight from the original site, not through a proxy engine, don’t go through the District server. They aren’t covered.'],
+          ['**Dynamo on a shared network**', 'Dynamo can’t send District your cookie, so it finds your setting by your network address instead. People who share one address, such as a school network, share one ad blocker setting on Dynamo. Scramjet and Ultraviolet always use your own.'],
+          ['**Dynamo’s raw pipe**', 'Dynamo has one rarely used side channel that can’t read your setting, so it isn’t filtered. Normal Dynamo pages are.']
+        ]),
+        docH2('Keeping the list fresh'),
+        docP('District comes with a list. To get the newest one, stop the site and run `npm run adblock:update`, then start it again. The list is StevenBlack/hosts (MIT license).'),
+        docCall('note', 'The server owner can turn the whole ad blocker off by putting `ADBLOCK=0` in the `.env` file, or add more names to block with `ADBLOCK_EXTRA=example.com,another.net`.')
       ] },
     { id: 'checks', g: 'Customize and privacy', t: 'Start-up and server checks', icon: 'i-activity',
       lede: 'The first-run setup screen, and the checks District runs each time it opens.',

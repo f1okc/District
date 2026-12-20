@@ -65,6 +65,7 @@ function addonsApply(f) {
   let doc; try { doc = f.contentDocument; } catch { return; }
   if (!doc || !(doc.head || doc.documentElement)) return;
   const root = doc.head || doc.documentElement;
+  if (typeof adblockApply === 'function') adblockApply(doc, url, root);   // the ad blocker's own page changes (js/27-adblock.js)
   addons.filter(a => a.on && addonMatches(a, url)).forEach(a => {
     if (doc.querySelector('[data-district-addon="' + a.id + '"]')) return; // already added to this page
     const node = doc.createElement(a.kind === 'css' ? 'style' : 'script');
@@ -73,7 +74,7 @@ function addonsApply(f) {
   });
 }
 /* Every time one of District's page frames finishes loading, run the add-ons that match. */
-document.addEventListener('load', e => { const f = e.target; if (f && f.tagName === 'IFRAME' && f.classList.contains('pane') && addons.some(a => a.on)) setTimeout(() => addonsApply(f), 60); }, true);
+document.addEventListener('load', e => { const f = e.target; if (f && f.tagName === 'IFRAME' && f.classList.contains('pane') && (addons.some(a => a.on) || (typeof adOn === 'function' && adOn()))) setTimeout(() => addonsApply(f), 60); }, true);
 
 /* ---- the Settings card ---- */
 function addonCard() {

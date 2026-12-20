@@ -699,3 +699,12 @@ button.xp-main:disabled{cursor:default}
 .pp-m small{color:var(--muted);font-size:.72rem;flex:none}
 .pp-m svg{width:16px;height:16px;flex:none;opacity:0}
 .pp-m[aria-checked=true] svg{opacity:1;color:var(--acc)}
+
+/* Ad blocker (js/27-adblock.js) */
+.adbox{margin-top:12px;padding:14px 18px 6px}
+.adbox .sdesc{margin:0 0 4px;font-size:.86rem;color:var(--muted)}
+.adbox .exl{margin:8px 0 0}
+.adbox .exl:last-child li:last-child{padding-bottom:8px}
+.adadd{display:flex;align-items:center;gap:8px}
+.adadd .txt{width:min(240px,48vw)}
+.adn{color:var(--muted);font-size:.8rem}

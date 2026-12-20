@@ -26,6 +26,7 @@ Want AI chat with your own key? Copy `.env.example` to `.env`, fill in the keys 
 | **Website** | The District page itself (`public/`): HTML, one CSS file, and a set of script files that load in order. |
 | **Scramjet** | The main proxy engine. Opens websites inside District's tabs. |
 | **Dynamo** | A third, very small proxy engine from [x8rr](https://github.com/x8rr/dynamo). It is new and still in alpha, so it is off the Automatic list: pick it yourself in Settings. Extensions don't run on its pages. |
+| **Ad blocker** | On by default. The server refuses connections to about 90,000 known ad and tracker servers, on all three engines, and District hides the empty ad boxes and skips YouTube video ads. Each person has their own switch and a "let these through" list in **Settings → Privacy → Ad blocker**. See below. |
 | **Ultraviolet** | An older proxy engine. Its makers have retired it, so it is slower than Scramjet. It is kept for the few pages that still prefer it. |
 | **Everything through the proxy** | Google and Bing results, the Music and YouTube pages (Piped, Invidious, iTunes, Deezer), search suggestions, the hosted AI models and links in District's own pages all go through the same tunnel. There is no Cloudflare proxy any more. |
 | **Search engines** | Google, DuckDuckGo, Bing, Brave, Startpage and Ecosia, each with its own suggestions. Clicking a result stays in the same tab. |
@@ -62,8 +63,9 @@ Pick the proxy engine in **Settings → Privacy → Proxy Engine**. "Automatic" 
 Your browser ──► server.js ──┬─ serves the website (public/)
                              ├─ serves the proxy files from node_modules (Scramjet, Ultraviolet, Dynamo)
                              ├─ /dynamo/       the Dynamo engine's own pages and relay (dynamo-proxy package)
-                             ├─ /wisp/         tunnel that carries proxied traffic to the internet
+                             ├─ /wisp/         tunnel that carries proxied traffic to the internet (ad servers are refused here)
                              │                 (pages, search results, music, video and AI requests)
+                             ├─ /api/adblock   each person's ad blocker switch and list, and what was blocked
                              ├─ /api/ai/*      Groq, Gemini and OpenRouter chat
 ```
 
@@ -99,6 +101,18 @@ scripts/scratch-index.mjs   "npm run games:scratch": rebuilds the Scratch Views 
 - **goose.ai is not included.** It copies a Chrome browser's network fingerprint to get past DuckDuckGo's bot protection. AI chat here uses the official free APIs instead.
 - **Music is not kept.** The music project you linked (x8rr/music) keeps downloaded YouTube audio on disk and also uses Tidal API credentials baked into its code and third-party mirror servers that relay Tidal streams. District copies none of that. It follows the same ideas (yt-dlp with player types tried one at a time, a strict artist + song + version + length match) with its own code. When yt-dlp has to download a song first, the copy lives in `data/music-tmp` and is deleted after about 20 minutes and at every start. There are no embedded accounts or mirrors. Without yt-dlp the Music page uses Piped or Invidious for playback.
 
+## Ad blocker
+
+Every proxy engine sends a page's traffic through the District server, so the blocker sits there (`server/adblock.js` and `server/tunnel.js`). Before a connection to a website is opened, its name is checked against the list. Ad servers are refused, so the ad never loads.
+
+- **What it blocks:** about 90,000 ad and tracker names (the "unified hosts" list from [StevenBlack/hosts](https://github.com/StevenBlack/hosts), saved in `server/adblock-hosts.txt.gz`), plus a built-in set of big ad networks and everything under them.
+- **Your own switch:** each browser gets a random id in a cookie, and the switch and the "let these through" list are kept against it in the server's memory (not on disk). Turning the blocker off changes nothing for anyone else. Dynamo can't send that cookie, so for Dynamo the setting is found by network address instead. People who share one address share one setting there.
+- **Also in the browser:** `public/js/27-adblock.js` hides the empty boxes ads leave behind and, on YouTube, skips video ads. YouTube's ads come from YouTube's own servers, so they can't be blocked by name. The skipper is best effort and can break when YouTube changes its page.
+- **What it can't do:** the tunnel sees which server a page wants, not the full address, so an ad served from the same server as the page stays. Pages opened outside the proxy don't go through the server at all.
+- **Games that wait for an ad:** if one gets stuck, open **Settings → Privacy → Ad blocker**, press **Let through** next to the ad server it was waiting for, and reload it.
+- **Refresh the list:** `npm run adblock:update`, then restart the site.
+- **Server settings (`.env`):** `ADBLOCK=0` turns the whole thing off, and `ADBLOCK_EXTRA=example.com,another.net` blocks more names.
+
 ## Good to know
 
 - **Two things are not proxied, on purpose.** The optional **YouTube (direct)** video player and **YT Music (direct)** audio player are YouTube's own players, which load straight from YouTube. Both are off by default and only used if you pick them. Game files and game thumbnails also still load straight from their hosts.
@@ -123,6 +137,7 @@ District is released under the **GNU AGPL v3** (see [LICENSE](LICENSE)). That ma
 | [Scramjet](https://github.com/MercuryWorkshop/scramjet) and its controller | AGPL-3.0 |
 | [Ultraviolet](https://github.com/titaniumnetwork-dev/Ultraviolet) | AGPL-3.0 (its LICENSE file) |
 | [Dynamo](https://github.com/x8rr/dynamo) (`dynamo-proxy`) | MIT |
+| [StevenBlack/hosts](https://github.com/StevenBlack/hosts) (the starting ad list) | MIT |
 | [Wisp (wisp-js)](https://github.com/MercuryWorkshop/wisp-js) | LGPL-3.0 |
 | libcurl transport | AGPL-3.0 |
 | [yt-dlp](https://github.com/yt-dlp/yt-dlp) (downloaded by `npm run music:install`, not part of this repository) | Unlicense (public domain) |

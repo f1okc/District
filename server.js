@@ -19,7 +19,9 @@ import { createRequire } from 'node:module';
 import Fastify from 'fastify';
 import fastifyStatic from '@fastify/static';
 import fastifyCompress from '@fastify/compress';
-import { server as wisp, logging } from '@mercuryworkshop/wisp-js/server';
+import { server as wisp, logging, packet } from '@mercuryworkshop/wisp-js/server';
+import { createAdblock } from './server/adblock.js';
+import { createTunnel } from './server/tunnel.js';
 
 // Hosting services set PORT themselves. We note that before reading .env, so a PORT line in .env doesn't count as "hosted".
 const HOSTED = Boolean(process.env.PORT);
@@ -42,6 +44,10 @@ if (flag(process.env.WISP_ALLOW_PRIVATE, false)) {
   wisp.options.allow_loopback_ips = true;
   wisp.options.allow_private_ips = true;
 }
+
+/* ---------- Ad blocker (refuses connections to ad and tracker servers; each person's switch is in Settings → Privacy) ---------- */
+const adblock = createAdblock({ dir: path.join(ROOT, 'server'), env: process.env });
+const tunnel = createTunnel({ wisp, packet, adblock });
 
 /* ---------- Where the proxy files live ---------- */
 const pathOf = (pkg, key) => require(pkg)[key];
@@ -66,7 +72,10 @@ const app = Fastify({ logger: flag(process.env.LOG_REQUESTS, false) ? { level: '
 let dynamoServer = null;
 try {
   const { dynamo } = await import('dynamo-proxy');
-  dynamoServer = dynamo({ base: '/dynamo/', allowPrivate: flag(process.env.WISP_ALLOW_PRIVATE, false) });
+  dynamoServer = dynamo({
+    base: '/dynamo/', allowPrivate: flag(process.env.WISP_ALLOW_PRIVATE, false),
+    filter: (url, req) => !req || !adblock.blocks(adblock.cidFor(req), url.hostname)   // ad servers get "refused" (Dynamo's own raw pipe has no request to read settings from, so it lets everything through)
+  });
 } catch (e) { console.warn('  The Dynamo proxy engine is off: ' + e.message); }
 if (dynamoServer) {
   app.addHook('onRequest', (req, reply, done) => {
@@ -105,11 +114,18 @@ app.get('/api/status', async () => ({
     dynamo: !!dynamoServer
   },
   ai: { groq: !!env('GROQ_API_KEY'), gemini: !!env('GEMINI_API_KEY'), openrouter: !!env('OPENROUTER_API_KEY') },
+  adblock: { available: adblock.enabled, listed: adblock.view('').listed },
   music: await music.status()
 }));
 
 const { registerAI } = await import('./server/ai.js');
 registerAI(app, { env });
+adblock.register(app);
+app.addHook('onRequest', (req, reply, done) => {   // the start page hands out the ad blocker's random id before anything else loads
+  const u = req.raw.url;
+  if (req.method === 'GET' && (u === '/' || u === '/index.html' || u.startsWith('/?'))) adblock.ensureCookie(req, reply);
+  done();
+});
 
 
 app.setNotFoundHandler((req, reply) => {
@@ -119,7 +135,7 @@ app.setNotFoundHandler((req, reply) => {
 
 /* ---------- The Wisp tunnel ---------- */
 app.server.on('upgrade', (req, socket, head) => {
-  if (req.url && req.url.startsWith('/wisp/')) wisp.routeRequest(req, socket, head);
+  if (req.url && req.url.startsWith('/wisp/')) tunnel.route(req, socket, head);
   else if (dynamoServer && dynamoServer.upgrade(req, socket, head)) { /* Dynamo took it */ }
   else socket.destroy();
 });
