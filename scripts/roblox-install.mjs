@@ -118,20 +118,44 @@ async function describeLayout() {
   say('-----');
 }
 
+/* Does Roblox's newest engine come with the file list the host page needs? If not, go straight to the older one,
+   so we never start a download that would delete a half-finished older install first. */
+async function liveHasFileList() {
+  try {
+    const r = await fetch(HOSTS[0][1]);
+    if (!r.ok) return null;
+    const upload = (await r.json()).clientVersionUpload;
+    if (!/^version-[0-9a-f]{16}$/.test(upload || '')) return null;
+    const m = await fetch(`https://setup.rbxcdn.com/webclient/${upload}-RobloxWebClient/WebClient.metadata.json`);
+    try { await m.body?.cancel(); } catch { /* ignore */ }
+    return { upload, has: m.ok };
+  } catch { return null; }
+}
+const FILE_LIST_MISSING = /WebClient\.metadata\.json: HTTP (403|404)/;
+
 say('3 of 3: downloading Roblox\'s browser engine from Roblox (about 255 MB, a few minutes)...');
 say('You can stop with Ctrl + C and run this again later. It carries on where it stopped.\n');
-let dl = fetchEngine();
-if (!dl.ok && /WebClient\.metadata\.json: HTTP (403|404)/.test(dl.err)) {
-  console.log('');
-  say('Roblox\'s newest engine does not publish the file list the host page needs, so it can\'t be installed as it is.');
-  await describeLayout();
-  say('Trying the older engine version named by the host page (' + FALLBACK + ')...\n');
+const live = await liveHasFileList();
+let older = !!(live && !live.has);
+if (older) say(`Roblox's newest engine (${live.upload}) has no file list the host page can use, so the older engine ${FALLBACK} is used.\n`);
+let dl = fetchEngine(older ? FALLBACK : undefined);
+if (!dl.ok && !older && FILE_LIST_MISSING.test(dl.err)) {
+  say('\nRoblox\'s newest engine has no file list the host page can use. Using the older engine ' + FALLBACK + '...\n');
+  older = true;
   dl = fetchEngine(FALLBACK);
-  if (!dl.ok) die('That did not work either, so Roblox has probably changed how its web player is built. Nothing is wrong with your computer.\n  Copy the report above and send it to whoever is helping you.');
-  say('\nInstalled the older engine version. If the game does not start, Roblox has probably stopped accepting it.');
-} else if (!dl.ok) {
+}
+if (!dl.ok) {
+  if (FILE_LIST_MISSING.test(dl.err)) {
+    console.log('');
+    await describeLayout();
+    die('Roblox has probably changed how its web player is built, so it can\'t be installed. Nothing is wrong with your computer.\n  Copy the report above and send it to whoever is helping you.');
+  }
+  if (/could not reach|UND_ERR|ETIMEDOUT|ECONN|ENOTFOUND|EAI_AGAIN|fetch failed/i.test(dl.err)) {
+    die('The connection dropped before the download finished. This is not a problem with the files. Run  npm run roblox:install  again. Everything already downloaded is kept, so it only fetches what is left.');
+  }
   die('The engine download stopped. The line starting with [webblox] above says why. Run  npm run roblox:install  again and it picks up where it stopped. If it keeps failing, copy that line and send it to whoever is helping you.');
 }
+if (older) say('\nInstalled the older engine version (' + FALLBACK + '). If the game does not start, Roblox has probably stopped accepting it.');
 
 console.log('\n  Done. Roblox is installed.');
 console.log('  Start District again (npm start), then click the Roblox button in the left bar.\n');

@@ -57,27 +57,39 @@ if (process.env.ROBLOX_NET_SHIM === '1' && !globalThis.__robloxNetShim) {
   globalThis.__robloxNetShim = true;
   const real = rawFetch;
   const wait = (n) => new Promise((r) => setTimeout(r, n));
-  globalThis.fetch = async function (input, init = {}) {
-    const url = typeof input === 'string' ? input : (input && input.url) || String(input);
+  const hostOf = (u) => { try { return new URL(u).hostname; } catch { return u; } };
+  async function tryOnce(url, input, init, attempts) {
     let last;
-    for (let attempt = 1; attempt <= 4; attempt++) {
+    for (let attempt = 1; attempt <= attempts; attempt++) {
       const ctl = new AbortController();
       const timer = setTimeout(() => ctl.abort(), 45000);        // only waits for the server to start answering; the body can take as long as it needs
       if (init.signal) { if (init.signal.aborted) ctl.abort(); else init.signal.addEventListener('abort', () => ctl.abort(), { once: true }); }
       try {
-        const res = await real(input, { ...init, signal: ctl.signal });
+        const res = await real(url === input ? input : url, { ...init, signal: ctl.signal });
         clearTimeout(timer);
-        return res;
+        return { res };
       } catch (e) {
         clearTimeout(timer);
         last = e;
         if (init.signal && init.signal.aborted) throw e;
-        if (attempt < 4) await wait(attempt * 1500);
+        if (attempt < attempts) await wait(attempt * 2000);
       }
     }
-    const x = explain(last, url);
-    const err = new Error(`could not reach ${(() => { try { return new URL(url).hostname; } catch { return url; } })()} (${x.code}): ${x.why}`);
-    err.cause = last;
+    return { err: last };
+  }
+  globalThis.fetch = async function (input, init = {}) {
+    const url = typeof input === 'string' ? input : (input && input.url) || String(input);
+    const first = await tryOnce(url, input, init, 6);
+    if (first.res) return first.res;
+    // Roblox serves its settings from two addresses. If the "cdn" one will not answer, ask the other one for the same thing.
+    if (hostOf(url) === 'clientsettingscdn.roblox.com' && typeof input === 'string') {
+      const alt = input.replace('//clientsettingscdn.roblox.com', '//clientsettings.roblox.com');
+      const second = await tryOnce(alt, alt, init, 3);
+      if (second.res) { console.log('[webblox] clientsettingscdn.roblox.com did not answer, used clientsettings.roblox.com instead'); return second.res; }
+    }
+    const x = explain(first.err, url);
+    const err = new Error(`could not reach ${hostOf(url)} (${x.code}): ${x.why}`);
+    err.cause = first.err;
     throw err;
   };
 }
