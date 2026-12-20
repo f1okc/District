@@ -24,6 +24,11 @@ console.log(`  ${fs.existsSync(path.join(root, '.env')) ? 'OK  ' : 'INFO'}   ${f
   console.log(`  ${yl ? 'OK  ' : 'INFO'}   ${yl ? 'youtubei.js found (YouTube Music search, albums and artists are on)' : 'youtubei.js is missing, so the yt-dlp source falls back to Apple Music for search, albums and artists. Run:  npm install'}`);
 }
 say(fs.existsSync(path.join(root, 'public', 'vendor', 'sapphire.js')), 'The browser-extension engine is built', 'Run:  npm install   (or: node scripts/build-sapphire.mjs)');
+if (fs.existsSync(path.join(root, 'public', 'vendor', 'sapphire.js'))) {
+  // District adds fixes to the engine while building it (see scripts/build-sapphire.mjs); a newer engine may not take them
+  const engine = fs.readFileSync(path.join(root, 'public', 'vendor', 'sapphire.js'), 'utf8');
+  say(engine.includes('__districtTaps') && engine.includes('extension extras failed'), 'The extension engine has District\'s fixes (dark-mode extensions and volume boosters)', 'Run:  node scripts/build-sapphire.mjs   (if it prints a Note, the engine was updated and the fix needs a look)');
+}
 
 const free = (port) => new Promise((resolve) => {
   const s = net.createServer().once('error', () => resolve(false)).once('listening', () => s.close(() => resolve(true)));

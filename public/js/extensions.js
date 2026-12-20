@@ -29,6 +29,7 @@ const BX = (() => {
     getAllTabs: () => tabs.map(info),
     getActiveTabId: () => (cur ? cur.id : null),
     getTabWindow: id => winOf(tabOf(id)),
+    getPageMedia: () => [typeof muAudio !== 'undefined' ? muAudio : null, el.ytVideo].filter(Boolean),   // District's own players, for extensions that change a tab's sound
     createTab: (url, o) => {
       url = sapphire.resolveUrl(url);
       if (tabs.length >= CONFIG.maxTabs) return null;

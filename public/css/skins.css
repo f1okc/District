@@ -1,6 +1,16 @@
 /* Browser skins. A skin rewrites how the browser itself is laid out and shaped: where the tabs and shortcuts sit, how big
    the toolbar is, how rounded things are. Colors still come from the theme. Chosen in Settings > Skins (html[data-skin]). */
 
+/* ---------- shape settings for everything inside the pages (Music, YouTube, AI, Games, Settings, Docs...) ----------
+   The page styles round every corner with calc(Npx * var(--rk)) and draw every line with var(--bw), so one setting per skin
+   reshapes all of them at once.  --sk-rk the skin's corner roundness (1 = as designed, 0 = square). It is multiplied by the
+   Corner Style setting (--cr-k) to make --rk (see style.css).   --rc how round circles stay (1 = round)   --bw line weight   --pill how round search bars, chips and capsule buttons are (999px = a full pill) */
+html[data-skin=classic]{--sk-rk:.62}
+html[data-skin=island]{--sk-rk:1.35}
+html[data-skin=dock]{--sk-rk:1.15}
+html[data-skin=retro]{--sk-rk:0;--rc:0;--bw:2px;--pill:0px}
+html[data-skin=focus]{--sk-rk:.4;--pill:12px}
+
 /* ---------- Classic: small tabs that join the toolbar, narrow shortcut rail ---------- */
 html[data-skin=classic]{--strip:#0e0f11}
 html[data-skin=classic] .strip{height:42px;padding:8px 8px 0;background:var(--strip)}
@@ -73,6 +83,10 @@ html[data-skin=retro] .bar{border:2px solid var(--line-2);box-shadow:6px 6px 0 v
 html[data-skin=retro] .btn,html[data-skin=retro] .cta{border:2px solid var(--line-2);box-shadow:3px 3px 0 var(--line)}
 html[data-skin=retro] .btn:active,html[data-skin=retro] .cta:active{box-shadow:none;transform:translate(3px,3px)}
 html[data-skin=retro] .tile{border:2px solid var(--line-2)}
+/* the inside of every page: flat panels, hard shadows on anything that floats */
+html[data-skin=retro] :is(.pop,.menu-pop,.engmenu,.sugg,dialog,.ai-menu,.mu-bar,.toast){box-shadow:5px 5px 0 var(--line)!important}
+html[data-skin=retro] :is(.mu-main,.mu-hero){background-image:none}
+html[data-skin=retro] :is(.mu-cimg,.mu-himg,.yt-th,.gcard){box-shadow:none}
 
 /* ---------- Focus: just the page, a slim bar, no side rail ---------- */
 html[data-skin=focus] .side,html[data-skin=focus] .media,html[data-skin=focus] #fwd,html[data-skin=focus] #pin,html[data-skin=focus] #cloak,html[data-skin=focus] #fs,html[data-skin=focus] .tslot{display:none!important}

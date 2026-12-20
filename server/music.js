@@ -245,7 +245,9 @@ export function registerMusic(app, { env, root }) {
       if (!item && sample && !err) err = oops('preview', 'sc');
     }
     else {
-      item = pickMatch(await attempt(() => search(q, 12, 'yt')) || [], { artist, title, dur }, 'catalog');
+      // YouTube Music's own list (it marks which copy is explicit) first, then yt-dlp's search of the same site
+      item = pickMatch(await ytm.copies(q, 12).catch(() => null) || [], { artist, title, dur }, 'catalog');     // (a problem here is not the answer: yt-dlp is asked next)
+      if (!item) item = pickMatch(await attempt(() => search(q, 12, 'yt')) || [], { artist, title, dur }, 'catalog');
       if (!item) {
         const exact = String(title).replace(/[([][^)\]]*[)\]]/g, ' ').split(/\s[-–—]\s/)[0].replace(/"/g, '').trim() || title;
         const who = String(artist).split(/\s*(?:,|&|\bx\b|\bfeat\.?|\bft\.?|\bwith\b)\s*/i).map((x) => x.trim().replace(/"/g, '')).filter(Boolean).slice(0, 2);

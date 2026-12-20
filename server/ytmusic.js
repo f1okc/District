@@ -13,6 +13,8 @@
   The library is loaded the first time it is needed. If it is not installed (npm install was not run) these routes answer
   "missing" and the Music page quietly uses its backup catalog (iTunes and Deezer) instead. */
 
+import { tidy as oneOfEach } from './music-rules.js';
+
 const YT_ID = /^[A-Za-z0-9_-]{11}$/;
 const ALBUM_ID = /^MPREb_[A-Za-z0-9_-]{4,40}$/;
 const ARTIST_ID = /^UC[A-Za-z0-9_-]{16,40}$/;
@@ -46,6 +48,10 @@ const namesOf = (list) => (Array.isArray(list) ? list : []).map((a) => clean(a &
 const firstId = (list, re) => { for (const a of Array.isArray(list) ? list : []) { const id = a && (a.channel_id || (a.endpoint && a.endpoint.payload && a.endpoint.payload.browseId)); if (id && re.test(id)) return id; } return ''; };
 
 /* ---- turning the library's objects into plain ones ---- */
+/* YouTube Music marks explicit songs with a small "E" badge. A song with a clean copy is listed twice: the original (badge) and the clean one (no badge). */
+const isExplicit = (i) => {
+  try { return !!(i && (i.is_explicit === true || Array.from(i.badges || []).some((b) => b && (/EXPLICIT/i.test(String(b.icon_type || '')) || /explicit/i.test(String(b.label || '')))))); } catch { return false; }
+};
 export function trackOf(i, fb = {}) {
   if (!i) return null;
   const id = String(i.id || '');
@@ -60,7 +66,8 @@ export function trackOf(i, fb = {}) {
     album: clean(i.album && i.album.name, 120) || fb.album || '',
     albumId: (i.album && ALBUM_ID.test(String(i.album.id || '')) ? i.album.id : '') || fb.albumId || '',
     art: pictureOf(i.thumbnails || i.thumbnail) || fb.art || '',
-    dur: Math.round(Number(i.duration && i.duration.seconds) || 0)
+    dur: Math.round(Number(i.duration && i.duration.seconds) || 0),
+    explicit: isExplicit(i)
   };
 }
 export function albumOf(i) {
@@ -137,14 +144,15 @@ export function registerYtMusic(app, { env, limited, fetch: customFetch } = {}) 
 
   /* ---- search ---- */
   const KINDS = { songs: 'song', albums: 'album', artists: 'artist' };
-  async function searchOne(mc, q, kind, limit) {
+  async function searchOne(mc, q, kind, limit, keepCopies = false) {
     const { YTNodes } = await load();
     let s;
     try { s = await mc.search(q, { type: KINDS[kind] }); }
     catch (e) { if (/got Message|did not contain any contents|Could not find target tab|did not have any content/i.test(String(e && e.message))) return []; throw e; }   /* "no results" is an answer, not an error */
     const items = shelves(s.contents, YTNodes.MusicShelf).flatMap((sh) => Array.from(sh.contents || []));
     const conv = kind === 'songs' ? trackOf : kind === 'albums' ? albumOf : artistOf;
-    return uniq(items.filter((x) => x.item_type === KINDS[kind]).map((x) => conv(x)).filter(Boolean), 'id').slice(0, limit);
+    const out = uniq(items.filter((x) => x.item_type === KINDS[kind]).map((x) => conv(x)).filter(Boolean), 'id');
+    return (kind === 'songs' && !keepCopies ? oneOfEach(out, '', 3600) : out).slice(0, limit);     // a song and its clean copy are one entry: the original
   }
 
   function check(req, reply) {
@@ -222,7 +230,7 @@ export function registerYtMusic(app, { env, limited, fetch: customFetch } = {}) 
           if (more.length > songs.length) songs = more;
         } catch { /* the five on the page are fine */ }
         if (!name && !songs.length && !albums.length) throw oops('none');
-        return { id, name, art, about, songs: uniq(songs, 'id').slice(0, 50), albums: uniq(albums, 'id'), singles: uniq(singles, 'id'), related: uniq(related, 'id').slice(0, 12) };
+        return { id, name, art, about, songs: oneOfEach(uniq(songs, 'id'), '', 3600).slice(0, 50), albums: uniq(albums, 'id'), singles: uniq(singles, 'id'), related: uniq(related, 'id').slice(0, 12) };
       });
       reply.header('Cache-Control', 'private, max-age=600'); return v;
     } catch (e) { return fail(reply, e); }
@@ -231,6 +239,8 @@ export function registerYtMusic(app, { env, limited, fetch: customFetch } = {}) 
   return {
     async status() { try { await load(); return true; } catch { return false; } },
     /* for the "Check music" button: one real song search, with the reason when it fails */
-    async songs(q, limit = 3) { return run('check|' + q + '|' + Date.now(), 1000, (mc) => searchOne(mc, q, 'songs', limit)); }
+    async songs(q, limit = 3) { return run('check|' + q + '|' + Date.now(), 1000, (mc) => searchOne(mc, q, 'songs', limit)); },
+    /* every copy of the songs a search finds (the original AND any clean copy, each with its explicit flag), for picking the right one by name */
+    async copies(q, limit = 12) { return run('c|' + limit + '|' + q.toLowerCase(), 600_000, (mc) => searchOne(mc, q, 'songs', limit, true)); }
   };
 }

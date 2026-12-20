@@ -26,13 +26,34 @@ export const NOT_A_SONG = /\b(mix|mixtape|playlist|compilation|full album|non-?s
 const MUSIC_VIDEO = /\b(official (music )?video|music video|video oficial|video clip|official mv|m\/v)\b/i;
 
 /* Copies of a song that are not the song. The second list only counts inside brackets, since "Live Forever" and "Clean" are real titles. */
-const ALTERED = /\b(\d{1,2}d|sped[\s-]?up|speed[\s-]?up|slowed|reverb|nightcore|\d+\s?hz|karaoke|bass[\s-]?boost(ed)?|dance practice|mirrored|isolated vocals|reaction|mashup)\b/gi;
+const ALTERED = /\b(\d{1,2}d|sped[\s-]?up|speed[\s-]?up|slowed|reverb|nightcore|\d+\s?hz|karaoke|bass[\s-]?boost(ed)?|dance practice|mirrored|isolated vocals|reaction|mashup|clean (?:version|edit|radio|lyrics)|radio (?:edit|version)|edited version|censored|tv (?:edit|version)|school (?:version|friendly)|family friendly|kid friendly|bleeped|squeaky clean)\b/gi;
+/* "Song - Clean", "Song | Edited": a clean copy named by an ending instead of a bracket */
+const CLEAN_TAIL = /\s[-–—|/]\s*(clean|edited|censored|radio edit)\s*$/i;
 const ALTERED_IN_BRACKETS = /\b(live|cover|clean|edit|remix|extended|instrumental|loop)\b/gi;
 export function isAlteredCopy(title, query = '') {
   const q = String(query).toLowerCase(), brackets = (String(title).match(/[([][^)\]]*[)\]]/g) || []).join(' ');
   const hits = [...(String(title).match(ALTERED) || []), ...(brackets.match(ALTERED_IN_BRACKETS) || [])];
+  const tail = String(title).match(CLEAN_TAIL);
+  if (tail) hits.push(tail[1]);
   return hits.some((w) => !q.includes(w.toLowerCase()));
 }
+
+/* ---------- clean (radio) versions ----------
+   Streaming sites carry two copies of many songs: the original and a "clean" one with the swearing taken out. They share a title and a length,
+   so a plain "first match" gives the clean one about half the time. District wants the original, so everything below ranks the original first. */
+const CLEAN_COPY = /\b(clean (?:version|edit|radio|lyrics)|radio (?:edit|version)|edited version|censored|tv (?:edit|version)|school (?:version|friendly)|family friendly|kid friendly|bleeped|squeaky clean)\b|[([][^)\]]*\b(clean|edited|edit)\b[^)\]]*[)\]]|\s[-–—|/]\s*(clean|edited|censored|radio edit)\s*$/i;
+const EXPLICIT_TAG = /\b(explicit|uncensored|dirty)\b|[([]\s*e\s*[)\]]|\u{1F174}/iu;
+export const looksClean = (title) => CLEAN_COPY.test(String(title || ''));
+/* true = marked explicit, false = marked clean, undefined = nothing says. A flag from the site (explicit: true/false) beats the words in the title. */
+export function explicitOf(t) {
+  if (!t) return undefined;
+  if (t.explicit === true || t.explicit === false) return t.explicit;
+  const title = String(t.title || '');
+  if (looksClean(title)) return false;
+  if (EXPLICIT_TAG.test(title)) return true;
+  return undefined;
+}
+const originalFirst = (t, wantClean) => { const e = explicitOf(t); return wantClean ? (e === false ? 0 : e === undefined ? 1 : 2) : (e === true ? 0 : e === undefined ? 1 : 2); };
 
 /* Words that mark a different recording of the same song. A title has to carry the same ones as the request. */
 const VERSION_WORDS = /\b(live|remix|rmx|acoustic|instrumental|cover|karaoke|demo|a ?cappella|acapella|sped[\s-]?up|slowed|reverb|nightcore|rework|bootleg|mashup|8d|piano version|stripped|unplugged)\b/gi;
@@ -77,14 +98,18 @@ export function splitUploadTitle(raw, channel = '') {
 /* Drops altered copies and over-long runtimes, and keeps the first of each artist + title, so a song shows once however many uploads of it there are.
    The key ignores which side is which: re-uploads title it "Song - Artist" as often as the other way round. */
 export function tidy(items, query, maxSeconds, keepCopies = false) {   // keepCopies: lists you read show one entry per song; looking a song up wants every upload of it
-  const seen = new Set();
-  return items.filter((t) => {
-    if ((t.dur || 0) > maxSeconds || isAlteredCopy(`${t.artist} ${t.title}`, query)) return false;
+  const at = new Map(), out = [];
+  for (const t of items) {
+    if ((t.dur || 0) > maxSeconds || isAlteredCopy(`${t.artist} ${t.title}`, query)) continue;
     const key = [compact(String(t.artist).split(/,|&/)[0]), compact(t.title)].sort().join('|');
-    if (!keepCopies && seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
+    if (!keepCopies && at.has(key)) {
+      const i = at.get(key);
+      if (originalFirst(t, false) < originalFirst(out[i], false)) out[i] = t;       // the original takes the place of a clean copy that came first
+      continue;
+    }
+    at.set(key, out.length); out.push(t);
+  }
+  return out;
 }
 
 /* Video and SoundCloud results are mixed with mixes, playlists, intros and reuploads. Keep what looks like one song, the artist's own upload first. */
@@ -97,7 +122,7 @@ export function songsFromUploads(items, query, keepCopies = false) {
     if (NOT_A_SONG.test(t.title)) continue;
     const v = splitUploadTitle(t.title, t.artist || '');
     const own = v.fromChannel && (v.named || / - Topic$/.test(t.artist || '') || t.verified);
-    ranked.push([(MUSIC_VIDEO.test(t.title) ? 2 : 0) + (own ? 0 : 1), { ...t, title: v.title, artist: v.artist || t.artist || '' }]);
+    ranked.push([(MUSIC_VIDEO.test(t.title) ? 2 : 0) + (own ? 0 : 1) + (originalFirst(t, false) - 1) * 0.4, { ...t, title: v.title, artist: v.artist || t.artist || '', explicit: explicitOf(t) }]);
   }
   ranked.sort((a, b) => a[0] - b[0]);
   return tidy(ranked.map(([, t]) => t), query, SONG_MAX_S, keepCopies);
@@ -118,14 +143,16 @@ export function pickMatch(items, want, kind = 'catalog') {
     const said = ' ' + norm(`${t.artist} ${t.title}`) + ' ';
     return said.includes(' ' + song + ' ') && names.some((n) => said.includes(' ' + n + ' '));
   };
-  const theirs = items.filter((t) => inWindow(t, RUNTIME_WINDOW_S) && agrees(t));
-  const own = theirs.find((t) => norm(t.title) === exact) || theirs[0];
+  const wantClean = looksClean(want.title);   // only a request that names the clean version gets it
+  const byVersion = (a, b) => originalFirst(a, wantClean) - originalFirst(b, wantClean);
+  const theirs = items.filter((t) => inWindow(t, RUNTIME_WINDOW_S) && agrees(t)).sort(byVersion);
+  const own = theirs.find((t) => norm(t.title) === exact && originalFirst(t, wantClean) === originalFirst(theirs[0], wantClean)) || theirs[0];
   if (own) return own;
   // Same artist, same song, same version, but the saved length is off by more than a re-encode (a different release often differs by ten seconds or so).
   // The length only ranks these, and the bound keeps a loop or an extended cut out.
   if (dur) {
     const bound = Math.max(RUNTIME_WINDOW_S, Math.min(60, dur * 0.2));
-    const near = items.filter((t) => t.dur > 0 && Math.abs(t.dur - dur) <= bound && agrees(t)).sort((a, b) => Math.abs(a.dur - dur) - Math.abs(b.dur - dur));
+    const near = items.filter((t) => t.dur > 0 && Math.abs(t.dur - dur) <= bound && agrees(t)).sort((a, b) => byVersion(a, b) || Math.abs(a.dur - dur) - Math.abs(b.dur - dur));
     if (near[0]) return near[0];
   }
   return null;

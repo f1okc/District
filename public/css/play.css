@@ -2,7 +2,7 @@
 .gm-scroll.pl-on>.gm-inner{display:none}
 .pl{max-width:1520px;margin:0 auto;padding:0 0 60px}
 /* rows inside a mini-game (Pocket Mint's upgrades) */
-.pl-card{display:flex;gap:14px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:inherit;text-align:left;transition:background-color .15s,border-color .15s,transform .12s}
+.pl-card{display:flex;gap:14px;align-items:center;padding:12px;border:var(--bw,1px) solid var(--line);border-radius:calc(18px*var(--rk,1));background:var(--panel);color:inherit;text-align:left;transition:background-color .15s,border-color .15s,transform .12s}
 .pl-card:hover{background:var(--on);border-color:var(--line-2)}
 .pl-card:active{transform:scale(.98)}
 .pl-ct{display:flex;flex-direction:column;min-width:0}
@@ -15,32 +15,32 @@
 .pl-st{color:var(--muted);font-size:.84rem}
 .pl-st b{margin-left:5px;color:var(--text);font-size:1.02rem;font-variant-numeric:tabular-nums}
 .pl-stat{color:var(--muted);font-size:.84rem}
-.pl-root{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:440px;padding:16px;border:1px solid var(--line);border-radius:20px;background:var(--panel);position:relative;outline:0}
+.pl-root{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:440px;padding:16px;border:var(--bw,1px) solid var(--line);border-radius:calc(20px*var(--rk,1));background:var(--panel);position:relative;outline:0}
 .pl-help{margin:12px 4px 0;color:var(--muted);font-size:.84rem;line-height:1.5;text-align:center}
-.pl-cv{width:100%;display:block;border-radius:12px;background:var(--surface);touch-action:none;cursor:crosshair}
+.pl-cv{width:100%;display:block;border-radius:calc(12px*var(--rk,1));background:var(--surface);touch-action:none;cursor:crosshair}
 .pl-row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
 .pl-big{font-size:2.4rem;font-weight:800;letter-spacing:-.02em;text-align:center}
 .pl-mid{font-size:1.15rem;text-align:center;color:var(--muted)}
-.pl-over{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;padding:20px;border-radius:20px;background:color-mix(in srgb,var(--bg) 90%,transparent);z-index:3}
+.pl-over{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;padding:20px;border-radius:calc(20px*var(--rk,1));background:color-mix(in srgb,var(--bg) 90%,transparent);z-index:3}
 .pl-over h2{margin:0;font-size:1.7rem}
 .pl-over p{margin:0;color:var(--muted)}
 .pl-over .cta,.pl-root .cta{justify-self:center}
 .pl-cells{display:grid;gap:6px;width:100%;max-width:460px;margin:0 auto}
-.pl-cell{aspect-ratio:1;display:grid;place-items:center;border:0;border-radius:10px;background:var(--tile);color:var(--text);font-weight:700;font-size:1.2rem;padding:0;transition:background-color .12s,transform .1s}
+.pl-cell{aspect-ratio:1;display:grid;place-items:center;border:0;border-radius:calc(10px*var(--rk,1));background:var(--tile);color:var(--text);font-weight:700;font-size:1.2rem;padding:0;transition:background-color .12s,transform .1s}
 button.pl-cell:hover:not(:disabled){background:var(--on)}
 button.pl-cell:active:not(:disabled){transform:scale(.95)}
-.pl-key{min-width:34px;height:46px;padding:0 6px;border:0;border-radius:8px;background:var(--tile);font-weight:700;font-size:.9rem;text-transform:uppercase}
+.pl-key{min-width:34px;height:46px;padding:0 6px;border:0;border-radius:calc(8px*var(--rk,1));background:var(--tile);font-weight:700;font-size:.9rem;text-transform:uppercase}
 .pl-key:hover{background:var(--on)}
-.pl-pill{padding:5px 12px;border-radius:99px;background:var(--tile);color:var(--muted);font-size:.84rem}
-.pl-input{padding:12px 16px;border:1px solid var(--line-2);border-radius:14px;background:var(--surface);color:var(--text);font-size:1.1rem;text-align:center;outline:0}
+.pl-pill{padding:5px 12px;border-radius:calc(99px*var(--rk,1));background:var(--tile);color:var(--muted);font-size:.84rem}
+.pl-input{padding:12px 16px;border:var(--bw,1px) solid var(--line-2);border-radius:calc(14px*var(--rk,1));background:var(--surface);color:var(--text);font-size:1.1rem;text-align:center;outline:0}
 .pl-input:focus{border-color:var(--acc)}
 @media (max-width:640px){.pl-root{min-height:360px;padding:10px}.pl-big{font-size:1.9rem}}
 
 /* the square button that switches between Web games and District Games */
-.gm-tools .gm-modebtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+.gm-tools .gm-modebtn{width:44px;height:44px;border-radius:calc(12px*var(--rk,1));border:var(--bw,1px) solid var(--line-2);background:var(--surface);color:var(--text)}
 .gm-tools .gm-modebtn:hover{background:var(--hover);border-color:var(--text)}
 .gm-modebtn svg{width:20px;height:20px}
 .hint{position:relative}
-.hint::after{content:attr(data-hint);position:absolute;z-index:60;left:0;top:calc(100% + 8px);width:max-content;max-width:min(250px,72vw);padding:9px 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--text);font-size:.82rem;font-weight:500;line-height:1.4;text-align:left;white-space:normal;box-shadow:0 6px 18px rgba(0,0,0,.28);opacity:0;transform:translateY(-3px);pointer-events:none;transition:opacity .14s,transform .14s}
+.hint::after{content:attr(data-hint);position:absolute;z-index:60;left:0;top:calc(100% + 8px);width:max-content;max-width:min(250px,72vw);padding:9px 12px;border:var(--bw,1px) solid var(--line-2);border-radius:calc(10px*var(--rk,1));background:var(--surface);color:var(--text);font-size:.82rem;font-weight:500;line-height:1.4;text-align:left;white-space:normal;box-shadow:0 6px 18px rgba(0,0,0,.28);opacity:0;transform:translateY(-3px);pointer-events:none;transition:opacity .14s,transform .14s}
 .hint:hover::after,.hint:focus-visible::after{opacity:1;transform:none;transition-delay:.3s}
 .hint:active::after{opacity:0;transition-delay:0s}
