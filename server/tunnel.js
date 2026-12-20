@@ -3,11 +3,12 @@
 
   Scramjet and Ultraviolet send every connection a page makes through this tunnel. It is the wisp-js server, with
   one change: before a connection to a website is opened, the ad blocker is asked, and ad servers get a "blocked" answer
-  instead of a connection. Nothing else about the tunnel is different.
+  instead of a connection. The guard (server/guard.js) turns away connections that do not come from a page on District.
+  Nothing else about the tunnel is different.
 */
 import { WebSocketServer } from 'ws';
 
-export function createTunnel({ wisp, packet, adblock }) {
+export function createTunnel({ wisp, packet, adblock, guard }) {
   const wss = new WebSocketServer({ noServer: true });
   const { stream_types, close_reasons } = packet;
 
@@ -24,6 +25,12 @@ export function createTunnel({ wisp, packet, adblock }) {
 
   /* the same steps as wisp.routeRequest, with the person's ad blocker settings passed along */
   function route(req, socket, head) {
+    if (guard) {
+      if (!guard.originOk(req)) { guard.noteOrigin(); guard.refuse(socket, 403, 'Forbidden'); return; }   // not a page on this site
+      const release = guard.take(req);
+      if (!release) { guard.refuse(socket, 503, 'Busy'); return; }                                         // this address holds too many
+      socket.once('close', release);
+    }
     const opts = { wisp_version: req.headers['sec-websocket-protocol'] && wisp.options.wisp_version === 2 ? 2 : 1 };
     const cid = adblock.cidFor(req);
     wss.handleUpgrade(req, socket, head, async ws => {

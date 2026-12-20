@@ -428,12 +428,15 @@ function DOCS() {
           ['**Page files**', 'That District’s own styles and scripts loaded.'],
           ['**Game library**', 'That the game lists are there.'],
           ['**Proxy engines**', 'That the engine files are available.'],
-          ['**Private tunnel**', 'That the connection that carries proxied traffic opens.'],
+          ['**Private tunnel**', 'That the connection that carries proxied traffic opens. The tunnel is locked to pages from this site (see the note below).'],
           ['**Internet through the tunnel**', 'That a request can reach the web through that tunnel.'],
           ['**Saved settings**', 'That this browser lets District save your settings.'],
           ['Chrome extensions engine, AI servers', 'Optional parts. If one is missing it shows as a warning on the Contact page, without a pop-up.']
         ]),
         docP('If something that matters isn’t working, a pop-up says what it is, what it affects, and that a fix is in progress. **Check again** runs the checks again, and **Close** hides that pop-up for an hour. Smaller warnings, such as an optional extra being unavailable, don’t pop up, but they show on **Contact → Status and team**.'),
+        docH2('Who can use the tunnel'),
+        docP('The tunnel is locked to District itself. When a page opens a connection, the browser says which site it came from, and the server refuses anything that isn’t this site. That keeps other websites from using your server as their own proxy. One network address can also only hold a set number of open connections at once, so one person can’t use them all up.'),
+        docP('It can’t stop a program that isn’t a browser from writing those headers by hand, so if the site is public, keep the link to people you trust. The server owner can change this in the `.env` file with `WISP_ORIGIN_CHECK=0` (turn the check off), `WISP_MAX_PER_IP=800` (the connection cap, 0 for no cap) and `ALLOWED_ORIGINS=other.example` (more sites that may use it).'),
         docCall('note', 'The checks only look at what your browser can see. They can’t tell whether someone is already fixing a problem on the server, so the pop-up’s wording is the same every time. Turn them off with **Server Checks** in Settings → Privacy.')
       ] },
     { id: 'skins', g: 'Customize and privacy', t: 'Skins and light mode', icon: 'i-layout-panel-left',
