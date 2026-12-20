@@ -70,21 +70,68 @@ const HOSTS = [
 ];
 const results = [];
 for (const [name, url] of HOSTS) {
-  const r = await probe(url);
+  const r = process.env.ROBLOX_SKIP_NET_CHECK === '1' ? { ok: true } : await probe(url);
   results.push(r);
   say((r.ok ? '  OK    ' : '  FAIL  ') + name + (r.ok ? '' : '  ->  ' + r.why + ' (' + r.code + ')'));
 }
-const failed = results.filter(r => !r.ok);
+const failed = process.env.ROBLOX_SKIP_NET_CHECK === '1' ? [] : results.filter(r => !r.ok);   // the skip is for testing only
 if (failed.length) {
   const kind = failed[0].fix;
   die(['This computer cannot reach Roblox right now, so there is nothing to download yet.', '', ...(ADVICE[kind] || ADVICE.other), '', 'When it can, run  npm run roblox:install  again.'].join('\n  '));
 }
 
 /* ---- step 3: Roblox's engine ---- */
+const NET = pathToFileURL(path.join(ROOT, 'scripts', 'roblox-net.mjs')).href;
+const ENGINE = path.join(APP, 'vendor', 'webblox', 'engine');
+// The engine version named as the example in the host page's own README. Used only if Roblox's newest one can't be installed.
+const FALLBACK = 'version-f807b21caba84809';
+
+/* Runs the host project's download script (optionally for one exact engine version). Its error lines are kept so we can react to them. */
+function fetchEngine(version) {
+  const r = spawnSync(process.execPath, ['--import', NET, path.join(APP, 'scripts', 'fetch-webblox.mjs'), ...(version ? [version] : [])],
+    { cwd: APP, stdio: ['inherit', 'inherit', 'pipe'], encoding: 'utf8', maxBuffer: 1 << 26 });
+  const err = r.stderr || '';
+  const lines = err.split('\n').filter(Boolean);
+  for (const l of lines.slice(0, 12)) console.error(l);
+  if (lines.length > 12) console.error(`[webblox] ...and ${lines.length - 12} more lines`);
+  return { ok: r.status === 0, err };
+}
+
+/* What does Roblox's current player actually ask for, and which of those files exist? Printed so it can be copied into a message. */
+async function describeLayout() {
+  let base = '';
+  try { base = JSON.parse(fs.readFileSync(path.join(ENGINE, 'version.json'), 'utf8')).source || ''; } catch { /* none */ }
+  say('Report for whoever is helping you (copy everything between the lines):');
+  say('-----');
+  say('engine folder: ' + (base || '(unknown)'));
+  let js = '';
+  try { js = fs.readFileSync(path.join(ENGINE, 'WasmPlayer.js'), 'utf8').slice(0, 6e6); } catch { /* not downloaded */ }
+  if (!base || !js) { say('WasmPlayer.js was not downloaded, nothing more to report.'); say('-----'); return; }
+  for (const m of [...js.matchAll(/.{0,70}metadata.{0,70}/gi)].slice(0, 4)) say('player says: ' + m[0].replace(/\s+/g, ' ').trim());
+  const named = [...new Set([...js.matchAll(/["'`]([A-Za-z0-9_\-./]{2,60}\.(?:json|data|wasm|js|mjs|mem|bin|pck|zip|txt))["'`]/g)].map(m => m[1]))]
+    .filter(n => !/^https?:|\.\./.test(n)).slice(0, 24);
+  const names = [...new Set(['WasmPlayer.js', 'WebClient.js', 'WebClient.wasm', 'WebClient.data', 'WebClient.metadata.json', 'audio-processor-fast.js', ...named].map(n => n.replace(/^\//, '')))];
+  for (const n of names) {
+    const r = await probe(`${base}/${n}`, 20000);
+    say(`${r.ok ? String(r.status).padEnd(5) : 'ERR  '} ${n}`);
+  }
+  say('-----');
+}
+
 say('3 of 3: downloading Roblox\'s browser engine from Roblox (about 255 MB, a few minutes)...');
 say('You can stop with Ctrl + C and run this again later. It carries on where it stopped.\n');
-const dl = run(process.execPath, ['--import', pathToFileURL(path.join(ROOT, 'scripts', 'roblox-net.mjs')).href, path.join(APP, 'scripts', 'fetch-webblox.mjs')], { cwd: APP });
-if (dl.status !== 0) die('The engine download stopped. The line starting with [webblox] above says why. Run  npm run roblox:install  again and it picks up where it stopped. If it keeps failing, copy that line and send it to whoever is helping you.');
+let dl = fetchEngine();
+if (!dl.ok && /WebClient\.metadata\.json: HTTP (403|404)/.test(dl.err)) {
+  console.log('');
+  say('Roblox\'s newest engine does not publish the file list the host page needs, so it can\'t be installed as it is.');
+  await describeLayout();
+  say('Trying the older engine version named by the host page (' + FALLBACK + ')...\n');
+  dl = fetchEngine(FALLBACK);
+  if (!dl.ok) die('That did not work either, so Roblox has probably changed how its web player is built. Nothing is wrong with your computer.\n  Copy the report above and send it to whoever is helping you.');
+  say('\nInstalled the older engine version. If the game does not start, Roblox has probably stopped accepting it.');
+} else if (!dl.ok) {
+  die('The engine download stopped. The line starting with [webblox] above says why. Run  npm run roblox:install  again and it picks up where it stopped. If it keeps failing, copy that line and send it to whoever is helping you.');
+}
 
 console.log('\n  Done. Roblox is installed.');
 console.log('  Start District again (npm start), then click the Roblox button in the left bar.\n');
