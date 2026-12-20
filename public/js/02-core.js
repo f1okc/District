@@ -191,7 +191,7 @@ function render() {
   omniShow(e, internal);
   el.back.disabled = cur.i === 0; el.fwd.disabled = cur.i >= cur.entries.length - 1;
   el.reload.disabled = start || internal;
-  el.sideHome.setAttribute('aria-current', start ? 'page' : 'false'); el.sideRoblox.setAttribute('aria-current', visUrl('district:roblox') ? 'page' : 'false'); paintSideCurrent();
+  el.sideHome.setAttribute('aria-current', start ? 'page' : 'false'); paintSideCurrent();
   refreshTitle();
   paintEngine(); syncStar();
   if (!el.findbar.hidden) fbRun();

@@ -24,14 +24,6 @@ console.log(`  ${fs.existsSync(path.join(root, '.env')) ? 'OK  ' : 'INFO'}   ${f
   console.log(`  ${yl ? 'OK  ' : 'INFO'}   ${yl ? 'youtubei.js found (YouTube Music search, albums and artists are on)' : 'youtubei.js is missing, so the yt-dlp source falls back to Apple Music for search, albums and artists. Run:  npm install'}`);
 }
 say(fs.existsSync(path.join(root, 'node_modules', 'dynamo-proxy', 'package.json')), 'The Dynamo proxy engine is installed', 'Run:  npm install');
-{
-  // Roblox is optional: its game files (about 255 MB) come from Roblox with one command
-  const dir = path.join(root, 'data', 'roblox', 'app');
-  let done = false;
-  try { done = JSON.parse(fs.readFileSync(path.join(dir, 'vendor', 'webblox', 'engine', 'version.json'), 'utf8')).complete === true && fs.existsSync(path.join(dir, 'webblox', 'host.js')); } catch { /* not installed */ }
-  const tunnel = fs.existsSync(path.join(root, 'node_modules', '@mercuryworkshop', 'epoxy-transport', 'dist', 'index.mjs'));
-  console.log(`  ${done && tunnel ? 'OK  ' : 'INFO'}   ${done && tunnel ? 'Roblox is installed' : 'Roblox is not set up, so its button shows setup steps. To turn it on run:  npm run roblox:install'}`);
-}
 say(fs.existsSync(path.join(root, 'public', 'vendor', 'sapphire.js')), 'The browser-extension engine is built', 'Run:  npm install   (or: node scripts/build-sapphire.mjs)');
 if (fs.existsSync(path.join(root, 'public', 'vendor', 'sapphire.js'))) {
   // District adds fixes to the engine while building it (see scripts/build-sapphire.mjs); a newer engine may not take them

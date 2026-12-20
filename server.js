@@ -43,10 +43,6 @@ if (flag(process.env.WISP_ALLOW_PRIVATE, false)) {
   wisp.options.allow_private_ips = true;
 }
 
-/* ---------- Roblox (the /blox/ page and its status) ---------- */
-const { createRoblox } = await import('./server/roblox.js');
-const roblox = createRoblox({ root: ROOT, epoxy: NM('@mercuryworkshop', 'epoxy-transport', 'dist', 'index.mjs') });
-
 /* ---------- Where the proxy files live ---------- */
 const pathOf = (pkg, key) => require(pkg)[key];
 const SCRAMJET_DIR = pathOf('@mercuryworkshop/scramjet/path', 'scramjetPath');
@@ -72,15 +68,6 @@ try {
   const { dynamo } = await import('dynamo-proxy');
   dynamoServer = dynamo({ base: '/dynamo/', allowPrivate: flag(process.env.WISP_ALLOW_PRIVATE, false) });
 } catch (e) { console.warn('  The Dynamo proxy engine is off: ' + e.message); }
-/* Roblox's browser client needs its own headers on every file and writes its own answers, so it is answered here, before anything else. */
-app.addHook('onRequest', (req, reply, done) => {
-  const u = req.raw.url;
-  if (!(u === '/blox' || u.startsWith('/blox/') || u.startsWith('/blox?'))) return done();
-  reply.hijack();
-  try { if (!roblox.handle(req.raw, reply.raw)) { reply.raw.writeHead(404, { 'content-type': 'text/plain' }); reply.raw.end('Not found'); } }
-  catch { if (!reply.raw.headersSent) reply.raw.writeHead(500); reply.raw.end(); }
-  done();
-});
 if (dynamoServer) {
   app.addHook('onRequest', (req, reply, done) => {
     if (!req.raw.url.startsWith('/dynamo/')) return done();
@@ -120,8 +107,6 @@ app.get('/api/status', async () => ({
   ai: { groq: !!env('GROQ_API_KEY'), gemini: !!env('GEMINI_API_KEY'), openrouter: !!env('OPENROUTER_API_KEY') },
   music: await music.status()
 }));
-
-app.get('/api/roblox/status', async (req, reply) => { reply.header('cache-control', 'no-store'); return { ok: true, ...roblox.status() }; });
 
 const { registerAI } = await import('./server/ai.js');
 registerAI(app, { env });

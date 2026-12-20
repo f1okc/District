@@ -64,7 +64,6 @@ html[data-skin=dock] .body{flex-direction:column-reverse}
 html[data-skin=dock] .side{width:auto;height:64px;align-self:center;flex-direction:row;gap:4px;padding:0 12px;margin:2px 0 10px;border:1px solid var(--line);border-radius:22px}
 html[data-skin=dock] #side-list{flex:0 1 auto;flex-direction:row;width:auto;min-width:0;padding:0 4px;overflow-x:auto;overflow-y:hidden}
 html[data-skin=dock] .side-bottom{flex-direction:row;width:auto;padding:0 0 0 8px;border-top:0;border-left:1px solid var(--line)}
-html[data-skin=dock] .side-sec{flex-direction:row;width:auto;padding:0 8px 0 0;border-bottom:0;border-right:1px solid var(--line)}
 html[data-skin=dock] .sc{width:46px;height:46px}
 
 /* ---------- Retro: square corners, heavy lines, a typewriter font ---------- */

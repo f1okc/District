@@ -89,7 +89,6 @@ function DOCS() {
           ['youtube', 's-youtube', 'YouTube', 'Trending, categories, search and a watch page.'],
           ['ai', 's-ai', 'AI', 'A chat assistant with modes, files, pictures and voice input.'],
           ['playables', 'i-gamepad-2', 'District Games', 'Thirty-three mini-games that run inside District.'],
-          ['roblox', 'i-blocks', 'Roblox', 'Roblox’s own browser version, opened in its own tab.'],
           ['privacy', 's-shield', 'Privacy and cloaking', 'Incognito, tab disguises, the panic key and the proxy.']
         ]),
         docH2('Look something up'),
@@ -343,19 +342,6 @@ function DOCS() {
         docP('The built-in sounds are loaded from the **digitalcolony/soundboard-pwa** project on GitHub (its code is MIT licensed). That collection has a lot of explicit and offensive clips, so District only lists a small hand-picked set, chosen by title. If a clip is not okay, use the **tell us** link at the bottom of the page.'),
         docCall('note', 'If a sound will not play, check your connection and tap the pad again. A pad with a red outline could not be loaded.')
       ] },
-    { id: 'roblox', g: 'Apps', t: 'Roblox', icon: 'i-blocks',
-      lede: 'Roblox’s own browser version, opened in a tab of its own.',
-      body: () => [
-        docH2('Setting it up'),
-        docP('The **Roblox** button sits in its own section above **About** in the left bar (`district://roblox`). Roblox’s game files are about 255 MB, so they are not part of District. They download straight from Roblox once, with one command on the computer that runs District:'),
-        docP('`cd ~/District && npm run roblox:install`'),
-        docP('Stop District first (**Ctrl + C**), run the command, wait for **Done**, then start District again with `npm start`. The page shows **Roblox is ready** when it worked. If you cancel the download, run the command again and it carries on where it stopped.'),
-        docH2('Playing'),
-        docP('Paste a game link (like `roblox.com/games/920587237/…`) or just the number, then press **Play in a new tab**. **Open the Roblox launcher** opens Roblox’s own menu instead. The game always opens in a tab of its own, because Roblox needs a page with extra security settings that a frame can’t have. Close that tab to leave the game.'),
-        docH2('Signing in'),
-        docUL(['Open `roblox.com` in a District tab (Scramjet works best), choose **Email me a One Time Code**, sign in, then press **Sign in** on the Roblox tab.', 'Or paste your `.ROBLOSECURITY` cookie into the box on the Roblox tab. It stays in this browser and is only sent to Roblox. Never paste it anywhere else, and never give it to anyone.']),
-        docCall('note', 'This is not an official Roblox app. Roblox could warn or limit an account that uses it, and it needs a fairly fast computer. Close your other tabs first.')
-      ] },
     { id: 'settings', g: 'Customize and privacy', t: 'Settings', icon: 's-gear',
       lede: 'Where you change how District looks and behaves.',
       body: () => [
@@ -524,7 +510,6 @@ function DOCS() {
           [docAddr('district://docs'), 'These docs'],
           [docAddr('district://contact'), 'Contact'],
           [docAddr('district://soundboard'), 'Soundboard'],
-          [docAddr('district://roblox'), 'Roblox'],
           [docAddr('district://extensions'), 'Extensions'],
           [docAddr('district://donations'), 'Donations (coming soon)']
         ])

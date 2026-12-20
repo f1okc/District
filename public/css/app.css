@@ -699,27 +699,3 @@ button.xp-main:disabled{cursor:default}
 .pp-m small{color:var(--muted);font-size:.72rem;flex:none}
 .pp-m svg{width:16px;height:16px;flex:none;opacity:0}
 .pp-m[aria-checked=true] svg{opacity:1;color:var(--acc)}
-
-/* Roblox page (js/27-roblox.js) */
-.rb{max-width:760px;margin:0 auto;padding:0 18px 36px}
-.rb .sp-head{margin-left:0;margin-right:0}
-.rb .card{margin-top:16px}
-.rb .btn,.rb .cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none}
-.rb .btn svg,.rb .cta svg{width:18px;height:18px;flex:none}
-.rb .card .cta{width:auto;height:44px}
-.rb .btn:disabled,.rb .cta:disabled{opacity:.45;cursor:not-allowed}
-.rb-form .txt{width:100%}
-.rb-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-.rb-off .txt:disabled{opacity:.55}
-.rb-slot{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
-.rb-code{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;padding:10px 12px;border:var(--bw,1px) solid var(--line);border-radius:calc(12px*var(--rk,1));background:var(--panel)}
-.rb-code code{flex:1;min-width:0;overflow-wrap:anywhere;font:.84rem ui-monospace,Menlo,Consolas,monospace;color:var(--text)}
-.rb-copy{padding:6px 12px}
-.rb-steps{margin:0;padding-left:22px;display:grid;gap:10px;color:var(--muted);font-size:.92rem;line-height:1.5}
-.rb-steps .rb-code{margin-top:8px}
-.rb-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:16px}
-.rb-list li{display:flex;gap:14px;align-items:flex-start}
-.rb-list b{display:block;font-size:.95rem;margin-bottom:2px}
-.rb-list li span:not(.rb-ic){color:var(--muted);font-size:.88rem;line-height:1.5}
-.rb-ic{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:calc(10px*var(--rk,1));background:var(--on)}
-.rb-ic svg{width:18px;height:18px}

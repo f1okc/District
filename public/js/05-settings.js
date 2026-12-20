@@ -6,7 +6,7 @@ const SOON = {
   donations: ['Donations', 'i-hand-coins', 'Ways to support District will be listed here. This page isn’t open yet.']
 };
 /* pages District builds itself in JavaScript (see 13-extensions-page.js and 19-soundboard.js) */
-const APP = { extensions: ['Extensions', 'i-puzzle'], soundboard: ['Soundboard', 'i-audio-lines'], roblox: ['Roblox', 'i-blocks'] };
+const APP = { extensions: ['Extensions', 'i-puzzle'], soundboard: ['Soundboard', 'i-audio-lines'] };
 const APP_PAGES = {};
 const QUICK_META = { extensions: 'Extensions', soundboard: 'Soundboard', donations: 'Donations', contact: 'Contact', docs: 'Docs' };
 const DOCS_URL = 'district:docs', CONTACT_URL = 'district:contact';
@@ -485,7 +485,6 @@ const CREDITS = [
     ['Dynamo', 'The third proxy engine, a tiny service-worker proxy from x8rr.', ['MIT'], 'b-github'],
     ['Wisp, libcurl.js and bare-mux', 'The tunnel that carries proxied traffic from the District server to the sites.', ['Open source'], 'b-github'],
     ['Sapphire', 'Runs Chrome extensions inside proxied pages, by x8rr. Installed from npm. It has no license file yet.', ['No license'], 'b-github'],
-    ['Roblox page', 'Opens Roblox’s own browser version, using the host page from x8rr’s webblox-built and the epoxy tunnel client. Roblox’s game files download from Roblox and are not part of District.', ['AGPL-3.0 (tunnel)', 'Not included'], 'b-github'],
     ['Fastify', 'The small web server that runs District.', ['MIT'], 'b-github']
   ] },
   { t: 'Games', i: 'i-gamepad-2', c: [
