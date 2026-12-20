@@ -275,6 +275,7 @@ Scramjet, Ultraviolet and Dynamo work this way.
 | It says the proxy "needs the District server" | You opened the page without the server. Start it with `npm start` and open `http://localhost:3000`. |
 | Dynamo breaks on a site | Dynamo is new and in alpha. Switch to Scramjet in Settings → Privacy → Proxy Engine. |
 | The Roblox page says it is not set up | Stop District (Ctrl + C), run `cd ~/District && npm run roblox:install`, wait for "Done", then `npm start`. The download is about 255 MB and picks up where it stopped if you cancel. |
+| `roblox:install` says "This computer cannot reach Roblox right now" | The lines under "checking" name which Roblox address failed and why. It is usually a school or work filter. Run the command once on another network (home Wi-Fi or a phone hotspot). The files stay on the computer afterwards. Games also need the computer that runs District to reach Roblox. |
 | Roblox opens but shows a sign-in box | Open roblox.com in a District tab, choose "Email me a One Time Code", sign in, then press **Sign in** on the Roblox tab. |
 | Ultraviolet is slow or breaks on a site | Its makers have retired it. Use Scramjet. If a page fails in Ultraviolet, the error screen has a **Try Scramjet** button. |
 | A Scratch Views game won't download | The game files are big. Check the server is running and try again. District tries three CDNs in turn. If your network blocks all of them, the game can't load. |
