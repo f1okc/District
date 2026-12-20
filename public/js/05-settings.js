@@ -6,7 +6,7 @@ const SOON = {
   donations: ['Donations', 'i-hand-coins', 'Ways to support District will be listed here. This page isn’t open yet.']
 };
 /* pages District builds itself in JavaScript (see 13-extensions-page.js and 19-soundboard.js) */
-const APP = { extensions: ['Extensions', 'i-puzzle'], soundboard: ['Soundboard', 'i-audio-lines'] };
+const APP = { extensions: ['Extensions', 'i-puzzle'], soundboard: ['Soundboard', 'i-audio-lines'], roblox: ['Roblox', 'i-blocks'] };
 const APP_PAGES = {};
 const QUICK_META = { extensions: 'Extensions', soundboard: 'Soundboard', donations: 'Donations', contact: 'Contact', docs: 'Docs' };
 const DOCS_URL = 'district:docs', CONTACT_URL = 'district:contact';
@@ -78,7 +78,7 @@ const SCHEMA = {
     { k: 'panicUrl', t: 'Safe Page', d: 'Where the panic key sends you.', type: 'text', ph: SAFE_URL },
     { k: 'serverChecks', t: 'Server Checks', d: 'When District opens, it checks in the background that everything it needs has loaded. If something is wrong, a pop-up tells you what and says a fix is in progress. See the results on the Contact page.', type: 'toggle' },
     { k: 'proxyOn', t: 'Use Proxy for Sites', d: 'Sites you open or type in, and Google and Bing results, load through the proxy so more of them can show inside District. Turn this off only if you want pages to load directly.', type: 'toggle' },
-    { k: 'proxyEngine', t: 'Proxy Engine', d: 'Which proxy opens sites, search results and links. Automatic uses Scramjet, which is the best on modern sites. Ultraviolet is older and its makers have retired it, so some big sites load slowly or break there. If a site won’t load, try the other engine.', type: 'select', o: [['auto', 'Automatic'], ['scramjet', 'Scramjet'], ['ultraviolet', 'Ultraviolet (older)']] },
+    { k: 'proxyEngine', t: 'Proxy Engine', d: 'Which proxy opens sites, search results and links. Automatic uses Scramjet, which is the best on modern sites. Ultraviolet is older and its makers have retired it, so some big sites load slowly or break there. Dynamo is brand new, tiny and fast, but it is still in alpha, and browser extensions only work on Scramjet pages. If a site won’t load, try another engine.', type: 'select', o: [['auto', 'Automatic'], ['scramjet', 'Scramjet'], ['ultraviolet', 'Ultraviolet (older)'], ['dynamo', 'Dynamo (new, alpha)']] },
     { k: 'closePrev', t: 'Close Prevention', d: 'Ask “Are you sure you would like to close this tab?” before this District tab is closed or reloaded. Your browser decides the exact wording of its prompt.', type: 'toggle' },
     { k: 'cloakOn', t: 'Text Cloaking', d: 'Swaps letters on District’s own screens for look-alike Unicode characters. The slider sets how many letters change, from some to all. It can’t reach inside websites that load in frames.', type: 'cloak' },
     { k: 'cloakMethod', t: 'Cloak Method', d: 'The window type used by the cloak button and the startup cloak setting.', type: 'select', o: [['blank', 'about:blank'], ['blob', 'Blob URL']] }
@@ -482,8 +482,10 @@ const CREDITS = [
     ['Google and Bing', 'Search results, suggestions and logos belong to Google and Microsoft. Results open through the proxy.', ['Proxied'], 'b-google'],
     ['Scramjet', 'The main proxy engine that opens sites inside District, from Mercury Workshop.', ['AGPL-3.0'], 'b-github'],
     ['Ultraviolet', 'The second proxy engine, from Titanium Network.', ['AGPL-3.0'], 'b-github'],
+    ['Dynamo', 'The third proxy engine, a tiny service-worker proxy from x8rr.', ['MIT'], 'b-github'],
     ['Wisp, libcurl.js and bare-mux', 'The tunnel that carries proxied traffic from the District server to the sites.', ['Open source'], 'b-github'],
     ['Sapphire', 'Runs Chrome extensions inside proxied pages, by x8rr. Installed from npm. It has no license file yet.', ['No license'], 'b-github'],
+    ['Roblox page', 'Opens Roblox’s own browser version, using the host page from x8rr’s webblox-built and the epoxy tunnel client. Roblox’s game files download from Roblox and are not part of District.', ['AGPL-3.0 (tunnel)', 'Not included'], 'b-github'],
     ['Fastify', 'The small web server that runs District.', ['MIT'], 'b-github']
   ] },
   { t: 'Games', i: 'i-gamepad-2', c: [

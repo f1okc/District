@@ -12,7 +12,8 @@
     "music:test": "node scripts/music-test.mjs",
     "music:install": "node scripts/get-ytdlp.mjs",
     "games:scratch": "node scripts/scratch-index.mjs",
-    "postinstall": "node scripts/build-sapphire.mjs && node scripts/get-ytdlp.mjs --if-missing --soft"
+    "postinstall": "node scripts/build-sapphire.mjs && node scripts/get-ytdlp.mjs --if-missing --soft",
+    "roblox:install": "node scripts/roblox-install.mjs"
   },
   "engines": {
     "node": ">=20"
@@ -21,6 +22,7 @@
     "@fastify/compress": "^9.4.2",
     "@fastify/static": "^11.0.0",
     "@mercuryworkshop/bare-mux": "^2.1.9",
+    "@mercuryworkshop/epoxy-transport": "3.0.2",
     "@mercuryworkshop/libcurl-transport": "^2.0.6",
     "@mercuryworkshop/scramjet": "^2.1.0",
     "@mercuryworkshop/scramjet-controller": "^0.1.0",
@@ -28,6 +30,7 @@
     "@titaniumnetwork-dev/ultraviolet": "^3.2.10",
     "@x8r/sapphire": "^0.1.4",
     "dotenv": "^17.0.0",
+    "dynamo-proxy": "^0.1.0",
     "esbuild": "^0.28.2",
     "fastify": "^5.0.0",
     "libcurl-transport-bare": "npm:@mercuryworkshop/libcurl-transport@^1.5.2",

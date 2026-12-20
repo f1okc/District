@@ -2,6 +2,7 @@
   Proxy engines for District.
     scramjet     the newest engine, best on modern sites (needs the District server)
     ultraviolet  the older, widely used engine (needs the District server)
+    dynamo       the newest and smallest engine, alpha quality (needs the District server)
 
   Everything here loads on first use, so a visitor who never opens a proxied site downloads none of it.
 
@@ -32,7 +33,7 @@ const DP = (() => {
     .then(r => (r.ok ? r.json() : null)).then(j => (status = j && j.ok ? j : { ok: false })).catch(() => (status = { ok: false })));
 
   const needServer = () => new Error('This needs the District server. Start it with npm start and open the address it prints (see GUIDE.md).');
-  const pick = pref => (pref === 'ultraviolet' ? 'ultraviolet' : 'scramjet');   // anything else (including a saved 'rammerhead') means Scramjet
+  const pick = pref => (pref === 'ultraviolet' || pref === 'dynamo' ? pref : 'scramjet');   // anything else (including a saved 'rammerhead') means Scramjet
 
   /* The tunnel both Scramjet and Ultraviolet use. */
   const tunnel = once(async () => {
@@ -47,7 +48,7 @@ const DP = (() => {
      tame() runs inside a proxied page and changes that:
        - a link or form that wants a new window opens in the same tab instead
        - Ctrl/Cmd/middle-click, and window.open() from the page's own scripts, open a new District tab
-     The Scramjet and Ultraviolet pages live on District's own address, so District can reach into them. */
+     The Scramjet, Ultraviolet and Dynamo pages live on District's own address, so District can reach into them. */
   let openHandler = null;   // set by District: (url) => open it in a new District tab
   const wantsNewWindow = (el, doc) => {
     let t = (el.getAttribute('target') || '').toLowerCase();
@@ -137,6 +138,25 @@ const DP = (() => {
     f.src = __uv$config.prefix + __uv$config.encodeUrl(url);
   }
 
+  /* Dynamo. Its service worker only controls /dynamo/~/..., and its server half (hooked into server.js) does the fetching,
+     so it needs no Wisp tunnel. Page links keep their real shape: /dynamo/~/https:example.com/path */
+  let dyHost = null;
+  const dynamoInit = once(async () => {
+    needSW();
+    await addScript('/dynamo/host.js');
+    dyHost = new Dynamo({ base: '/dynamo/', codec: 'plain' });
+    await within(dyHost.ready, 15000, 'The Dynamo service worker did not start.');
+    return dyHost;
+  });
+  async function dynamoLoad(f, url) {
+    const dy = await dynamoInit(); f.removeAttribute('sandbox'); f._dy = dy;
+    if (!f._dyTame) {
+      f._dyTame = true;
+      f.addEventListener('load', () => { try { tame(f.contentWindow, h => { try { return dy.decode(h) || h; } catch { return h; } }); } catch { /* cross-origin or gone */ } });
+    }
+    f.src = dy.encode(url);
+  }
+
   /* District's own traffic. A hidden Scramjet frame gives every address a proxied twin that anything on the page can use:
      fetch(), <img>, <audio> and <video> (range requests work, so seeking does too). */
   let svc = null;
@@ -166,19 +186,22 @@ const DP = (() => {
     svcInit().then(() => { if (node._dpTok === tok) node.src = twin(u); }).catch(() => { if (node._dpTok === tok) node.dispatchEvent(new Event('error')); });
   }
 
-  /* Opens `url` in iframe `f` using the engine named by `pref` ('auto', 'scramjet' or 'ultraviolet'). */
+  /* Opens `url` in iframe `f` using the engine named by `pref` ('auto', 'scramjet', 'ultraviolet' or 'dynamo'). */
   async function load(f, pref, url) {
     await detect();
     const eng = /\.sapphire-extension\.invalid(\/|$)/.test(url.split('/')[2] || '') ? 'scramjet' : pick(pref);   // extension pages only work on Scramjet
     if (!status.ok) throw needServer();
     if (eng === 'scramjet') await scramjetLoad(f, url);
     else if (eng === 'ultraviolet') await uvLoad(f, url);
-    else throw new Error('Unknown proxy: ' + eng);
+    else if (eng === 'dynamo') {
+      if (!status.engines || !status.engines.dynamo) throw new Error('Dynamo is not installed on this server. Run npm install, restart District, or pick another Proxy Engine.');
+      await dynamoLoad(f, url);
+    } else throw new Error('Unknown proxy: ' + eng);
     return eng;
   }
 
   /* Gets an engine ready in the background so the first page opens faster. Never throws. */
-  const warm = pref => detect().then(() => { if (!status.ok) return; const e = pick(pref); if (e === 'scramjet') return scramjetInit(); if (e === 'ultraviolet') return uvInit(); }).catch(() => {});
+  const warm = pref => detect().then(() => { if (!status.ok) return; const e = pick(pref); if (e === 'scramjet') return scramjetInit(); if (e === 'ultraviolet') return uvInit(); if (e === 'dynamo' && status.engines && status.engines.dynamo) return dynamoInit(); }).catch(() => {});
 
   return { detect, load, pick, warm, onOpen: fn => { openHandler = fn; }, fetch: pfetch, url: purl, src: psrc, ready: svcInit, external, sjPlugins, scramjet: scramjetInit, script: addScript, get status() { return status; }, get controller() { return controller; }, wispUrl };
 })();

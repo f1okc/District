@@ -1,7 +1,7 @@
 /*
   Site add-ons: small scripts (JS) and styles (CSS) that run inside the websites you open through District.
 
-  They work on pages opened with Scramjet or Ultraviolet, because those pages live on the same address as District,
+  They work on pages opened with Scramjet, Ultraviolet or Dynamo, because those pages live on the same address as District,
   so District is allowed to reach inside them. They can't reach pages opened any other way.
 
   A script can be a normal userscript (the kind with a "// ==UserScript==" header). The header lines @name, @match,
@@ -41,12 +41,13 @@ function addonRealUrl(f) {
   try {
     const loc = f.contentWindow.location;
     if (f._sj) { const pre = f._sj.prefix; if (loc.pathname.startsWith(pre)) return decodeURIComponent(loc.pathname.slice(pre.length)) + loc.search + loc.hash; }
+    if (f._dy) { const u = f._dy.decode(loc.href); if (u) return u; }
     if (typeof __uv$config !== 'undefined' && loc.pathname.startsWith(__uv$config.prefix)) return __uv$config.decodeUrl(loc.pathname.slice(__uv$config.prefix.length) + loc.search + loc.hash);
   } catch { /* a frame we can't see into, or still loading */ }
   return '';
 }
 
-const addonWrap = a => '(function(){try{\n'
+const addonWrap = a => '(function(){var __go=function(){try{\n'
   + 'var unsafeWindow=window,GM_info={script:{name:' + JSON.stringify(a.name) + '}},__p="district.gm.' + a.id + '.";\n'
   + 'function GM_getValue(k,d){try{var v=localStorage.getItem(__p+k);return v===null?d:JSON.parse(v)}catch(e){return d}}\n'
   + 'function GM_setValue(k,v){try{localStorage.setItem(__p+k,JSON.stringify(v))}catch(e){}}\n'
@@ -55,7 +56,9 @@ const addonWrap = a => '(function(){try{\n'
   + 'function GM_addStyle(c){var s=document.createElement("style");s.textContent=c;(document.head||document.documentElement).appendChild(s);return s}\n'
   + 'function GM_setClipboard(t){try{navigator.clipboard.writeText(String(t))}catch(e){}}\n'
   + 'function GM_openInTab(u){return window.open(u,"_blank")}\n'
-  + a.code + '\n}catch(e){console.error("District add-on ' + a.name.replace(/[\\"'\r\n]/g, ' ') + ':",e)}})();';
+  + a.code + '\n}catch(e){console.error("District add-on ' + a.name.replace(/[\\"'\r\n]/g, ' ') + ':",e)}};'
+  // Proxy engines can run this a moment before the page has a <body>. Wait for it, so scripts that touch the page don't fail.
+  + 'if(document.body||document.readyState==="complete")__go();else document.addEventListener("DOMContentLoaded",__go,{once:true});})();';
 
 function addonsApply(f) {
   const url = addonRealUrl(f); if (!url) return;

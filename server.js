@@ -5,6 +5,7 @@
     1. Serves the website (the files in /public).
     2. Serves the Scramjet, Ultraviolet and bare-mux files straight from node_modules.
     3. Runs the Wisp tunnel at /wisp/. Scramjet and Ultraviolet send all page traffic through it.
+       Dynamo, the third engine, brings its own relay under /dynamo/ (see below).
     4. Answers /api/* (status, AI chat, music through yt-dlp).
 
   License: AGPL-3.0-only (Scramjet and its transports are AGPL, so this site is too).
@@ -42,6 +43,10 @@ if (flag(process.env.WISP_ALLOW_PRIVATE, false)) {
   wisp.options.allow_private_ips = true;
 }
 
+/* ---------- Roblox (the /blox/ page and its status) ---------- */
+const { createRoblox } = await import('./server/roblox.js');
+const roblox = createRoblox({ root: ROOT, epoxy: NM('@mercuryworkshop', 'epoxy-transport', 'dist', 'index.mjs') });
+
 /* ---------- Where the proxy files live ---------- */
 const pathOf = (pkg, key) => require(pkg)[key];
 const SCRAMJET_DIR = pathOf('@mercuryworkshop/scramjet/path', 'scramjetPath');
@@ -58,6 +63,33 @@ if (!fs.existsSync(path.join(PUBLIC, 'vendor', 'sapphire.js'))) {
 }
 
 const app = Fastify({ logger: flag(process.env.LOG_REQUESTS, false) ? { level: 'info' } : false, trustProxy: true });
+
+/* Dynamo, the third proxy engine, has its own small server half under /dynamo/ (its files, its relay and its WebSocket pipe).
+   It must be hooked in BEFORE the file servers below, so those never see /dynamo/ addresses.
+   If the package is missing, the engine is simply off and the other two keep working. */
+let dynamoServer = null;
+try {
+  const { dynamo } = await import('dynamo-proxy');
+  dynamoServer = dynamo({ base: '/dynamo/', allowPrivate: flag(process.env.WISP_ALLOW_PRIVATE, false) });
+} catch (e) { console.warn('  The Dynamo proxy engine is off: ' + e.message); }
+/* Roblox's browser client needs its own headers on every file and writes its own answers, so it is answered here, before anything else. */
+app.addHook('onRequest', (req, reply, done) => {
+  const u = req.raw.url;
+  if (!(u === '/blox' || u.startsWith('/blox/') || u.startsWith('/blox?'))) return done();
+  reply.hijack();
+  try { if (!roblox.handle(req.raw, reply.raw)) { reply.raw.writeHead(404, { 'content-type': 'text/plain' }); reply.raw.end('Not found'); } }
+  catch { if (!reply.raw.headersSent) reply.raw.writeHead(500); reply.raw.end(); }
+  done();
+});
+if (dynamoServer) {
+  app.addHook('onRequest', (req, reply, done) => {
+    if (!req.raw.url.startsWith('/dynamo/')) return done();
+    reply.hijack();                                   // Dynamo writes the answer itself (it does its own compression and caching)
+    try { if (!dynamoServer.handle(req.raw, reply.raw)) { reply.raw.writeHead(404, { 'content-type': 'text/plain' }); reply.raw.end('Not found'); } }
+    catch { if (!reply.raw.headersSent) reply.raw.writeHead(500); reply.raw.end(); }
+    done();
+  });
+}
 
 await app.register(fastifyCompress, { global: true, encodings: ['br', 'gzip'] });
 
@@ -82,11 +114,14 @@ app.get('/api/status', async () => ({
   name: 'District',
   engines: {
     scramjet: true,
-    ultraviolet: true
+    ultraviolet: true,
+    dynamo: !!dynamoServer
   },
   ai: { groq: !!env('GROQ_API_KEY'), gemini: !!env('GEMINI_API_KEY'), openrouter: !!env('OPENROUTER_API_KEY') },
   music: await music.status()
 }));
+
+app.get('/api/roblox/status', async (req, reply) => { reply.header('cache-control', 'no-store'); return { ok: true, ...roblox.status() }; });
 
 const { registerAI } = await import('./server/ai.js');
 registerAI(app, { env });
@@ -100,6 +135,7 @@ app.setNotFoundHandler((req, reply) => {
 /* ---------- The Wisp tunnel ---------- */
 app.server.on('upgrade', (req, socket, head) => {
   if (req.url && req.url.startsWith('/wisp/')) wisp.routeRequest(req, socket, head);
+  else if (dynamoServer && dynamoServer.upgrade(req, socket, head)) { /* Dynamo took it */ }
   else socket.destroy();
 });
 

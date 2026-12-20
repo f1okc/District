@@ -25,8 +25,10 @@ Want AI chat with your own key? Copy `.env.example` to `.env`, fill in the keys 
 | --- | --- |
 | **Website** | The District page itself (`public/`): HTML, one CSS file, and a set of script files that load in order. |
 | **Scramjet** | The main proxy engine. Opens websites inside District's tabs. |
+| **Dynamo** | A third, very small proxy engine from [x8rr](https://github.com/x8rr/dynamo). It is new and still in alpha, so it is off the Automatic list: pick it yourself in Settings. Extensions don't run on its pages. |
 | **Ultraviolet** | An older proxy engine. Its makers have retired it, so it is slower than Scramjet. It is kept for the few pages that still prefer it. |
 | **Everything through the proxy** | Google and Bing results, the Music and YouTube pages (Piped, Invidious, iTunes, Deezer), search suggestions, the hosted AI models and links in District's own pages all go through the same tunnel. There is no Cloudflare proxy any more. |
+| **Roblox** | The button above About in the left bar. Opens Roblox's own browser version in a new tab, through District's tunnel. Roblox's game files (about 255 MB) are not in this repository: `npm run roblox:install` downloads them from Roblox. See "Roblox" below. |
 | **Search engines** | Google, DuckDuckGo, Bing, Brave, Startpage and Ecosia, each with its own suggestions. Clicking a result stays in the same tab. |
 | **Extensions page** | `district://extensions`: search the Chrome Web Store (with each extension's icon) and add real Chrome extensions (or use a .crx, .zip or link). Run by [Sapphire](https://github.com/x8rr/sapphire), on pages opened with Scramjet. |
 | **Extension buttons** | Installed extensions get a toolbar button with their icon and badge, a popup, a right-click menu (options, pin, reload, remove), side panels, and a puzzle-piece menu to pin or unpin them. |
@@ -59,7 +61,9 @@ Pick the proxy engine in **Settings → Privacy → Proxy Engine**. "Automatic" 
 
 ```
 Your browser ──► server.js ──┬─ serves the website (public/)
-                             ├─ serves the proxy files from node_modules (Scramjet, Ultraviolet)
+                             ├─ serves the proxy files from node_modules (Scramjet, Ultraviolet, Dynamo)
+                             ├─ /dynamo/       the Dynamo engine's own pages and relay (dynamo-proxy package)
+                             ├─ /blox/         the Roblox page (only after npm run roblox:install)
                              ├─ /wisp/         tunnel that carries proxied traffic to the internet
                              │                 (pages, search results, music, video and AI requests)
                              ├─ /api/ai/*      Groq, Gemini and OpenRouter chat
@@ -97,6 +101,15 @@ scripts/scratch-index.mjs   "npm run games:scratch": rebuilds the Scratch Views 
 - **goose.ai is not included.** It copies a Chrome browser's network fingerprint to get past DuckDuckGo's bot protection. AI chat here uses the official free APIs instead.
 - **Music is not kept.** The music project you linked (x8rr/music) keeps downloaded YouTube audio on disk and also uses Tidal API credentials baked into its code and third-party mirror servers that relay Tidal streams. District copies none of that. It follows the same ideas (yt-dlp with player types tried one at a time, a strict artist + song + version + length match) with its own code. When yt-dlp has to download a song first, the copy lives in `data/music-tmp` and is deleted after about 20 minutes and at every start. There are no embedded accounts or mirrors. Without yt-dlp the Music page uses Piped or Invidious for playback.
 
+## Roblox
+
+The Roblox button (left bar, above About) opens `district://roblox`. That page checks whether Roblox is set up and opens the game in a new tab at `/blox/`.
+
+- **One-time setup:** stop District, run `npm run roblox:install`, start District again. It downloads a small host page from [x8rr/webblox-built](https://github.com/x8rr/webblox-built) (one fixed, checked version, kept in `data/roblox/`) and then Roblox's browser engine from Roblox's own servers (about 255 MB). None of that is stored in this repository.
+- **Why its own tab:** the engine needs shared memory between threads, which only works on a page that is "cross-origin isolated". District sends the needed headers for `/blox/` only. The rest of the site is unchanged.
+- **Signing in:** open roblox.com in a District tab and sign in with "Email me a One Time Code", then press **Sign in** on the Roblox tab. Or paste your `.ROBLOSECURITY` cookie. It stays in your browser and is only sent to Roblox's own addresses. Never paste it into anyone else's copy of this page.
+- **Not official:** Roblox may warn or limit an account that uses an unofficial client. It also needs a reasonably fast computer.
+
 ## Good to know
 
 - **Two things are not proxied, on purpose.** The optional **YouTube (direct)** video player and **YT Music (direct)** audio player are YouTube's own players, which load straight from YouTube. Both are off by default and only used if you pick them. Game files and game thumbnails also still load straight from their hosts.
@@ -110,7 +123,7 @@ scripts/scratch-index.mjs   "npm run games:scratch": rebuilds the Scratch Views 
 - **Your AI keys use your free quota.** If the site is public, other people can use it. There is a small per-visitor limit (`AI_RATE_LIMIT` in `.env`), but keep the link to people you trust.
 - **Pages opened through the proxy share District's address.** That is how the proxy works. AI keys you type into Settings are stored in the browser and a page on the same address could read them. Keep keys in `.env` on the server when you can.
 - **Scratch games need their own storage.** They run in a frame that is allowed to use District's browser storage, because the Scratch player will not start without it.
-- The proxy files come from npm packages, so `npm update` gets newer versions. Scramjet and Ultraviolet change quickly, so after an update, test each engine.
+- The proxy files come from npm packages, so `npm update` gets newer versions. Scramjet, Ultraviolet and Dynamo change quickly, so after an update, test each engine.
 
 ## Licenses
 
@@ -120,6 +133,9 @@ District is released under the **GNU AGPL v3** (see [LICENSE](LICENSE)). That ma
 | --- | --- |
 | [Scramjet](https://github.com/MercuryWorkshop/scramjet) and its controller | AGPL-3.0 |
 | [Ultraviolet](https://github.com/titaniumnetwork-dev/Ultraviolet) | AGPL-3.0 (its LICENSE file) |
+| [Dynamo](https://github.com/x8rr/dynamo) (`dynamo-proxy`) | MIT |
+| [epoxy-transport](https://github.com/MercuryWorkshop/epoxy-tls) (the browser-side tunnel client the Roblox page uses; version 3.0.2 or newer, because 3.0.1 trusts compromised certificate authorities) | AGPL-3.0 |
+| [webblox-built](https://github.com/x8rr/webblox-built) (the Roblox host page; downloaded by `npm run roblox:install`, not part of this repository, and it states no license) and Roblox's own browser client (downloaded from Roblox's servers, belongs to Roblox) | not copied into this repository |
 | [Wisp (wisp-js)](https://github.com/MercuryWorkshop/wisp-js) | LGPL-3.0 |
 | libcurl transport | AGPL-3.0 |
 | [yt-dlp](https://github.com/yt-dlp/yt-dlp) (downloaded by `npm run music:install`, not part of this repository) | Unlicense (public domain) |

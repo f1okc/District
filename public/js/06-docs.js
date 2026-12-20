@@ -89,6 +89,7 @@ function DOCS() {
           ['youtube', 's-youtube', 'YouTube', 'Trending, categories, search and a watch page.'],
           ['ai', 's-ai', 'AI', 'A chat assistant with modes, files, pictures and voice input.'],
           ['playables', 'i-gamepad-2', 'District Games', 'Thirty-three mini-games that run inside District.'],
+          ['roblox', 'i-blocks', 'Roblox', 'Roblox’s own browser version, opened in its own tab.'],
           ['privacy', 's-shield', 'Privacy and cloaking', 'Incognito, tab disguises, the panic key and the proxy.']
         ]),
         docH2('Look something up'),
@@ -342,6 +343,19 @@ function DOCS() {
         docP('The built-in sounds are loaded from the **digitalcolony/soundboard-pwa** project on GitHub (its code is MIT licensed). That collection has a lot of explicit and offensive clips, so District only lists a small hand-picked set, chosen by title. If a clip is not okay, use the **tell us** link at the bottom of the page.'),
         docCall('note', 'If a sound will not play, check your connection and tap the pad again. A pad with a red outline could not be loaded.')
       ] },
+    { id: 'roblox', g: 'Apps', t: 'Roblox', icon: 'i-blocks',
+      lede: 'Roblox’s own browser version, opened in a tab of its own.',
+      body: () => [
+        docH2('Setting it up'),
+        docP('The **Roblox** button sits in its own section above **About** in the left bar (`district://roblox`). Roblox’s game files are about 255 MB, so they are not part of District. They download straight from Roblox once, with one command on the computer that runs District:'),
+        docP('`cd ~/District && npm run roblox:install`'),
+        docP('Stop District first (**Ctrl + C**), run the command, wait for **Done**, then start District again with `npm start`. The page shows **Roblox is ready** when it worked. If you cancel the download, run the command again and it carries on where it stopped.'),
+        docH2('Playing'),
+        docP('Paste a game link (like `roblox.com/games/920587237/…`) or just the number, then press **Play in a new tab**. **Open the Roblox launcher** opens Roblox’s own menu instead. The game always opens in a tab of its own, because Roblox needs a page with extra security settings that a frame can’t have. Close that tab to leave the game.'),
+        docH2('Signing in'),
+        docUL(['Open `roblox.com` in a District tab (Scramjet works best), choose **Email me a One Time Code**, sign in, then press **Sign in** on the Roblox tab.', 'Or paste your `.ROBLOSECURITY` cookie into the box on the Roblox tab. It stays in this browser and is only sent to Roblox. Never paste it anywhere else, and never give it to anyone.']),
+        docCall('note', 'This is not an official Roblox app. Roblox could warn or limit an account that uses it, and it needs a fairly fast computer. Close your other tabs first.')
+      ] },
     { id: 'settings', g: 'Customize and privacy', t: 'Settings', icon: 's-gear',
       lede: 'Where you change how District looks and behaves.',
       body: () => [
@@ -387,6 +401,7 @@ function DOCS() {
         docTable(['Engine', 'Good to know'], [
           ['**Scramjet** (Automatic)', 'The newest engine and the best choice for modern sites. Needs the District server.'],
           ['**Ultraviolet (older)**', 'Its makers have retired it in favor of Scramjet, so it is slower and struggles with heavy sites. It is kept for the few pages that still prefer it. If a page fails in it, the error screen has a **Try Scramjet** button.'],
+          ['**Dynamo (new, alpha)**', 'A tiny engine from the same author as the extension engine. It is very new, so it may break on some sites. Pick it yourself in Settings, Automatic never uses it. Chrome extensions do not run on its pages, but Site add-ons do.'],
         ]),
         docP('District’s own requests (music and video lookups, cover pictures, search suggestions and the hosted AI models) always go through the same tunnel, whichever engine you pick. Links in District’s own pages open in a new District tab through the proxy too.'),
         docP('If a page fails, the error screen offers **Try again**, **Open without proxy**, **Open in a new tab**, **Home**, and a one-click link to turn the proxy off.')
@@ -444,7 +459,7 @@ function DOCS() {
         docH2('Site add-ons'),
         docP('On the **Site add-ons** tab you can add a script or a style that runs inside the websites you open. Paste it, pick a file, or load it from a link. A script can be a normal userscript with a `// ==UserScript==` header, and `@match` lines decide which sites it runs on. You can also type the sites yourself, using `*` as a wildcard.'),
         docCall('warn', 'An add-on can read and change every page it runs on. Only add code you trust.'),
-        docCall('note', 'Add-ons run on pages opened with Scramjet or Ultraviolet. They run once the page has finished loading. They are small scripts and styles, not Chrome extensions. For those, use the **Discover** tab above.')
+        docCall('note', 'Add-ons run on pages opened with any of the three engines. They run once the page has finished loading. They are small scripts and styles, not Chrome extensions. For those, use the **Discover** tab above.')
       ] },
     { id: 'data', g: 'Customize and privacy', t: 'Your data', icon: 's-folder',
       lede: 'Where District keeps things, and how to back up, move or clear them.',
@@ -509,6 +524,7 @@ function DOCS() {
           [docAddr('district://docs'), 'These docs'],
           [docAddr('district://contact'), 'Contact'],
           [docAddr('district://soundboard'), 'Soundboard'],
+          [docAddr('district://roblox'), 'Roblox'],
           [docAddr('district://extensions'), 'Extensions'],
           [docAddr('district://donations'), 'Donations (coming soon)']
         ])
@@ -519,7 +535,7 @@ function DOCS() {
         docFaq([
           ['A video or song won’t play', 'Switch the source (Piped or YouTube (direct) for video; yt-dlp, SoundCloud, Piped or YT Music (direct) for audio) from the watch page or the Music page. If everything fails, check that the District server is running.'],
           ['Music says yt-dlp isn’t installed, or songs stopped playing from it', 'Stop District, run `cd ~/District && npm run music:install`, then start it with `npm start`. That installs or updates yt-dlp. See [[music|Music]].'],
-          ['A site won’t load through the proxy', 'Try another **Proxy Engine** in Settings → Privacy (Scramjet or Ultraviolet). If neither works, use **Open without proxy** on the error screen, or turn **Use Proxy for Sites** off.'],
+          ['A site won’t load through the proxy', 'Try another **Proxy Engine** in Settings → Privacy (Scramjet, Ultraviolet or Dynamo). If neither works, use **Open without proxy** on the error screen, or turn **Use Proxy for Sites** off.'],
           ['Music, videos or sites say they need the server', 'Everything that goes through a proxy, plus the AI keys, comes from the District server. Start it with `npm start`, then open the address it prints.'],
           ['The games library looks smaller than it should', 'A few sources are read straight from GitHub, which can briefly rate-limit requests. **Refresh Game Libraries** in Settings → Games after a minute usually brings the rest back.'],
           ['A pop-up says something isn’t working', 'That is Server Checks. It lists what failed and what it affects. Press **Check again** after a minute, or look at **Contact → Status and team**. If “Internet through the tunnel” fails, the server can’t reach the web, which usually means the host is blocking outgoing connections.'],

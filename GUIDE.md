@@ -94,7 +94,7 @@ Go through these in order. Each one tests a different piece.
 | 1 | Open `http://localhost:3000` | The District home page. |
 | 2 | Click the address bar, type `wikipedia.org`, press Enter | Wikipedia opens **inside** District. This is Scramjet. |
 | 3 | **Settings → Privacy → Proxy Engine → Ultraviolet.** Open a new tab and go to `wikipedia.org` again | It opens again, this time through Ultraviolet. |
-| 4 | Look at the **Proxy Engine** choices again | There are only Automatic, Scramjet and Ultraviolet (older). Rammerhead was removed. If you had picked it before, District switches you to Automatic by itself. |
+| 4 | Look at the **Proxy Engine** choices again | There are four: Automatic, Scramjet, Ultraviolet (older) and Dynamo (new, alpha). Rammerhead was removed. If you had picked it before, District switches you to Automatic by itself. |
 | 5 | **Music**, search for a song and click it | The song plays. It is looked up and streamed through the proxy. |
 | 6 | Click **Extensions** in the quick links row, then the **Site add-ons** tab. Paste `h1{color:red!important}` into the box, type `*://example.com/*` into "Run on", press **Add add-on**. Open `example.com` | The page heading is red. |
 | 7 | Open the **Docs** page from the home screen and click a link in it | The docs open. The link opens in a new District tab, through the proxy. |
@@ -199,7 +199,7 @@ Before you do this, remember:
 - **Free hosts go to sleep** when nobody visits, so the first load after a break is slow.
 - **Anyone with the link can use your proxy and your AI key's free quota.** Keep the link private.
 
-Scramjet and Ultraviolet need a secure connection (`https://`) or `localhost`. Hosts like Render give you `https://` automatically.
+Scramjet, Ultraviolet and Dynamo need a secure connection (`https://`) or `localhost`. Hosts like Render give you `https://` automatically.
 
 
 ---
@@ -260,7 +260,7 @@ Codespaces gives you the same Terminal, in a browser tab.
    ```
 5. A pop-up says "Your application running on port 3000 is available". Click **Open in Browser**.
 
-Scramjet and Ultraviolet work this way.
+Scramjet, Ultraviolet and Dynamo work this way.
 
 ---
 
@@ -273,6 +273,9 @@ Scramjet and Ultraviolet work this way.
 | `localhost:3000` doesn't open | In the Terminal press **Ctrl + C**, then run `HOST=0.0.0.0 npm start`. Open `http://localhost:3000` again. |
 | A site loads blank or broken | Try another **Proxy Engine** in Settings → Privacy. Some sites block proxies completely, and some work in only one engine. |
 | It says the proxy "needs the District server" | You opened the page without the server. Start it with `npm start` and open `http://localhost:3000`. |
+| Dynamo breaks on a site | Dynamo is new and in alpha. Switch to Scramjet in Settings → Privacy → Proxy Engine. |
+| The Roblox page says it is not set up | Stop District (Ctrl + C), run `cd ~/District && npm run roblox:install`, wait for "Done", then `npm start`. The download is about 255 MB and picks up where it stopped if you cancel. |
+| Roblox opens but shows a sign-in box | Open roblox.com in a District tab, choose "Email me a One Time Code", sign in, then press **Sign in** on the Roblox tab. |
 | Ultraviolet is slow or breaks on a site | Its makers have retired it. Use Scramjet. If a page fails in Ultraviolet, the error screen has a **Try Scramjet** button. |
 | A Scratch Views game won't download | The game files are big. Check the server is running and try again. District tries three CDNs in turn. If your network blocks all of them, the game can't load. |
 | Music, videos or search hints say they can't load | They all go through the District server. Check that `npm start` is still running and that you opened `http://localhost:3000` (not a saved copy of the page). Piped and Invidious servers also go down sometimes, so try again later. |
