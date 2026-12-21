@@ -129,13 +129,14 @@ function buildSettings() {
     sec('customize', 'Customize', 's-palette', 'Change how District looks and what the start page shows.', [
       lbl('Look'), ...pickRows('customize', ['theme', 'accent', 'font', 'textSize', 'corner', 'wmStyle', 'crown']),
       lbl('Start page'), ...pickRows('customize', ['engine', 'bg', 'userName', 'splashOn', 'shortcuts', 'tileSize', 'tileLabels', 'searchW', 'quickBar']),
-      lbl('Layout'), ...pickRows('customize', ['navScale', 'tabsBar', 'compact', 'noBm', 'loadAnim', 'pageAnim']),
+      lbl('Layout'), ...pickRows('customize', ['navScale', 'tabsBar', 'compact', 'noBm', 'loadAnim', 'pageAnim', 'perf']),
       lbl('AI button and voice'), ...pickRows('customize', ['aiModeBtn', 'aiBtn', 'aiBtnUrl', 'voiceBtn']), ...restRows('customize')
     ]),
     sec('skins', 'Skins', 'i-layout-panel-left', 'A skin rewrites how the browser itself is laid out. Your theme and accent color still apply on top.', [lbl('Browser skin'), skinCards()]),
     sec('toolbar', 'Toolbar', 'i-panel-top', 'Pick which buttons show in the toolbar, and add your own.', [toolbarCards()]),
     sec('privacy', 'Privacy', 's-shield', 'Useful on shared or school computers. Everything here stays on this device.', [
       lbl('Browsing'), ...pickRows('privacy', ['incognito', 'proxyOn', 'proxyEngine']),
+      lbl('Browser identity'), ...pickRows('privacy', ['identity', 'rtcGuard']),
       lbl('Ad blocker'), ...pickRows('privacy', ['adblock']), ...adblockRows(),
       lbl('Study page first'), ...pickRows('privacy', ['preCloak', 'preCloakAsk', 'preCloakPage']),
       lbl('Tab disguise'), ...pickRows('privacy', ['favCloak', 'favPreset', 'favTitle', 'favIcon']),

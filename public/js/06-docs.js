@@ -92,7 +92,8 @@ function DOCS() {
           ['privacy', 's-shield', 'Privacy and cloaking', 'Incognito, tab disguises, the panic key and the proxy.'],
           ['adblock', 's-shield', 'Ad blocker', 'Blocks ads and trackers, and what to do if a game gets stuck.'],
           ['identity', 'i-user-round', 'Browser identity', 'Show sites a phone or TV layout, and keep WebRTC from giving away your address.'],
-          ['perf', 'i-gauge', 'Performance mode', 'Fewer animations and timers for a slow computer, switched on by itself when needed.']
+          ['perf', 'i-gauge', 'Performance mode', 'Fewer animations and timers for a slow computer, switched on by itself when needed.'],
+          ['palette', 'i-command', 'Command palette', 'Press Ctrl+K to jump to any tab, page, setting, game or action.']
         ]),
         docH2('Look something up'),
         docCards([
@@ -182,6 +183,25 @@ function DOCS() {
         docP('The little engine icon on the left of the address bar picks the search engine: Google (most results), DuckDuckGo (private, Bing-backed), Bing (Microsoft), Brave (independent index), Startpage (Google results, no tracking) or Ecosia (plants trees). The suggestions under the box come from the engine you picked. Results open like any other page, through the proxy, so they load right inside District. The **AI** button at the right of the home page’s search bar opens the AI of the engine you picked: Google AI Mode, Bing Copilot, Duck.ai, Ask Brave, Vanish (Startpage) or Ecosia AI. Its name changes with the engine. **Settings → Customize → AI Button Opens** can point it at one engine, at District’s own AI page, or at an address of your own, where `{q}` stands for your search words.'),
         docCall('note', 'Each engine decides what its AI page does with your search words. Some open with your question already filled in, others open an empty chat. Startpage and Ecosia don’t publish an AI address that takes a question.'),
         docCall('note', 'Clicking a result stays in the same tab. A link that wants a new window (`target="_blank"`) loads in place, and `Ctrl` or middle-click opens it in a new District tab instead. The address bar only knows about pages District itself navigates to, so it doesn’t follow clicks inside a proxied page.')
+      ] },
+    { id: 'palette', g: 'Get started', t: 'Command palette', icon: 'i-command',
+      lede: 'One box, opened with Ctrl+K, that jumps to anything in District.',
+      body: () => [
+        docH2('How it works'),
+        docP('Press `Ctrl+K` (or `Cmd+K` on a Mac) anywhere in District and start typing. The list narrows as you type. Use the **up and down arrows** to pick a row, **Enter** to open it, and **Esc** to close the box. Clicking a row works too.'),
+        docH2('What it finds'),
+        docTable(['Label', 'What it is'], [
+          ['**Tab**', 'One of your open tabs. Choose it to switch to it. With nothing typed, the open tabs are listed first.'],
+          ['**Page**', 'Games, Music, YouTube, AI, Docs, Contact, Extensions, Soundboard and About.'],
+          ['**Setting**', 'Each section of Settings, so `privacy` or `skins` takes you straight there.'],
+          ['**Action**', 'New tab, close or reopen a tab, split view, full screen, the ad blocker, performance mode, quick exit and running the checks.'],
+          ['**Skin**', 'Change the browser layout without opening Settings.'],
+          ['**Music**', 'Pause, play, next and previous, shown while a song is queued.'],
+          ['**Bookmark**, **History**', 'Anything you saved, and pages you opened recently, once you type two letters.'],
+          ['**Game**', 'A game from your game libraries. It opens on the Games page.']
+        ]),
+        docP('Anything that matches nothing can still be used: the last row searches for it (or opens it, if it looks like a web address), the same as the address bar would. The old shortcut for the address bar, `/`, still works.'),
+        docCall('note', 'The palette only looks at things already on your computer: your tabs, bookmarks, history and the game lists District loaded. What you type in it is not stored and is not sent anywhere until you choose the search row.')
       ] },
     { id: 'shortcuts', g: 'Get started', t: 'Shortcuts and quick links', icon: 's-bookmark',
       lede: 'The tiles on the home page, the icons in the sidebar, and the quick links row under the search bar.',
@@ -554,7 +574,8 @@ function DOCS() {
       body: () => [
         docH2('Tabs and navigation'),
         docTable(['Shortcut', 'What it does'], [
-          [docKeys('/ | Ctrl+K'), 'Focus the address bar'],
+          [docKeys('/'), 'Focus the address bar'],
+          [docKeys('Ctrl+K'), 'Open the command palette: jump to a tab, page, setting, game or action'],
           [docKeys('Alt+T'), 'New tab'],
           [docKeys('Alt+W'), 'Close the current tab'],
           [docKeys('Alt+Shift+T'), 'Reopen the last closed tab'],

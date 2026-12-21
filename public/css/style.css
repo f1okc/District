@@ -1403,3 +1403,27 @@ html.perf .ld-ring,html.perf .yt-more i{animation:muSpin .8s linear infinite!imp
 html.perf .progress.on::after{animation:slide 1.1s ease-in-out infinite!important}
 html.perf .sbp[data-st=loading]::after{animation:slide 1s ease-in-out infinite!important}
 html.perf .rev{opacity:1;transform:none}
+
+/* Command palette (js/28-palette.js) */
+.pal{position:fixed;inset:0;z-index:150;display:flex;justify-content:center;align-items:flex-start;padding:min(14vh,120px) 16px 16px;background:rgba(0,0,0,.55);opacity:0;transition:opacity .14s}
+.pal[hidden]{display:none}
+.pal.on{opacity:1}
+.pal-card{width:min(640px,100%);max-height:min(560px,78vh);display:flex;flex-direction:column;border:var(--bw,1px) solid var(--line-2);border-radius:calc(20px*var(--rk,1));background:var(--chrome);box-shadow:0 30px 80px -20px #000;overflow:hidden;transform:translateY(-6px);transition:transform .18s var(--ease)}
+.pal.on .pal-card{transform:none}
+.pal-top{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:var(--bw,1px) solid var(--line)}
+.pal-top svg{width:20px;height:20px;color:var(--muted);flex:none}
+.pal-in{flex:1;min-width:0;padding:4px 0;border:0;outline:0;background:none;color:var(--text);font:inherit;font-size:1.05rem}
+.pal-in::placeholder{color:var(--muted)}
+.pal-list{margin:0;padding:8px;list-style:none;overflow:auto;flex:1}
+.pal-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:calc(12px*var(--rk,1));cursor:pointer}
+.pal-row>svg{width:18px;height:18px;color:var(--muted);flex:none}
+.pal-row.on{background:var(--on)}
+.pal-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.pal-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.pal-tx small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:.78rem}
+.pal-tx small:empty{display:none}
+.pal-tag{flex:none;padding:2px 8px;border-radius:99px;background:var(--hover);color:var(--muted);font-size:.7rem;font-weight:700;letter-spacing:.02em}
+.pal-note{margin:0;padding:22px;text-align:center;color:var(--muted)}
+.pal-hint{padding:9px 18px;border-top:var(--bw,1px) solid var(--line);color:var(--muted);font-size:.75rem}
+@media (max-width:560px){.pal{padding-top:8vh}.pal-hint{display:none}}
+@media (prefers-reduced-motion:reduce){.pal,.pal-card{transition:none}}

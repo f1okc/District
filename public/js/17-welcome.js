@@ -91,7 +91,7 @@ function openWelcome(fromStart) {
     { name: 'Tour', sub: 'Where things are', icon: 'i-map', build: () => {
       const g = mk('div', 'wl-tours');
       g.append(
-        tour('i-search', 'The address bar', 'Type a search or a web address. Press / or Ctrl+K from anywhere to jump to it. The button on its left picks the search engine, and the microphone on its right lets you search by voice.'),
+        tour('i-search', 'The address bar', 'Type a search or a web address. Press / from anywhere to jump to it, or Ctrl+K to open the command palette and find any tab, page, setting or game. The button on its left picks the search engine, and the microphone on its right lets you search by voice.'),
         tour('i-layout-grid', 'Tabs and the side bar', 'Open up to 20 tabs. The side bar on the left opens Home, Games, Music, YouTube and AI.'),
         tour('i-gamepad-2', 'Games, Music and YouTube', 'Play thousands of games, listen to anything, and watch videos, all inside District.'),
         tour('i-puzzle', 'Extensions', 'The puzzle button next to the menu opens your extensions. Add real Chrome extensions from the Extensions page.'),
