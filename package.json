@@ -11,8 +11,9 @@
     "check": "node scripts/check.mjs",
     "music:test": "node scripts/music-test.mjs",
     "music:install": "node scripts/get-ytdlp.mjs",
+    "emulator:install": "node scripts/get-emulator.mjs",
     "games:scratch": "node scripts/scratch-index.mjs",
-    "postinstall": "node scripts/build-sapphire.mjs && node scripts/get-ytdlp.mjs --if-missing --soft",
+    "postinstall": "node scripts/build-sapphire.mjs && node scripts/get-ytdlp.mjs --if-missing --soft && node scripts/get-emulator.mjs --if-missing --soft",
     "adblock:update": "node scripts/adblock-update.mjs"
   },
   "engines": {

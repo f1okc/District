@@ -248,6 +248,10 @@ function DOCS() {
         docCall('warn', 'District doesn’t host any of these games. They are other people’s projects: many are unofficial fan ports of commercial games, some need game files that you have to bring, and sites come and go. The PC ports entries open a project page where you download the port. They are not games you can play in the tab.', 'About Mirror'),
         docH2('Internet Archive'),
         docP('**Internet Archive** adds about 2,700 classic DOS and arcade games from the Archive’s own free Software Library and Internet Arcade. Each one plays in the Archive’s in-browser emulator, so it can be slow on older computers. Use the keyboard to play and press Esc to let go of the mouse.'),
+        docH2('Console games'),
+        docP('The **Homebrew Consoles** source holds about 330 free games that fans and small studios made for old consoles: NES, SNES, Game Boy and Game Boy Color, Game Boy Advance, Genesis, Master System and Atari 2600. They come from the open retrobrews collection on GitHub and play in the browser with the EmulatorJS emulator. Press the **Play** button inside the game to start it, which also lets the sound begin. Keys, a gamepad and a touch screen all work, and the small menu bar under the game has save states and the controls.'),
+        docP('You can also add a console game file of your own (`.nes`, `.smc`, `.sfc`, `.gb`, `.gbc`, `.gba`, `.md`, `.gen`, `.smd`, `.sms`, `.gg`, `.a26`) in **Settings → Games**, the same way as an `.html` file. It stays in this browser and is never sent to the server.'),
+        docCall('note', 'Only free homebrew games are listed. District doesn’t include commercial games, and it doesn’t include the BIOS files that some consoles need, so those consoles (the ColecoVision, for one) aren’t supported. If the server owner hasn’t installed the emulator, this source simply doesn’t appear. To install it, run `npm run emulator:install` and restart District.'),
         docH2('Games that show code or a black screen'),
         docP('Some libraries serve a game as a small wrapper page that holds the real game in a frame, and some CDNs hand out pages as plain text. District opens the real game page itself, fills in pages that sit inside other pages, and gives locked game frames temporary storage so they don’t crash. A game that comes straight from another website (UG-CDN, for example) is given the permissions it needs. If a game is still blank, press the **globe** button in the player to load it through the proxy.'),
         docH2('Game libraries'),
@@ -255,7 +259,7 @@ function DOCS() {
         ,docH2('Your own games and sources'),
         docP('**Settings → Games** lets you add your own games. They stay in this browser.'),
         docTable(['What', 'How it works'], [
-          ['**A game file**', 'Choose or drop a single `.html` file or a Flash `.swf` file. It is stored in this browser and shows up on the Games page under **My games**. Flash files play with Ruffle.'],
+          ['**A game file**', 'Choose or drop a single `.html` file, a Flash `.swf` file or a console game file (see Console games above). It is stored in this browser and shows up on the Games page under **My games**. Flash files play with Ruffle.'],
           ['**A game by link**', 'Paste the address of a game page and give it a name. District fetches it through the tunnel when you play it.'],
           ['**A game source**', 'A whole library. Give a link to a JSON list of games (each with a `name` and a `url`, and optionally a `thumb`), or a GitHub repository such as `owner/repo` that holds game folders. District tests it before adding it. It then appears in the **Source** menu, can be switched off, and can be removed.']
         ]),

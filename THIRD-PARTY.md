@@ -258,3 +258,15 @@ and Australian word list.  It is under the following copyright:
   LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
   OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
   SUCH DAMAGE.
+
+## Console games (EmulatorJS, the console cores and retrobrews)
+
+The **Homebrew Consoles** source and console game files added in Settings play in EmulatorJS (GPL-3.0, https://github.com/EmulatorJS/EmulatorJS). `npm install` downloads it, with the cores below, from the npm registry into `emulatorjs/` (that folder is not part of this repository). Each download is checked against a fixed checksum in `scripts/get-emulator.mjs`, and EmulatorJS's license text is kept in `emulatorjs/licenses/`.
+
+The cores come from the EmulatorJS builds of: FCEUmm (NES), Snes9x (SNES), Gambatte (Game Boy), mGBA (Game Boy Advance), Genesis Plus GX (Genesis and Game Gear), SMS Plus GX (Master System) and Stella (Atari 2600). They are under their own licenses, which are in each project's repository (mostly GPL-2.0, mGBA is MPL-2.0). **Snes9x and Genesis Plus GX are free for non-commercial use only**, so a District that charges money should remove those two (delete their files from `emulatorjs/cores/`).
+
+The game lists and games come from the retrobrews collections on GitHub (https://github.com/retrobrews). District reads the lists and relays single files on request; it does not store or redistribute them. Every game belongs to its makers. District includes no commercial games and no console BIOS files.
+
+## Cherri
+
+No code from Cherri (https://github.com/cherriunblocked/svg, https://github.com/x8rr/cherri-v3) is used in District. A few features began as ideas from looking at how it works, and were written separately.

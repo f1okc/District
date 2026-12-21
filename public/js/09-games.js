@@ -9,7 +9,7 @@ const GPOP = ['Slope', 'Minecraft', 'Subway Surfers', 'Cookie Clicker', '2048', 
 const GM_PAGE = 48;
 const gmNorm = t => t.toLowerCase().replace(/^(the|a|an)\s+/, '').replace(/[^a-z0-9]/g, '');
 const gmFull = (x, p) => /^https?:/.test(x) ? x : p + x;
-const gmPretty = t => t.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+const gmPretty = t => t.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).replace(/\b(Nes|Snes|Gba)\b/g, m => m.toUpperCase());
 const gmHue = k => { let h = 0; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) % 360; return h; };
 const GM_TOTAL = GD.a.length + GD.e.length + GD.s.length + GD.u.split('|').length;
 function fmtUGS(file) {
@@ -36,7 +36,7 @@ function gmAdd(items, src) {
     const k = gmNorm(g.name || '') || (g.keep && g.name ? 'u' + [...g.name].map(c => c.codePointAt(0).toString(36)).join('').slice(0, 48) : ''); if (!k || /\$\{|undefined/.test(g.name)) return;
     let G = gmMap.get(k);
     if (!G) { G = { k, name: g.name.trim(), v: [], genre: '', thumb: '', tok: '', r: Math.random() }; gmMap.set(k, G); gmList.push(G); }
-    G.v.push({ url: g.url, src, base: !!g.base, direct: !!g.direct, swf: !!g.swf, px: !!g.px, mirror: !!g.mirror, file: g.file || '', id: g.id || '' });
+    G.v.push({ url: g.url, src, base: !!g.base, direct: !!g.direct, swf: !!g.swf, px: !!g.px, mirror: !!g.mirror, emu: !!g.emu, file: g.file || '', id: g.id || '' });
     if (g.genre && !G.genre) G.genre = g.genre; if (g.thumb && !G.thumb) G.thumb = g.thumb; if (g.tok && !G.tok) G.tok = g.tok;
   });
 }
@@ -424,6 +424,7 @@ function gmCard(G, i, small) {
 }
 /* each game has its own address: district://games/<source>/<game file> */
 function gmSlug(v, G) {
+  if (v.emu && v.file) return v.file.replace(/\s+/g, '-').replace(/[^\w.\-]+/g, '');   // every console game is played from the same page, so the file name is what tells them apart
   if (v.src === 'scratch' && v.id) { const t = (v.file || '').replace(/^gfiles\//, '').replace(/ - \(\d+\)\.html$/, ''); return (t.normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) + '-' + v.id).replace(/^-/, ''); }
   let p = (v.url || '').replace(/^lumin:/, '').replace(/^[a-z]+:\/\/[^/]+/i, '').replace(/[?#].*$/, '');
   try { p = decodeURIComponent(p); } catch { /* keep the raw path */ }

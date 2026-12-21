@@ -5,3 +5,5 @@ node_modules/
 .DS_Store
 /public/vendor/
 /bin/
+/emulatorjs/
+/emulatorjs.new/

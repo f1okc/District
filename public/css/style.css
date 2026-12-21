@@ -1454,3 +1454,6 @@ html.perf .rev{opacity:1;transform:none}
 .stx-c.fail{color:var(--err);background:color-mix(in srgb,var(--err) 14%,var(--on))}
 .stx-c.run svg{animation:muSpin 1s linear infinite}
 html.perf .stx-c.run svg{animation:muSpin 1s linear infinite!important}
+
+/* Console game covers (js/30-homebrew.js) are small pixel-art screenshots: keep them crisp when enlarged */
+.gimg img[src*="/api/homebrew/img/"]{image-rendering:pixelated;background:#000}

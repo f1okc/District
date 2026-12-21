@@ -385,13 +385,14 @@ async function gmLoad() {
   const G = gmCur, vs = gmVs(G), v = vs[gmVer] || vs[0], my = ++gmRun, viaProxy = !!(v.mirror || gmProx); let fr = el.gmFrame;
   if (el.gmFrame._sjP || el.gmFrame._uvTame || el.gmFrame.dataset.px) { el.gmFrame.src = 'about:blank'; fr = gmFreshFrame(); }
   clearTimeout(gmTimer); gmLoadUi(true, 'Fetching game…', 20);
-  el.gmPprox.hidden = !(v.direct && !v.mirror && prefs.proxyOn); el.gmPprox.setAttribute('aria-pressed', gmProx);
+  el.gmPprox.hidden = !(v.direct && !v.mirror && !v.emu && prefs.proxyOn); el.gmPprox.setAttribute('aria-pressed', gmProx);
   if (gmBlob) { URL.revokeObjectURL(gmBlob); gmBlob = ''; } gmHtml = ''; gmRealUrl = '';
-  let src = v.url, loose = !!v.swf;
+  let src = v.url, loose = !!v.swf, emu = !!v.emu;   // emu: a console game, played by the emulator page on this site (see 30-homebrew.js)
   try {
     if (v.url.startsWith('mine:')) {
       const o = await cgOpen(v.url.slice(5).split('/')[0], G.name); if (my !== gmRun) return;
-      if (o.html) { loose = /ruffle-player/.test(o.html); gmHtml = o.html; gmBlob = URL.createObjectURL(new Blob([o.html], { type: 'text/html' })); src = gmBlob; gmLoadUi(true, 'Starting game…', 70); }
+      if (o.rom) { emu = true; gmBlob = URL.createObjectURL(o.rom); src = HB.playUrl(o.sys, gmBlob, G.name, o.file); gmLoadUi(true, 'Starting the emulator…', 60); }   // a console file from this browser
+      else if (o.html) { loose = /ruffle-player/.test(o.html); gmHtml = o.html; gmBlob = URL.createObjectURL(new Blob([o.html], { type: 'text/html' })); src = gmBlob; gmLoadUi(true, 'Starting game…', 70); }
       else { src = o.url; try { const r = await DP.fetch(o.url); if (!r.ok) throw new Error('HTTP ' + r.status); const html = injectBase(await r.text(), o.url, false); if (my !== gmRun) return; gmHtml = html; gmBlob = URL.createObjectURL(new Blob([html], { type: 'text/html' })); src = gmBlob; gmLoadUi(true, 'Starting game…', 70); } catch { if (my !== gmRun) return; gmLoadUi(true, 'Opening the game directly…', 60); } }
     }
     else if (v.swf) { gmHtml = swfDoc(v.url, G.name); gmBlob = URL.createObjectURL(new Blob([gmHtml], { type: 'text/html' })); src = gmBlob; gmLoadUi(true, 'Starting Flash player…', 60); }
@@ -424,7 +425,7 @@ async function gmLoad() {
      A page made from District's own files (a blob or srcdoc) must not, or it would share District's storage. */
   const remote = /^https?:/i.test(src) && (() => { try { return new URL(src).origin !== location.origin; } catch { return false; } })();
   if (prefs.gamesSaves || loose) fr.removeAttribute('sandbox');
-  else fr.setAttribute('sandbox', 'allow-scripts ' + (v.px || remote ? 'allow-same-origin ' : '') + 'allow-pointer-lock allow-popups allow-forms allow-modals allow-downloads allow-orientation-lock allow-presentation');
+  else fr.setAttribute('sandbox', 'allow-scripts ' + (v.px || emu || remote ? 'allow-same-origin ' : '') + 'allow-pointer-lock allow-popups allow-forms allow-modals allow-downloads allow-orientation-lock allow-presentation');
   fr.onload = () => { if (my === gmRun && fr.src !== 'about:blank') { clearTimeout(gmTimer); gmLoadUi(false, '', 100); } };
   const proxUrl = gmRealUrl || v.url;
   if (viaProxy && /^https?:/.test(proxUrl) && prefs.proxyOn) {

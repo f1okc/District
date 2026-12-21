@@ -491,6 +491,7 @@ const CREDITS = [
     ['StevenBlack/hosts', 'The list of about 90,000 ad and tracker names the ad blocker starts with.', ['MIT'], 'b-github'],
     ['Wisp, libcurl.js and bare-mux', 'The tunnel that carries proxied traffic from the District server to the sites.', ['Open source'], 'b-github'],
     ['Sapphire', 'Runs Chrome extensions inside proxied pages, by x8rr. Installed from npm. It has no license file yet.', ['No license'], 'b-github'],
+    ['Cherri', 'Another proxy site (cherriunblocked/svg and x8rr/cherri-v3). Looking at what it does gave District ideas for the tunnel lock, the coded error messages, browser identity, the website test, the command palette, performance mode and console games. None of its code is used.', ['Ideas only'], 'b-github'],
     ['Fastify', 'The small web server that runs District.', ['MIT'], 'b-github']
   ] },
   { t: 'Games', i: 'i-gamepad-2', c: [
@@ -503,6 +504,9 @@ const CREDITS = [
     ['Scratch Views', 'nineloavesstudios-hash/Scratch-Views-CDN, an archive of Scratch Views games, downloaded through the tunnel.', ['GitHub'], 'b-github'],
     ['ChiliBowl, FGD, Offline HTML', 'CBGamesdev/chilibowlflash, AmmarSAA/Flash-Games-Directory and CoolDude2349/Offline-HTML-Games-Pack.', ['GitHub'], 'b-github'],
     ['Ruffle', 'The Flash emulator that runs .swf games in the browser.', ['MIT', 'Apache 2.0'], 'i-zap'],
+    ['EmulatorJS', 'The emulator behind Homebrew Consoles and your own console game files. It runs from your District server (npm run emulator:install) and never contacts another site.', ['GPL-3.0'], 'b-github'],
+    ['Console cores', 'FCEUmm (NES), Snes9x (SNES), Gambatte (Game Boy), mGBA (Game Boy Advance), Genesis Plus GX (Genesis and Game Gear), SMS Plus GX (Master System) and Stella (Atari 2600), built for EmulatorJS. Snes9x and Genesis Plus GX are free for non-commercial use only.', ['GPL', 'MPL', 'Non-commercial'], 'b-github'],
+    ['retrobrews', 'The free homebrew games and their pictures, shared by their makers and collected by the retrobrews project on GitHub. District downloads them from GitHub on demand.', ['GitHub'], 'b-github'],
     ['jsDelivr and raw.githack', 'The CDNs that serve game files and the file lists of each library.', ['CDN'], 'b-jsdelivr'],
     ['SCOWL word lists', 'The English words that Word Guess checks guesses against and picks answers from, by Kevin Atkinson, through the wordlist-english package.', ['Free to use'], 'i-spell-check'],
     ['Game creators', 'Every game belongs to its creators. District only loads them.', ['Not affiliated'], 'i-gamepad-2']

@@ -18,7 +18,9 @@ async function cgGet(id) { const db = await cgDb(); return new Promise((ok, no) 
 async function cgDel(id) { const db = await cgDb(); return new Promise(ok => { const t = db.transaction('files', 'readwrite'); t.objectStore('files').delete(id); t.oncomplete = () => ok(); t.onerror = () => ok(); }); }
 const cgSave = () => store.set(CG_KEY, cgMeta);
 const cgSaveSrc = () => store.set(CGS_KEY, cgSrc);
-const cgNameOf = f => gmPretty(String(f).replace(/\.(html?|swf)$/i, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/\s+/g, ' ').trim()) || 'My game';
+const CG_ROM_EXT = ['nes', 'fds', 'smc', 'sfc', 'gb', 'gbc', 'gba', 'md', 'smd', 'gen', 'sms', 'gg', 'a26'], CG_ROM = new RegExp('\\.(' + CG_ROM_EXT.join('|') + '|col|bin)$', 'i');
+const CG_HINT = () => 'An .html or .swf file' + (HB.ready() ? ', or a console game file (' + HB.accepts().map(x => '.' + x).join(' ') + ')' : '') + '. Games that need other files next to them (images, sounds) won’t work from a single upload, so use a game source below for those.';   // console game files (played by the emulator, see 30-homebrew.js)
+const cgNameOf = f => gmPretty(String(f).replace(/\.(html?|swf|nes|fds|smc|sfc|gb|gbc|gba|md|smd|gen|sms|gg|a26)$/i, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/\s+/g, ' ').trim()) || 'My game';
 
 /* the games page learns about your games and sources through the same lists the built-in ones use */
 const cgMineLoad = async () => cgMeta.map(m => ({ name: m.name, url: 'mine:' + m.id + '/' + enc(gmNorm(m.name) || 'game'), thumb: '', direct: false }));
@@ -66,6 +68,7 @@ async function cgOpen(id, name) {
   if (m.kind === 'url') return { url: m.url };
   const blob = await cgGet(id); if (!blob) throw new Error('That game’s file is missing from this browser.');
   if (cgAux) { URL.revokeObjectURL(cgAux); cgAux = ''; }
+  if (m.kind === 'rom') { const s = HB.systems().find(x => x.id === m.sys); if (!s) throw new Error('This server can’t play that console.'); return { rom: blob, sys: s.ejs, file: m.file }; }
   if (m.kind === 'swf') { cgAux = URL.createObjectURL(blob); return { html: swfDoc(cgAux, name) }; }
   return { html: await blob.text() };
 }
@@ -86,23 +89,24 @@ const cuSay = (m, t, ok) => { m.textContent = t || ''; m.style.color = ok ? 'var
 function cgGamesCards() {
   ['upload', 'link', 'trash-2', 'gamepad-2', 'file-code', 'github', 'database', 'plus', 'refresh-cw'].forEach(luSym);
   /* your files */
-  const files = cuCard('Your own games', 'Add a game from a file on this device (a single .html file or a Flash .swf file), or from a link. Files stay in this browser and show up on the Games page under My games.');
+  const files = cuCard('Your own games', 'Add a game from a file on this device (a single .html file, a Flash .swf file, or a console game file such as .nes or .gba), or from a link. Files stay in this browser and show up on the Games page under My games.');
   files.dataset.s = 'custom games upload file html swf my games add';
   const list = mk('div'), msg = cuMsg(), url = cuInput('Link to a game page, like https://example.com/game/', 'text', 400), urlName = cuInput('Name', 'text', 60), addUrl = mk('button', 'cta sm');
   addUrl.type = 'button'; addUrl.textContent = 'Add link';
   const paint = () => {
     list.replaceChildren(cgMeta.length ? cuList(cgMeta.map(m => {
       const rm = btn('Remove', async () => { cgMeta = cgMeta.filter(x => x !== m); cgSave(); await cgDel(m.id); cgSync(); cgReload('mine'); paint(); toast(m.name + ' removed.'); }, true);
-      return cuItem(m.kind === 'url' ? 'i-link' : 'i-file-code', m.name, m.kind === 'url' ? m.url : (m.kind === 'swf' ? 'Flash file · ' : 'HTML file · ') + cgSize(m.size || 0), rm);
+      return cuItem(m.kind === 'url' ? 'i-link' : m.kind === 'rom' ? 'i-gamepad-2' : 'i-file-code', m.name, m.kind === 'url' ? m.url : (m.kind === 'rom' ? 'Console game · ' + ((HB.systems().find(x => x.id === m.sys) || {}).name || 'console') + ' · ' : m.kind === 'swf' ? 'Flash file · ' : 'HTML file · ') + cgSize(m.size || 0), rm);
     })) : Object.assign(mk('p', 'tb-none'), { textContent: 'No games of your own yet.' }));
   };
   const addFiles = async fl => {
     let n = 0; cuSay(msg, 'Adding…', true);
     for (const f of fl) {
-      const kind = /\.swf$/i.test(f.name) ? 'swf' : /\.html?$/i.test(f.name) ? 'html' : '';
-      if (!kind) { cuSay(msg, f.name + ' isn’t an .html or .swf file, so it was skipped.'); continue; }
+      const rom = HB.forFile(f.name), kind = /\.swf$/i.test(f.name) ? 'swf' : /\.html?$/i.test(f.name) ? 'html' : rom ? 'rom' : '';
+      if (!kind && CG_ROM.test(f.name)) { cuSay(msg, HB.ready() ? f.name + ' isn’t a console game file District can play. It plays ' + HB.accepts().map(x => '.' + x).join(' ') + ' files.' : f.name + ' is a console game file, but this server doesn’t have the console games installed. On the server, run  npm run emulator:install  and restart District.'); continue; }
+      if (!kind) { cuSay(msg, f.name + ' isn’t an .html, .swf or console game file, so it was skipped.'); continue; }
       if (f.size > 60 * 1024 * 1024) { cuSay(msg, f.name + ' is bigger than 60 MB, so it was skipped.'); continue; }
-      try { const id = cgId(); await cgPut(id, f); cgMeta.push({ id, name: cgNameOf(f.name), kind, size: f.size, t: Date.now() }); n++; } catch { cuSay(msg, 'This browser wouldn’t store ' + f.name + '. It may be out of space.'); }
+      try { const id = cgId(); await cgPut(id, f); cgMeta.push({ id, name: cgNameOf(f.name), kind, size: f.size, t: Date.now(), ...(rom ? { sys: rom.id, file: f.name.replace(/[^\w .,'()+&!\-[\]]/g, '_').slice(-150) } : {}) }); n++; } catch { cuSay(msg, 'This browser wouldn’t store ' + f.name + '. It may be out of space.'); }
     }
     cgSave(); cgSync(); cgReload('mine'); paint(); if (n) { cuSay(msg, ''); toast(n + (n === 1 ? ' game' : ' games') + ' added. Find them on the Games page under My games.'); }
   };
@@ -111,7 +115,8 @@ function cgGamesCards() {
     const name = urlName.value.trim() || cgNameOf(decodeURIComponent((new URL(u).pathname.split('/').filter(Boolean).pop() || new URL(u).hostname)));
     cgMeta.push({ id: cgId(), name, kind: 'url', url: u, t: Date.now() }); cgSave(); cgSync(); cgReload('mine'); url.value = urlName.value = ''; cuSay(msg, ''); paint(); toast(name + ' added.');
   });
-  const zone = upload({ title: 'Drop game files here', hint: 'An .html or .swf file. Games that need other files next to them (images, sounds) won’t work from a single upload, so use a game source below for those.', accept: '.html,.htm,.swf,text/html,application/x-shockwave-flash', multiple: true, button: 'Choose game files', onFiles: addFiles });
+  const zone = upload({ title: 'Drop game files here', hint: CG_HINT(), accept: '.html,.htm,.swf,text/html,application/x-shockwave-flash,' + CG_ROM_EXT.map(x => '.' + x).join(','), multiple: true, button: 'Choose game files', onFiles: addFiles });
+  HB.whenReady(() => { const h = zone.querySelector('.up-t small'); if (h) h.textContent = CG_HINT(); });   // the console list can arrive after this screen was built
   const drop = mk('div', 'tbf'), actU = mk('div', 'tbf-act'); actU.append(addUrl);
   drop.append(cuRow('Or add a game by link', url), cuRow('Name (optional)', urlName), actU, msg);
   files.append(list, zone, drop); paint();

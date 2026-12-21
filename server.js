@@ -122,11 +122,14 @@ app.get('/api/status', async () => ({
   adblock: { available: adblock.enabled, listed: adblock.view('').listed },
   tunnel: guard.view(),
   paused: breakers.view(),
-  music: await music.status()
+  music: await music.status(),
+  homebrew: homebrew.status()
 }));
 
 const { registerAI } = await import('./server/ai.js');
 registerAI(app, { env, breakers });
+const { registerHomebrew } = await import('./server/homebrew.js');   // console games (EmulatorJS); does nothing if its optional packages aren't installed
+const homebrew = await registerHomebrew(app, { env, root: ROOT, breakers });
 adblock.register(app);
 app.addHook('onRequest', (req, reply, done) => {   // the start page hands out the ad blocker's random id before anything else loads
   const u = req.raw.url;
