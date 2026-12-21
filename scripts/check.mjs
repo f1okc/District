@@ -9,7 +9,7 @@ let bad = 0;
 const say = (ok, text, fix) => { console.log(`${ok ? '  OK   ' : '  FIX  '} ${text}`); if (!ok) { bad++; if (fix) console.log(`         -> ${fix}`); } };
 
 const major = Number(process.versions.node.split('.')[0]);
-say(major >= 20, `Node.js ${process.versions.node}`, 'Install Node.js 20 or newer (see GUIDE.md, step 3).');
+say(major >= 20, `Node.js ${process.versions.node}`, 'Install Node.js 20 or newer (see GUIDE.md).');
 say(fs.existsSync(path.join(root, 'node_modules', 'fastify')), 'Packages are installed', 'Run:  npm install');
 say(fs.existsSync(path.join(root, 'public', 'index.html')), 'The website files are here', 'Run this from inside the district folder.');
 console.log(`  ${fs.existsSync(path.join(root, '.env')) ? 'OK  ' : 'INFO'}   ${fs.existsSync(path.join(root, '.env')) ? '.env found' : 'No .env file yet. That is fine. Copy .env.example to .env when you want AI keys.'}`);

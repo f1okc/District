@@ -12,7 +12,7 @@
          source=yt (default) is YouTube Music songs, then any YouTube video. source=sc is SoundCloud; its ids look like  sc:123456
     GET /api/music/stream?id=<video id or sc:number>   -> the audio itself. It understands "Range" requests, so seeking works.
 
-  Setting it up (see GUIDE.md, Part 6):   npm run music:install      (downloads yt-dlp into the "bin" folder)
+  Setting it up (see GUIDE.md, "Music with yt-dlp"):   npm run music:install      (downloads yt-dlp into the "bin" folder)
   Everything else is optional and lives in .env (see .env.example):
     YT_DLP_PATH            where yt-dlp is, if it is somewhere unusual
     YT_DLP_COOKIES         a cookies.txt file, for when YouTube says "confirm you're not a bot"

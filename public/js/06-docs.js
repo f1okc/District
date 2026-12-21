@@ -63,9 +63,11 @@ function docCards(list) {
 }
 function docStats(list) {
   const w = mk('div', 'dx-stats');
-  list.forEach(([n, l]) => { const d = mk('div'), b = mk('b'), s = mk('span'); b.textContent = n; s.textContent = l; d.append(b, s); w.append(d); });
+  list.forEach(([n, l]) => { const d = mk('div'), b = mk('b'), s = mk('span'); b.textContent = n; if (l === 'game sources') b.dataset.gsrc = '1'; s.textContent = l; d.append(b, s); w.append(d); });
   return w;
 }
+/* the game-source count is only final once the server has said whether console games are installed */
+function docRefreshStats() { const n = String(Object.keys(GSRC).length); document.querySelectorAll('[data-gsrc]').forEach(b => { b.textContent = n; }); }
 function docFaq(items) {
   const w = mk('div', 'dx-faq');
   items.forEach(([q, a]) => {
@@ -75,7 +77,7 @@ function docFaq(items) {
   return w;
 }
 function DOCS() {
-  const tabs = CONFIG.maxTabs, sources = Object.keys(GSRC).length;
+  const tabs = CONFIG.maxTabs, sources = Object.keys(GSRC).length;   // only the stat card below shows it, and docRefreshStats() keeps that one right
   return [
     { id: 'overview', g: 'Get started', t: 'Welcome', icon: 's-bookopen',
       lede: 'District is a start page that works like a small browser inside your browser. These docs cover every part of it, from tabs and search to games, music and privacy.',
@@ -88,6 +90,8 @@ function DOCS() {
           ['music', 's-music', 'Music', 'Browse artists, keep a queue and pick a playback source.'],
           ['youtube', 's-youtube', 'YouTube', 'Trending, categories, search and a watch page.'],
           ['ai', 's-ai', 'AI', 'A chat assistant with modes, files, pictures and voice input.'],
+          ['soundboard', 'i-audio-lines', 'Soundboard', 'A board of pads that play on a tap, with your own clips too.'],
+          ['extensions', 's-puzzle', 'Extensions', 'Chrome extensions, built-in extras and scripts for the sites you open.'],
           ['playables', 'i-gamepad-2', 'District Games', 'Thirty-three mini-games that run inside District.'],
           ['privacy', 's-shield', 'Privacy and cloaking', 'Incognito, tab disguises, the panic key and the proxy.'],
           ['adblock', 's-shield', 'Ad blocker', 'Blocks ads and trackers, and what to do if a game gets stuck.'],
@@ -108,10 +112,14 @@ function DOCS() {
         docP('District is a start page that works like a small browser inside your browser: it has its own tabs, address bar, search, bookmarks and history, plus built-in apps that live at `district://` addresses instead of out on the open web.'),
         docH2('Built-in apps'),
         docTable(['App', 'Address', 'What it does'], [
-          ['[[games|Games]]', docAddr('district://games'), 'A searchable library of games from ' + sources + ' different sources.'],
+          ['[[games|Games]]', docAddr('district://games'), 'A searchable library of games from over twenty different sources.'],
           ['[[music|Music]]', docAddr('district://music'), 'A streaming-style app for songs and artists.'],
           ['[[youtube|YouTube]]', docAddr('district://youtube'), 'Trending, categories, search, watch history and saved videos.'],
-          ['[[ai|AI]]', docAddr('district://ai'), 'A chat assistant with several modes.']
+          ['[[ai|AI]]', docAddr('district://ai'), 'A chat assistant with several modes.'],
+          ['[[soundboard|Soundboard]]', docAddr('district://soundboard'), 'A board of pads that play a sound when you tap them.'],
+          ['[[extensions|Extensions]]', docAddr('district://extensions'), 'Chrome extensions, built-in extras and scripts for the sites you open.'],
+          ['[[contact|Contact]]', docAddr('district://contact'), 'How to reach the team, and the quick answers.'],
+          ['[[overview|Docs]]', docAddr('district://docs'), 'These pages.']
         ]),
         docH2('Your data stays on this device'),
         docP('None of it needs an account. Your tabs, shortcuts, playlists, bookmarks, history and settings are all saved on this device, inside this browser’s own storage, so they’re still here the next time you open District here. The one exception is the ad blocker: its switch and “let these through” list are sent to the District server, which holds them in memory only (not on disk) so it can apply them.'),
@@ -131,7 +139,7 @@ function DOCS() {
           ['**Back** and **Forward**', 'Move through the pages this tab has visited.'],
           ['**Reload**', 'Reloads the page. It’s grayed out on `district://` pages, since there’s nothing to reload.'],
           ['**Home**', 'Takes you back to the start page.'],
-          ['**Address bar**', 'Doubles as a search box and carries its own Google/Bing engine picker. See [[address|Address bar and search]].']
+          ['**Address bar**', 'Doubles as a search box, with a picker for six search engines on its left, and a microphone for voice search. See [[address|Address bar and search]].']
         ]),
         docH2('Now-playing controls'),
         docP('When a song is playing on the Music page, small now-playing controls appear in the toolbar so you can pause or skip without switching tabs.'),
@@ -222,7 +230,7 @@ function DOCS() {
       body: () => [
         docP('Next to the search bar on the Games page there is a small square button. Hover over it to see what it does and click it to switch the page between **Web games** (the big library below) and **District Games** (small games that run inside District itself, see [[playables|District Games]]).'),
         docH2('Finding games'),
-        docP('`district://games` pulls its library from **' + sources + ' different sources**. Search by name, filter by genre, or use the **Source** dropdown on the right of the search row to narrow things down to one source at a time. It shows how many games each source has.'),
+        docP('`district://games` pulls its library from **over twenty different sources**. Search by name, filter by genre, or use the **Source** dropdown on the right of the search row to narrow things down to one source at a time. It shows how many games each source has.'),
         docP('The list is **shuffled every time you open the page**, so you always see something different first. The **Sort** menu can also order it A to Z, Z to A or by most sources, and the shuffle button next to it opens a random game. When a source is picked in the Source menu, clicking a game opens **that source’s** copy of it. Continue Playing and Favorites get their own rows once you’ve played a few.'),
         docH2('Playing a game'),
         docP('The bar above a game has these controls:'),
@@ -247,15 +255,15 @@ function DOCS() {
         docP('**Mirror** is a source built from three public lists of browser ports and unofficial PC ports: the Ultimate Catalog of Web Game Ports, the Browser Games Directory and Awesome Unofficial PC Ports. District reads those lists through the tunnel when the Games page opens and adds around 790 entries. Adult titles are left out. Mirror games **play inside the Games page**, loaded through the proxy, so you stay in the same tab. When a game also comes from other sources, Mirror is listed last in its Source menu.'),
         docCall('warn', 'District doesn’t host any of these games. They are other people’s projects: many are unofficial fan ports of commercial games, some need game files that you have to bring, and sites come and go. The PC ports entries open a project page where you download the port. They are not games you can play in the tab.', 'About Mirror'),
         docH2('Internet Archive'),
-        docP('**Internet Archive** adds about 2,700 classic DOS and arcade games from the Archive’s own free Software Library and Internet Arcade. Each one plays in the Archive’s in-browser emulator, so it can be slow on older computers. Use the keyboard to play and press Esc to let go of the mouse.'),
+        docP('**Internet Archive** adds more than 3,000 classic DOS, Windows 3.x and arcade games from the Archive’s own free Software Library and Internet Arcade. Each one plays in the Archive’s in-browser emulator, so it can be slow on older computers. Use the keyboard to play and press Esc to let go of the mouse.'),
         docH2('Console games'),
-        docP('The **Homebrew Consoles** source holds about 330 free games that fans and small studios made for old consoles: NES, SNES, Game Boy and Game Boy Color, Game Boy Advance, Genesis, Master System and Atari 2600. They come from the open retrobrews collection on GitHub and play in the browser with the EmulatorJS emulator. Press the **Play** button inside the game to start it, which also lets the sound begin. Keys, a gamepad and a touch screen all work, and the small menu bar under the game has save states and the controls.'),
-        docP('You can also add a console game file of your own (`.nes`, `.smc`, `.sfc`, `.gb`, `.gbc`, `.gba`, `.md`, `.gen`, `.smd`, `.sms`, `.gg`, `.a26`) in **Settings → Games**, the same way as an `.html` file. It stays in this browser and is never sent to the server.'),
-        docCall('note', 'Only free homebrew games are listed. District doesn’t include commercial games, and it doesn’t include the BIOS files that some consoles need, so those consoles (the ColecoVision, for one) aren’t supported. If the server owner hasn’t installed the emulator, this source simply doesn’t appear. To install it, run `npm run emulator:install` and restart District.'),
+        docP('The **Homebrew Consoles** source holds about 430 free games for old machines: NES, SNES, Game Boy and Game Boy Color, Game Boy Advance, Genesis, Master System, Atari 2600, Commodore 64 and ZX Spectrum, all made by fans and small studios. It also has **Freedoom**, two complete free first-person shooters in the style of Doom. The games come from the open retrobrews collection on GitHub (and Freedoom’s own release) and play in the browser with the EmulatorJS emulator. Press the **Play** button inside the game to start it, which also lets the sound begin. Keys, a gamepad and a touch screen all work, and the small menu bar under the game has save states and the controls. ZX Spectrum games load from a virtual tape, so give them about twenty seconds.'),
+        docP('You can also add a console game file of your own (`.nes`, `.smc`, `.sfc`, `.gb`, `.gbc`, `.gba`, `.md`, `.gen`, `.smd`, `.sms`, `.gg`, `.a26`, `.d64`, `.prg`, `.tap`, `.tzx`, `.z80`, `.wad` and a few more) in **Settings → Games**, the same way as an `.html` file. It stays in this browser and is never sent to the server.'),
+        docCall('note', 'Only free homebrew games are listed. District doesn’t include commercial games, and it doesn’t include the BIOS files that some consoles need, so consoles that need one (the ColecoVision, for one) aren’t supported. If the server owner hasn’t installed the emulator, this source simply doesn’t appear. To install it, run `npm run emulator:install` and restart District.'),
         docH2('Games that show code or a black screen'),
         docP('Some libraries serve a game as a small wrapper page that holds the real game in a frame, and some CDNs hand out pages as plain text. District opens the real game page itself, fills in pages that sit inside other pages, and gives locked game frames temporary storage so they don’t crash. A game that comes straight from another website (UG-CDN, for example) is given the permissions it needs. If a game is still blank, press the **globe** button in the player to load it through the proxy.'),
         docH2('Game libraries'),
-        docP('Settings → Games can refresh every library, and clear your recently-played or favorites lists. The Experiments section in Settings has a short list of extra sources that are off by default and can be switched on individually.')
+        docP('Settings → Games can refresh every library, and clear your recently-played or favorites lists. Game sources are switched on and off from the **Source** menu on the Games page.')
         ,docH2('Your own games and sources'),
         docP('**Settings → Games** lets you add your own games. They stay in this browser.'),
         docTable(['What', 'How it works'], [
@@ -383,10 +391,10 @@ function DOCS() {
           ['**Music**', 'The services Music uses, yt-dlp included. The playback source itself is picked with the buttons on the Music page.'],
           ['**YouTube**', 'The trending region and the default video source.'],
           ['**Games**', 'Add your own game files and game sources, refresh the game libraries, and clear your recently-played or favorites lists.'],
-          ['**Experiments**', 'Extra game sources that are off by default.'],
+          ['**Experiments**', 'Two things still being tried out, both off by default: Light or Dark Mode and Dynamic Music Colors.'],
           ['**History**', 'Recent pages, stored on this device only and capped at 200 entries.'],
           ['**Credits**', 'Who and what District is built from.'],
-          ['**Advanced**', 'The Welcome Tour, Check Now, and device-wide actions such as export, import and reset. See [[data|Your data]].']
+          ['**Advanced**', 'The version number, the Welcome Tour, Check Now, and device-wide actions such as export, import and reset. See [[data|Your data]].']
         ])
       ] },
     { id: 'privacy', g: 'Customize and privacy', t: 'Privacy and cloaking', icon: 's-shield',
@@ -543,7 +551,7 @@ function DOCS() {
     { id: 'extensions', g: 'Customize and privacy', t: 'Extensions', icon: 's-puzzle',
       lede: 'Built-in extras, Chrome extensions, custom styles, and scripts that run inside the sites you open.',
       body: () => [
-        docP('Everything about extensions lives on its own page, `district://extensions`, which is also in the quick links row under the home page’s search bar. It has four tabs: **Discover** (search the Chrome Web Store), **Installed**, **Built-in and styles**, and **Site add-ons**. Anything you switch on appears in the ⋮ menu, where it can be turned off again without uninstalling it.'),
+        docP('Everything about extensions lives on its own page, `district://extensions`, which is also in the quick links row under the home page’s search bar. It has four tabs: **Discover** (search for Chrome extensions), **Installed**, **Built-in**, and **Site add-ons**. Anything you switch on appears in the ⋮ menu, where it can be turned off again without uninstalling it.'),
         docH2('Built-in extensions'),
         docTable(['Extension', 'What it does'], EXT_CATALOG.map(x => ['**' + x.name + '**', x.desc])),
         docH2('Browser extensions'),

@@ -484,12 +484,12 @@ const CREDITS = [
     ['react-icons', 'Used to package the icon sets.', ['MIT'], 'b-react']
   ] },
   { t: 'Sites and search', i: 'i-globe', c: [
-    ['Google and Bing', 'Search results, suggestions and logos belong to Google and Microsoft. Results open through the proxy.', ['Proxied'], 'b-google'],
+    ['Search engines', 'Google, DuckDuckGo, Bing, Brave, Startpage and Ecosia. Their results, suggestions and logos belong to them. Results open through the proxy.', ['Proxied'], 'b-google'],
     ['Scramjet', 'The main proxy engine that opens sites inside District, from Mercury Workshop.', ['AGPL-3.0'], 'b-github'],
     ['Ultraviolet', 'The second proxy engine, from Titanium Network.', ['AGPL-3.0'], 'b-github'],
     ['Dynamo', 'The third proxy engine, a tiny service-worker proxy from x8rr.', ['MIT'], 'b-github'],
     ['StevenBlack/hosts', 'The list of about 90,000 ad and tracker names the ad blocker starts with.', ['MIT'], 'b-github'],
-    ['Wisp, libcurl.js and bare-mux', 'The tunnel that carries proxied traffic from the District server to the sites.', ['Open source'], 'b-github'],
+    ['Wisp, libcurl.js and bare-mux', 'The tunnel that carries proxied traffic from the District server to the sites (wisp-js, libcurl-transport and bare-mux, from Mercury Workshop).', ['LGPL-3.0', 'AGPL-3.0', 'MIT'], 'b-github'],
     ['Sapphire', 'Runs Chrome extensions inside proxied pages, by x8rr. Installed from npm. It has no license file yet.', ['No license'], 'b-github'],
     ['Cherri', 'Another proxy site (cherriunblocked/svg and x8rr/cherri-v3). Looking at what it does gave District ideas for the tunnel lock, the coded error messages, browser identity, the website test, the command palette, performance mode and console games. None of its code is used.', ['Ideas only'], 'b-github'],
     ['Fastify', 'The small web server that runs District.', ['MIT'], 'b-github']
@@ -505,11 +505,18 @@ const CREDITS = [
     ['ChiliBowl, FGD, Offline HTML', 'CBGamesdev/chilibowlflash, AmmarSAA/Flash-Games-Directory and CoolDude2349/Offline-HTML-Games-Pack.', ['GitHub'], 'b-github'],
     ['Ruffle', 'The Flash emulator that runs .swf games in the browser.', ['MIT', 'Apache 2.0'], 'i-zap'],
     ['EmulatorJS', 'The emulator behind Homebrew Consoles and your own console game files. It runs from your District server (npm run emulator:install) and never contacts another site.', ['GPL-3.0'], 'b-github'],
-    ['Console cores', 'FCEUmm (NES), Snes9x (SNES), Gambatte (Game Boy), mGBA (Game Boy Advance), Genesis Plus GX (Genesis and Game Gear), SMS Plus GX (Master System) and Stella (Atari 2600), built for EmulatorJS. Snes9x and Genesis Plus GX are free for non-commercial use only.', ['GPL', 'MPL', 'Non-commercial'], 'b-github'],
+    ['Console cores', 'FCEUmm (NES), Snes9x (SNES), Gambatte (Game Boy), mGBA (Game Boy Advance), Genesis Plus GX (Genesis and Game Gear), SMS Plus GX (Master System), Stella (Atari 2600), VICE (Commodore 64), Fuse (ZX Spectrum) and PrBoom (Freedoom), built for EmulatorJS. Snes9x and Genesis Plus GX are free for non-commercial use only.', ['GPL', 'MPL', 'Non-commercial'], 'b-github'],
     ['retrobrews', 'The free homebrew games and their pictures, shared by their makers and collected by the retrobrews project on GitHub. District downloads them from GitHub on demand.', ['GitHub'], 'b-github'],
+    ['Freedoom', 'Two complete, free first-person shooters in the style of Doom, made by the Freedoom project. Installed on your District server with the emulator.', ['BSD-3-Clause'], 'b-github'],
+    ['Internet Archive', 'The Software Library (DOS and Windows 3.x games) and Internet Arcade. Each game plays in the Archive’s own in-browser emulator.', ['Archive.org'], 'b-github'],
+    ['Mirror lists', 'Three public lists of browser game ports and unofficial PC ports: the Ultimate Catalog of Web Game Ports, the Browser Games Directory and Awesome Unofficial PC Ports. District only reads the lists and links to the projects.', ['GitHub'], 'b-github'],
     ['jsDelivr and raw.githack', 'The CDNs that serve game files and the file lists of each library.', ['CDN'], 'b-jsdelivr'],
     ['SCOWL word lists', 'The English words that Word Guess checks guesses against and picks answers from, by Kevin Atkinson, through the wordlist-english package.', ['Free to use'], 'i-spell-check'],
     ['Game creators', 'Every game belongs to its creators. District only loads them.', ['Not affiliated'], 'i-gamepad-2']
+  ] },
+  { t: 'Sounds and extensions', i: 'i-audio-lines', c: [
+    ['Soundboard sounds', 'The built-in clips come from digitalcolony/soundboard-pwa on GitHub. District lists a small hand-picked set of them.', ['MIT'], 'b-github'],
+    ['Chrome Web Store', 'Where the Discover tab finds Chrome extensions. Every extension belongs to its makers.', ['Google'], 'b-google']
   ] },
   { t: 'AI', i: 'i-sparkles', c: [
     ['Groq, Cloudflare Workers AI, NVIDIA', 'Host the models you chat with, through District’s own Workers. Requests reach them through the proxy.', ['Hosted'], 'l-groq'],
