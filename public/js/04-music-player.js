@@ -187,8 +187,10 @@ const engPause = () => { if (mp.engine === 'ytm') { if (ytP && ytP.pauseVideo) y
 const engResume = () => { if (mp.engine === 'ytm') { if (ytP && ytP.playVideo) ytP.playVideo(); } else muAudio.play().catch(() => {}); mp.playing = true; mpEmit(); };
 const engSeek = s => { if (mp.engine === 'ytm') { if (ytP && ytP.seekTo) ytP.seekTo(s, true); } else muAudio.currentTime = s; mp.pos = s; mpEmit(); };
 function engVol(v) { mp.vol = v; muSave('vol', v); if (ytP && ytP.setVolume) ytP.setVolume(v * 100); muAudio.volume = v; }
+let mpBeat = 0;
 setInterval(() => {
   if (!mp.q.length) return;
+  if (Perf.on() && (mpBeat = (mpBeat + 1) % 3)) return;   // Performance mode: update the progress bar about once a second instead of 2.5 times
   if (mp.engine === 'ytm' && ytP && ytP.getCurrentTime && mp.playing) { mp.pos = ytP.getCurrentTime() || 0; mp.dur = ytP.getDuration() || mp.q[mp.i].dur || 0; }
   else if (muPlain() && muAudio.src) { mp.pos = muAudio.currentTime || 0; mp.dur = muAudio.duration || mp.q[mp.i].dur || 0; }
   else return;

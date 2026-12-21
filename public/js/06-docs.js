@@ -91,7 +91,8 @@ function DOCS() {
           ['playables', 'i-gamepad-2', 'District Games', 'Thirty-three mini-games that run inside District.'],
           ['privacy', 's-shield', 'Privacy and cloaking', 'Incognito, tab disguises, the panic key and the proxy.'],
           ['adblock', 's-shield', 'Ad blocker', 'Blocks ads and trackers, and what to do if a game gets stuck.'],
-          ['identity', 'i-user-round', 'Browser identity', 'Show sites a phone or TV layout, and keep WebRTC from giving away your address.']
+          ['identity', 'i-user-round', 'Browser identity', 'Show sites a phone or TV layout, and keep WebRTC from giving away your address.'],
+          ['perf', 'i-gauge', 'Performance mode', 'Fewer animations and timers for a slow computer, switched on by itself when needed.']
         ]),
         docH2('Look something up'),
         docCards([
@@ -441,6 +442,24 @@ function DOCS() {
           ['**Your screen**', 'A phone identity on a laptop screen gets a phone layout in a wide window. Some sites look odd. Switch back to **Your own browser** if one does.'],
           ['**District’s own requests**', 'Music, YouTube and search requests travel the same way, so they carry the identity too. They don’t depend on it.']
         ])
+      ] },
+    { id: 'perf', g: 'Customize and privacy', t: 'Performance mode', icon: 'i-gauge',
+      lede: 'Fewer animations and background timers, for a computer that struggles.',
+      body: () => [
+        docH2('What it does'),
+        docP('Performance mode drops District’s small animations (menus and pages fading and sliding, shimmering placeholders, the equalizer bars) and slows a few of its own background timers, such as the rotating tagline and the music progress bar. Loading spinners stay, because they tell you something is happening. Everything works the same, it just moves less.'),
+        docP('The switch is **Performance Mode** in Settings → Appearance: **Automatic**, **On** or **Off**.'),
+        docH2('What Automatic looks at'),
+        docTable(['Sign', 'Counts as slow when'], [
+          ['**Data Saver**', 'Your browser’s Data Saver is on.'],
+          ['**Memory**', 'The browser reports 2 GB of memory or less.'],
+          ['**Processor cores**', 'The computer has 1 or 2 cores.'],
+          ['**A quick speed test**', 'District builds and lays out a pile of small boxes once, right after it opens. It takes a fraction of a second on an ordinary computer. If it takes 30 ms or more (about four times slower than usual), the computer counts as slow.']
+        ]),
+        docP('The answer is kept for a week, so the test doesn’t run every time. If it turns Performance mode on, District tells you once and says why. Choosing **Automatic** again in Settings looks at the computer again.'),
+        docCall('note', 'Four gigabytes of memory and four cores is not “slow” here: those computers run District fine, and the animations are part of how it looks. If you want fewer animations anyway, choose **On**. Page Animations in Settings → Appearance still switches the page and menu animations off on its own.'),
+        docH2('What it can’t do'),
+        docP('It only changes how District’s own screens move. It does **not** make the sites you open load faster: those are limited by the site itself and by the tunnel that carries them. If a heavy site is slow, a lighter proxy engine or closing other tabs will help more.')
       ] },
     { id: 'checks', g: 'Customize and privacy', t: 'Start-up and server checks', icon: 'i-activity',
       lede: 'The first-run setup screen, and the checks District runs each time it opens.',

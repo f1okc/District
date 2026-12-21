@@ -472,7 +472,7 @@ function splashNext() {
   if (document.hidden) { t.textContent = pool[n]; return; }
   t.classList.add('swap'); setTimeout(() => { t.textContent = pool[n]; t.classList.remove('swap'); }, 340);
 }
-setInterval(() => { if (!document.hidden && splashWas && prefs.splashOn) splashNext(); }, 60000);
+setInterval(() => { if (!document.hidden && splashWas && prefs.splashOn && !Perf.on()) splashNext(); }, 60000);
 let watchId = 0;
 function watchLoad(t, e, url) {
   const id = t.wid = ++watchId; clearTimeout(t.wt); t.err = null;
