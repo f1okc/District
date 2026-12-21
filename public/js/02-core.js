@@ -29,6 +29,16 @@ function loadFrame(f, url, t, e) {
   const m = /^px:([a-z]+):([\s\S]*)$/.exec(url);
   if (!m) { f.src = url; return; }
   DP.load(f, m[1], m[2]).catch(err => { if (t.wid && f.dataset.u === url) failLoad(t, e, 'proxy', err && err.message ? err.message : 'The proxy could not start.', url); });
+  /* The engine can start fine and still show its own error page for the site (it can't reach it, or the tunnel was refused). Give that a code too. */
+  f._fw = { t, e };   // the tab and history entry this frame is showing now
+  if (!f._faultWatch) {
+    f._faultWatch = true;
+    f.addEventListener('load', () => {
+      let msg = null;
+      try { msg = Faults.fromFrame(f.contentDocument && f.contentDocument.body ? f.contentDocument.body.innerText : '', f.contentWindow.location.href); } catch { /* not readable */ }
+      const w = f._fw; if (msg && w && w.t.wid && /^px:/.test(f.dataset.u || '')) failLoad(w.t, w.e, 'frame', msg, f.dataset.u);
+    });
+  }
 }
 function frameUrl(u, direct, px) {
   try {

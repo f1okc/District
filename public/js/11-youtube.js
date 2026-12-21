@@ -481,22 +481,32 @@ function watchLoad(t, e, url) {
 function failLoad(t, e, kind, msg, url) {
   clearTimeout(t.wt); t.loading = false;
   const pm = /^px:([a-z]+):/.exec(url || '');
-  t.err = { url: e.url, kind, msg, proxied: url !== e.url, engine: pm ? (pm[1] === 'auto' ? 'scramjet' : pm[1]) : '' };
+  const er = t.err = { url: e.url, kind, msg, proxied: url !== e.url, engine: pm ? (pm[1] === 'auto' ? 'scramjet' : pm[1]) : '', fault: Faults.classify(kind, msg) };
   paintErr(t, e); render();
+  /* Some messages could mean several things (a timeout, a dropped tunnel). Ask the server and the tunnel, then update the card. */
+  if (Faults.needsCheck(er.fault)) Faults.diagnose(er.fault).then(f => { if (t.err === er && (f.code !== er.fault.code || f.checked !== er.fault.checked)) { er.fault = f; paintErr(t, e); } });
 }
 function paintErr(t, e) {
   if (!t.errNode) { t.errNode = mk('div', 'pane errpage'); el.panes.append(t.errNode); }
-  const er = t.err, card = mk('div', 'err-card'), ic = mk('div', 'err-ico'), h = mk('h2'), p = mk('p'), u = mk('div', 'err-url'), acts = mk('div', 'err-acts');
-  ic.append(svg(er.kind === 'network' ? 'i-wifi-off' : 'i-triangle-alert')); h.textContent = er.kind === 'bad' ? 'That address can’t be opened' : 'This page couldn’t load';
-  p.textContent = er.msg; u.textContent = er.url; u.title = er.url;
+  const er = t.err, f = er.fault || Faults.classify(er.kind, er.msg);
+  const card = mk('div', 'err-card'), ic = mk('div', 'err-ico'), h = mk('h2'), code = mk('div', 'err-code'), p = mk('p'), u = mk('div', 'err-url'), acts = mk('div', 'err-acts');
+  ic.append(svg(f.code === 'DS01' || f.code === 'DS06' ? 'i-wifi-off' : 'i-triangle-alert')); h.textContent = er.kind === 'bad' ? 'That address can’t be opened' : f.title;
+  code.append(mk('b')); code.firstChild.textContent = f.code; code.append(' · ' + f.stage);
+  p.textContent = f.hint; u.textContent = er.url; u.title = er.url;
   const b = (label, icon, fn, primary) => { const x = mk('button', primary ? 'cta' : 'btn'); x.type = 'button'; x.append(svg(icon), label); x.addEventListener('click', fn); return x; };
   const retry = () => { t.err = null; if (t.frame) delete t.frame.dataset.u; render(); };
-  acts.append(b('Try again', 'i-refresh-cw', retry, true));
-  if (er.engine && er.engine !== 'scramjet') acts.append(b('Try Scramjet', 'i-zap', () => { e.px = 'scramjet'; retry(); }));
+  const other = er.engine === 'scramjet' ? 'ultraviolet' : 'scramjet', otherName = other === 'scramjet' ? 'Scramjet' : 'Ultraviolet';
+  if (f.action === 'reload') acts.append(b('Reload District', 'i-refresh-cw', () => location.reload(), true), b('Try again', 'i-rotate-cw', retry));
+  else acts.append(b('Try again', 'i-refresh-cw', retry, f.action !== 'engine'));
+  if (er.proxied && er.engine && f.action !== 'reload') acts.append(b('Try ' + otherName, 'i-zap', () => { e.px = other; retry(); }, f.action === 'engine'));
   if (er.proxied) acts.append(b('Open without proxy', 'i-unplug', () => { e.direct = true; retry(); }));
   const a = mk('a', 'btn'); a.href = er.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.dataset.direct = '1'; a.append(svg('i-external-link'), 'Open in a new tab'); acts.append(a);
   acts.append(b('Home', 'i-house', () => { t.err = null; if (t === cur) goHome(); else render(); }));
-  card.append(ic, h, p, u, acts);
+  card.append(ic, h, code, p);
+  if (f.checked) { const ck = mk('p', 'err-checked'); ck.textContent = f.checked; card.append(ck); }
+  const more = mk('details', 'err-more'), sum = mk('summary'), pre = mk('pre'), cp = b('Copy report', 'i-copy', () => copyText(Faults.report(f, er), () => toast('Copied. It has the error code and the site’s name, not the full address.')));
+  sum.textContent = 'Technical details'; pre.textContent = er.msg || '(no message)'; more.append(sum, pre, cp);
+  card.append(u, acts, more);
   if (er.proxied) { const sm = mk('small'); sm.append('Sites load through the proxy. '); const l = mk('button', 'linkbtn'); l.type = 'button'; l.textContent = 'Turn the proxy off'; l.addEventListener('click', () => { setv('proxyOn', false); syncSettings(); toast('Proxy turned off. Sites now load directly.'); retry(); }); sm.append(l); card.append(sm); }
   t.errNode.replaceChildren(card);
 }

@@ -674,6 +674,15 @@ svg.crown{position:absolute;left:-.1em;top:-.34em;width:.4em;height:.4em;transfo
 .err-acts .cta{color:#fff}
 .err-acts svg{width:16px;height:16px}
 .err-card small{display:block;margin-top:20px;color:var(--muted);font-size:.8rem}
+.err-code{display:inline-flex;gap:6px;align-items:center;margin:0 auto 12px;padding:3px 12px;border:var(--bw,1px) solid var(--line);border-radius:var(--pill,999px);color:var(--muted);font-size:.78rem;letter-spacing:.04em;text-transform:uppercase}
+.err-code b{color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em}
+.err-card .err-checked{margin-top:-2px;font-size:.88rem}
+.err-more{max-width:430px;margin:18px auto 0;text-align:left;font-size:.8rem;color:var(--muted)}
+.err-more summary{cursor:pointer;text-align:center;list-style:none}
+.err-more summary::-webkit-details-marker{display:none}
+.err-more pre{margin:10px 0;padding:10px 12px;border:var(--bw,1px) solid var(--line);border-radius:var(--r-s,10px);background:var(--surface,transparent);white-space:pre-wrap;word-break:break-word;font:inherit;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--text)}
+.err-more .btn{display:flex;align-items:center;gap:8px;margin:0 auto}
+.err-more .btn svg{width:16px;height:16px}
 .linkbtn{padding:0;border:0;background:none;color:var(--link);text-decoration:underline;font-size:inherit}
 /* model picker */
 .ai-menu.pick{width:360px;max-width:calc(100vw - 24px);padding:10px}

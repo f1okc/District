@@ -544,8 +544,9 @@ function DOCS() {
         ])
       ] },
     { id: 'faq', g: 'Reference', t: 'Troubleshooting', icon: 'i-life-buoy',
-      lede: 'Fixes for the most common problems.',
+      lede: 'Fixes for the most common problems, and what each error code means.',
       body: () => [
+        docH2('Common problems'),
         docFaq([
           ['A video or song won’t play', 'Switch the source (Piped or YouTube (direct) for video; yt-dlp, SoundCloud, Piped or YT Music (direct) for audio) from the watch page or the Music page. If everything fails, check that the District server is running.'],
           ['Music says yt-dlp isn’t installed, or songs stopped playing from it', 'Stop District, run `cd ~/District && npm run music:install`, then start it with `npm start`. That installs or updates yt-dlp. See [[music|Music]].'],
@@ -557,7 +558,10 @@ function DOCS() {
           ['An extension’s button does nothing', 'Reload the extension from its right-click menu, then open a page in a **new tab**, since extensions only run on pages opened with Scramjet. Some extensions need parts of Chrome that Sapphire doesn’t have, and won’t work at all.'],
           ['My own AI source says it can’t be reached', 'For a service on your own computer (Ollama, LM Studio), choose **Straight from this browser** and make sure it allows this site’s address (for Ollama, set `OLLAMA_ORIGINS`). For a service on the internet, choose **Through District’s tunnel** and check the address ends the way the service says, often in `/v1`.'],
           ['My shortcuts changed order on their own', 'A one-time update to District’s defaults re-sorted lists that were still in the old default order. A custom order you’d already made is left alone.']
-        ])
+        ]),
+        docH2('Error codes'),
+        docP('When a page can’t open through the proxy, the error screen shows a short code such as **DS06**, one sentence about what it means, and the button most likely to fix it. For some codes District first asks the server and the tunnel directly, so a vague “timed out” turns into the real cause when it can. **Copy report**, under *Technical details*, copies the code and the site’s name (never the full address), which is handy to send if you ask for help.'),
+        docTable(['Code', 'What it means', 'What to do'], Faults.rows().map(r => ['**' + r.code + '** · ' + r.stage, r.title, r.hint]))
       ] }
   ];
 }
