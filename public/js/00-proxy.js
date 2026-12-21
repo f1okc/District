@@ -91,7 +91,7 @@ const DP = (() => {
     const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
     await within(navigator.serviceWorker.ready, 15000, 'The Scramjet service worker did not start.');
     if (!navigator.serviceWorker.controller) await Promise.race([new Promise(r => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true })), sleep(3000)]);
-    const transport = await tunnel();
+    const transport = Identity.wrap(await tunnel());   // adds the chosen browser identity to every request (00c-identity.js)
     controller = new $scramjetController.Controller({ serviceworker: navigator.serviceWorker.controller || reg.active, transport });
     await within(controller.wait(), 15000, 'Scramjet did not finish starting.');
     return controller;
@@ -106,6 +106,7 @@ const DP = (() => {
       constructor() { super('district-links', []); }
       install(frame) {
         super.install(frame);
+        this.tap(frame.hooks.init.pre, ctx => { try { Identity.apply(ctx && ctx.window); } catch { /* never break a page over this */ } });
         this.tap(frame.hooks.init.post, ctx => { try { if (ctx && ctx.window) tame(ctx.window, frameRef && frameRef.prefix ? sjDecode(frameRef.prefix) : null); } catch { /* never break a page over this */ } });
       }
     })();

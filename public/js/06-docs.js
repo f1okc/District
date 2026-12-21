@@ -90,7 +90,8 @@ function DOCS() {
           ['ai', 's-ai', 'AI', 'A chat assistant with modes, files, pictures and voice input.'],
           ['playables', 'i-gamepad-2', 'District Games', 'Thirty-three mini-games that run inside District.'],
           ['privacy', 's-shield', 'Privacy and cloaking', 'Incognito, tab disguises, the panic key and the proxy.'],
-          ['adblock', 's-shield', 'Ad blocker', 'Blocks ads and trackers, and what to do if a game gets stuck.']
+          ['adblock', 's-shield', 'Ad blocker', 'Blocks ads and trackers, and what to do if a game gets stuck.'],
+          ['identity', 'i-user-round', 'Browser identity', 'Show sites a phone or TV layout, and keep WebRTC from giving away your address.']
         ]),
         docH2('Look something up'),
         docCards([
@@ -414,6 +415,32 @@ function DOCS() {
         docH2('Keeping the list fresh'),
         docP('District comes with a list. To get the newest one, stop the site and run `npm run adblock:update`, then start it again. The list is StevenBlack/hosts (MIT license).'),
         docCall('note', 'The server owner can turn the whole ad blocker off by putting `ADBLOCK=0` in the `.env` file, or add more names to block with `ADBLOCK_EXTRA=example.com,another.net`.')
+      ] },
+    { id: 'identity', g: 'Customize and privacy', t: 'Browser identity', icon: 'i-user-round',
+      lede: 'Choose which browser sites think you are using, and stop WebRTC from showing your real network address.',
+      body: () => [
+        docH2('What it does'),
+        docP('A website normally sees the browser you are really using: its name, version and system. **Browser Identity** (Settings → Privacy) lets you pick another one. A site that gives phones a phone layout, or TVs a big-screen layout, then gives you that one. District changes what the site’s **server** receives and what the page’s **own scripts** read, together, so the two agree. If only one changed, sites would notice.'),
+        docTable(['Choice', 'What sites see'], [
+          ['**Your own browser**', 'Nothing is changed. This is the default.'],
+          ['**Chrome on Windows**', 'A desktop Chrome running on Windows.'],
+          ['**Safari on a Mac**', 'A desktop Safari. Safari doesn’t send Chrome’s extra “client hint” headers, so District doesn’t either.'],
+          ['**Safari on an iPhone**', 'A phone, with touch. Most sites switch to their phone layout.'],
+          ['**Chrome on an Android phone**', 'A phone running Chrome, with touch.'],
+          ['**A smart TV**', 'A TV browser. Some sites, such as YouTube, serve a big-screen layout to it.']
+        ]),
+        docH2('Hide my network address (WebRTC)'),
+        docP('WebRTC is the part of a browser that does voice calls, video calls and player-to-player games. To connect, it can ask the browser for network addresses, and a page’s scripts can read them. With **Hide My Network Address (WebRTC)** on, District makes every proxied page use relayed connections only, so a page can’t find out your real address that way.'),
+        docCall('note', 'That switch is **off** by default, because it also stops voice and video calls and some multiplayer games that connect player to player. Turn it on if you want it, and off again if something that uses a camera, microphone or live connection stops working.'),
+        docH2('What it can’t do'),
+        docTable(['Limit', 'Why'], [
+          ['**Scramjet only**', 'Ultraviolet and Dynamo have no way to change a page before its scripts run, and a half-changed identity is worse than none. They keep showing your own browser.'],
+          ['**Not anonymity**', 'The District server still sees your network address, and a site can learn more about your browser than its user-agent says (your screen size and fonts, for example). This helps with layouts and compatibility, not with hiding who you are.'],
+          ['**Web workers**', 'A page’s background workers keep your own browser’s values.'],
+          ['**Pages already open**', 'The server-side half changes for the next request. The in-page half needs a reload of the page.'],
+          ['**Your screen**', 'A phone identity on a laptop screen gets a phone layout in a wide window. Some sites look odd. Switch back to **Your own browser** if one does.'],
+          ['**District’s own requests**', 'Music, YouTube and search requests travel the same way, so they carry the identity too. They don’t depend on it.']
+        ])
       ] },
     { id: 'checks', g: 'Customize and privacy', t: 'Start-up and server checks', icon: 'i-activity',
       lede: 'The first-run setup screen, and the checks District runs each time it opens.',
