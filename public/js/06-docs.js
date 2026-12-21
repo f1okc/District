@@ -448,7 +448,7 @@ function DOCS() {
       body: () => [
         docH2('What it does'),
         docP('Performance mode drops District’s small animations (menus and pages fading and sliding, shimmering placeholders, the equalizer bars) and slows a few of its own background timers, such as the rotating tagline and the music progress bar. Loading spinners stay, because they tell you something is happening. Everything works the same, it just moves less.'),
-        docP('The switch is **Performance Mode** in Settings → Appearance: **Automatic**, **On** or **Off**.'),
+        docP('The switch is **Performance Mode** in Settings → Customize: **Automatic**, **On** or **Off**.'),
         docH2('What Automatic looks at'),
         docTable(['Sign', 'Counts as slow when'], [
           ['**Data Saver**', 'Your browser’s Data Saver is on.'],
@@ -457,7 +457,7 @@ function DOCS() {
           ['**A quick speed test**', 'District builds and lays out a pile of small boxes once, right after it opens. It takes a fraction of a second on an ordinary computer. If it takes 30 ms or more (about four times slower than usual), the computer counts as slow.']
         ]),
         docP('The answer is kept for a week, so the test doesn’t run every time. If it turns Performance mode on, District tells you once and says why. Choosing **Automatic** again in Settings looks at the computer again.'),
-        docCall('note', 'Four gigabytes of memory and four cores is not “slow” here: those computers run District fine, and the animations are part of how it looks. If you want fewer animations anyway, choose **On**. Page Animations in Settings → Appearance still switches the page and menu animations off on its own.'),
+        docCall('note', 'Four gigabytes of memory and four cores is not “slow” here: those computers run District fine, and the animations are part of how it looks. If you want fewer animations anyway, choose **On**. Page Animations in Settings → Customize still switches the page and menu animations off on its own.'),
         docH2('What it can’t do'),
         docP('It only changes how District’s own screens move. It does **not** make the sites you open load faster: those are limited by the site itself and by the tunnel that carries them. If a heavy site is slow, a lighter proxy engine or closing other tabs will help more.')
       ] },

@@ -4,7 +4,7 @@
   When it is on, District drops the small animations (page and menu fades, slides, shimmers) and slows a few of its own
   background timers, so a weak computer has less to draw. Loading spinners stay, because they tell you something is happening.
 
-    Settings -> Advanced -> Performance mode:  Automatic, On, or Off.
+    Settings -> Customize -> Performance Mode:  Automatic, On, or Off.
 
   Automatic decides by looking at the computer, once, and remembers the answer for a week:
     - Data Saver is on, or
@@ -77,7 +77,7 @@ const Perf = (() => {
     if (mode() !== 'auto' || verdict) return;
     setTimeout(() => check().then(v => {
       refresh();
-      if (v.slow && !localStorage.getItem(NOTED) && typeof toast === 'function') { try { localStorage.setItem(NOTED, '1'); } catch { /* ignore */ } toast('Performance mode is on because ' + v.why + '. Change it in Settings → Advanced.'); }
+      if (v.slow && !localStorage.getItem(NOTED) && typeof toast === 'function') { try { localStorage.setItem(NOTED, '1'); } catch { /* ignore */ } toast('Performance mode is on because ' + v.why + '. Change it in Settings → Customize.'); }
     }), 1500);
   };
 
