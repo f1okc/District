@@ -1427,3 +1427,30 @@ html.perf .rev{opacity:1;transform:none}
 .pal-hint{padding:9px 18px;border-top:var(--bw,1px) solid var(--line);color:var(--muted);font-size:.75rem}
 @media (max-width:560px){.pal{padding-top:8vh}.pal-hint{display:none}}
 @media (prefers-reduced-motion:reduce){.pal,.pal-card{transition:none}}
+
+/* Site test (js/29-sitetest.js), on the Contact page's Status tab */
+.stx{display:flex;flex-direction:column;gap:12px;max-width:780px;margin-top:22px;padding-top:18px;border-top:var(--bw,1px) solid var(--line)}
+.stx h3{margin:0;font-size:1.05rem}
+.stx-lead{margin:0;color:var(--muted);font-size:.9rem;line-height:1.5}
+.stx-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.stx-one{display:flex;gap:8px}
+.stx-one .txt{flex:1;min-width:0}
+.stx-prog{margin:0;min-height:1.2em;color:var(--muted);font-size:.85rem}
+.stx-sum{padding:14px 16px;border:var(--bw,1px) solid var(--line);border-radius:calc(16px*var(--rk,1));background:var(--surface)}
+.stx-sum p{margin:6px 0 0;color:var(--muted);font-size:.88rem}
+.stx-sum .stx-tip{font-size:.8rem}
+.stx-wrap{overflow-x:auto}
+.stx-table{width:100%;border-collapse:collapse;font-size:.88rem}
+.stx-table th,.stx-table td{padding:8px 10px;text-align:left;border-bottom:var(--bw,1px) solid var(--line);vertical-align:middle}
+.stx-table thead th{color:var(--muted);font-size:.75rem;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.stx-tier th{padding-top:16px;color:var(--muted);font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-bottom:0}
+.stx-table tbody th[scope=row]{font-weight:600}
+.stx-name{display:block}
+.stx-table small{display:block;color:var(--muted);font-weight:400;font-size:.76rem}
+.stx-c{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border-radius:99px;background:var(--on);color:var(--muted);font-size:.8rem;font-weight:650;white-space:nowrap}
+.stx-c svg{width:14px;height:14px;flex:none}
+.stx-c.ok{color:#7fd6a0;background:color-mix(in srgb,#7fd6a0 14%,var(--on))}
+.stx-c.part,.stx-c.blocked{color:var(--star);background:color-mix(in srgb,var(--star) 14%,var(--on))}
+.stx-c.fail{color:var(--err);background:color-mix(in srgb,var(--err) 14%,var(--on))}
+.stx-c.run svg{animation:muSpin 1s linear infinite}
+html.perf .stx-c.run svg{animation:muSpin 1s linear infinite!important}

@@ -70,7 +70,7 @@ function buildContact() {
   /* status and team */
   const sc = mk('div', 'ct-status'), team = mk('section', 'ct-team2'), th = mk('h3');
   sc.id = 'ct-status'; th.textContent = 'The team'; team.append(th, ...TEAM.map(m => { const r = mk('div', 'ct-member'), av = mk('span', 'ct-avatar'), d = mk('div'), b = mk('b'), role = mk('span', 'ct-role'); av.textContent = m.name.slice(0, 1).toUpperCase(); av.setAttribute('aria-hidden', 'true'); b.textContent = m.name; role.textContent = m.role; d.append(b, role); r.append(av, d); return r; }));
-  panels.status.append(ph('Status and team', 'District checks that everything it needs is reachable each time it opens. Here is the latest result.'), sc, team);
+  panels.status.append(ph('Status and team', 'District checks that everything it needs is reachable each time it opens. Here is the latest result.'), sc, SiteTest.build(), team);
 
   app.append(rail, main); main.scrollTop = 0; pick('message');
 }
