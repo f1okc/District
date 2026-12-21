@@ -126,6 +126,10 @@ Go through these in order. Each one tests a different piece.
 | 33 | Stop District, run `cd ~/District && npm run music:install`, then `npm start` | The text it prints includes **Music: yt-dlp ... is ready.** |
 | 34 | **Music**, check that the **yt-dlp** button is already lit (you don't have to pick it), search for a song and click it | The song plays. Drag the progress bar and it jumps there. The line under the title says **From YouTube Music.**, and artists and albums open YouTube Music's own artist and album pages. |
 | 35 | **Settings → Music → Check Music Sources → Run check** | After up to a minute, a list shows each step with a ✓ or ✕ in plain words: yt-dlp, the lists, SoundCloud and YouTube (search, open a song, download its audio). **Copy report** copies it. |
+| 36 | Press **Ctrl+K** on any page and type `games` | A box opens in the middle with Games at the top. Enter opens it, Esc closes the box. |
+| 37 | **Contact → Status**, scroll down to **Test websites**, press **Test all sites** | Each site gets a Works, Partly or Blocked answer with a short reason. **Copy results** copies the list. |
+| 38 | **Games → Source → Homebrew Consoles**, click a game, then press the **Play** button inside it | A small old-console game starts and you can hear it. The arrow keys, Z and X are the buttons. |
+| 39 | **Settings → Games**, drop in a `.nes`, `.gba` or other console game file | It shows up as **Console game** and plays from **Games → My games**. The file stays in your browser. |
 
 If a site won't load in one engine, try another. Different engines work on different sites. That is the whole point of having three.
 
@@ -226,7 +230,7 @@ npm start
 4. Look at the text it prints. You want to see **Music: yt-dlp 20XX.XX.XX is ready.**
 5. Open **Music**. The **yt-dlp** button at the bottom is already chosen for you. Search for a song and click it. The first song can take 5 to 10 seconds. After that it is quicker.
 
-(`npm install` also tries to fetch yt-dlp by itself, so step 2 is only needed if that didn't work or you want to update it.)
+(`npm install` also tries to fetch yt-dlp by itself, so step 2 is only needed if that didn't work or you want to update it. It also fetches the console games engine, about 16 MB. If that part fails the site still works and only **Homebrew Consoles** is missing; `npm run emulator:install` tries again.)
 
 **If songs don't play.** Open **Settings → Music → Check Music Sources** and press **Run check**, or stop District and run `npm run music:test`. It tries every step on your computer (is yt-dlp there and fresh, do the lists answer, can SoundCloud and YouTube be searched, can a song be opened, can its audio be downloaded) and says what failed and what to do. Press **Copy report** and send it to whoever is helping you.
 
