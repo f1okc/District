@@ -1,5 +1,5 @@
 const GPFX = { a: 'https://cdn.jsdelivr.net/gh/AlexDuyNguyen/gamesiteallprojects@main/games/', e: 'https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/', s: 'https://cdn.jsdelivr.net/gh/BradleyLikesCoding/thingy@main/semag/', u: 'https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile/UGS-Files/' };
-const APP_VERSION = '3';
+const APP_VERSION = '1.0.0';
 const GSRC = { alpha: 'Alpha', nth: 'NTH', selenite: 'Selenite', ugs: 'UGS', dominum: 'Dominum', gnmath: 'GN Math', lumin: 'Lumin', nebula: 'Nebula CDN', seraph: 'Seraph', ckv: 'CKV', truffled: 'Truffled', ugcdn: 'UG-CDN', x3kh0: '3kh0 Assets', x8rr: 'X8rr', gfiles: 'gfiles', scratch: 'Scratch Views', chili: 'ChiliBowl', fgd: 'FGD (Flash)', offline: 'Offline HTML', archive: 'Internet Archive' };
 /* experimental sources: off until switched on in Settings > Experiments */
 const GEXP = {};
@@ -9,7 +9,7 @@ const GPOP = ['Slope', 'Minecraft', 'Subway Surfers', 'Cookie Clicker', '2048', 
 const GM_PAGE = 48;
 const gmNorm = t => t.toLowerCase().replace(/^(the|a|an)\s+/, '').replace(/[^a-z0-9]/g, '');
 const gmFull = (x, p) => /^https?:/.test(x) ? x : p + x;
-const gmPretty = t => t.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).replace(/\b(Nes|Snes|Gba)\b/g, m => m.toUpperCase());
+const gmPretty = t => t.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).replace(/\b(Nes|Snes|Gba|Zx)\b/g, m => m.toUpperCase());
 const gmHue = k => { let h = 0; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) % 360; return h; };
 const GM_TOTAL = GD.a.length + GD.e.length + GD.s.length + GD.u.split('|').length;
 function fmtUGS(file) {
@@ -341,16 +341,16 @@ const GLOAD = {
   chili: () => gmCached('chili', () => loadPack('chili')),
   fgd: () => gmCached('fgd', () => loadPack('fgd')),
   offline: () => gmCached('offline', () => loadPack('offline')),
-  /* Internet Archive: its free "Software Library" of old DOS games and its arcade collection. Each one plays in the Archive's own in-browser emulator. */
+  /* Internet Archive: its free "Software Library" of old DOS and Windows 3.x games and its arcade collection. Each one plays in the Archive's own in-browser emulator. */
   archive: () => gmCached('archive', async () => {
     const q = (col, page, rows) => 'https://archive.org/advancedsearch.php?q=' + enc('collection:' + col) + '&fl[]=identifier&fl[]=title&sort[]=' + enc('downloads desc') + '&rows=' + rows + '&page=' + page + '&output=json';
     const get = u => jjson(u).catch(() => fjson(u, 20000));
-    const sets = await Promise.all([[ 'softwarelibrary_msdos_games', 1, 1000, 'DOS' ], [ 'softwarelibrary_msdos_games', 2, 1000, 'DOS' ], [ 'internetarcade', 1, 700, 'Arcade' ]].map(([c, pg, n, kind]) => get(q(c, pg, n)).then(d => ((d.response && d.response.docs) || []).map(x => ({ x, kind }))).catch(() => [])));
+    const sets = await Promise.all([[ 'softwarelibrary_msdos_games', 1, 1000, 'DOS' ], [ 'softwarelibrary_msdos_games', 2, 1000, 'DOS' ], [ 'softwarelibrary_win3_games', 1, 600, 'Windows' ], [ 'internetarcade', 1, 700, 'Arcade' ]].map(([c, pg, n, kind]) => get(q(c, pg, n)).then(d => ((d.response && d.response.docs) || []).map(x => ({ x, kind }))).catch(() => [])));
     const out = [];
     sets.flat().forEach(({ x, kind }) => {
       if (!x.identifier || !x.title) return;
-      const name = String(x.title).replace(/^MS-DOS:\s*/i, '').replace(/\s*\((?:19|20)\d\d\)\s*$/, '').replace(/^(.+?),\s*(The|A|An)$/i, '$2 $1').replace(/\s+/g, ' ').trim(); if (!name) return;
-      out.push({ name, url: 'https://archive.org/embed/' + encodeURIComponent(x.identifier), thumb: 'https://archive.org/services/img/' + encodeURIComponent(x.identifier), direct: true, genre: kind === 'Arcade' ? 'arcade' : 'classic' });
+      const name = String(x.title).replace(/^(?:MS-DOS|Windows 3\.x):\s*/i, '').replace(/\s*\((?:19|20)\d\d\)\s*$/, '').replace(/^(.+?),\s*(The|A|An)$/i, '$2 $1').replace(/\s+/g, ' ').trim(); if (!name) return;
+      out.push({ name, url: 'https://archive.org/embed/' + encodeURIComponent(x.identifier), thumb: 'https://archive.org/services/img/' + encodeURIComponent(x.identifier), direct: true, genre: kind === 'Arcade' ? 'arcade' : kind === 'Windows' ? 'windows' : 'classic' });
     });
     if (!out.length) throw new Error('none');
     return out;

@@ -1,9 +1,10 @@
 /* ================= Homebrew console games =================
   What it is for:
-    The Games page can play games for old consoles (NES, SNES, Game Boy, Game Boy Advance, Genesis, Master System,
-    Game Gear, Atari 2600) inside the browser. The emulator is EmulatorJS (GPL-3.0, downloaded by scripts/get-emulator.mjs).
+    The Games page can play games for old consoles and computers (NES, SNES, Game Boy, Game Boy Advance, Genesis,
+    Master System, Game Gear, Atari 2600, Commodore 64, ZX Spectrum) and Freedoom (a free Doom-style game) inside the browser. The emulator is EmulatorJS (GPL-3.0, downloaded by scripts/get-emulator.mjs).
     The games are HOMEBREW: new games that fans and small studios made for these old consoles and share for free,
-    collected by the retrobrews project on GitHub. District never ships, lists or links commercial games or console BIOS files.
+    collected by the retrobrews project on GitHub, plus Freedoom's two free games. District never ships, lists or links
+    commercial games or console BIOS files.
     People can also play a console game file of their own, which stays in their browser (see public/js/18-custom.js).
 
   What this file does:
@@ -36,10 +37,15 @@ export const SYSTEMS = {
   genesis:{ name: 'Genesis',          ejs: 'segaMD',    pkg: 'genesis_plus_gx', repo: 'md-games',           ext: ['md', 'gen', 'smd'] },
   sms:    { name: 'Master System',    ejs: 'segaMS',    pkg: 'smsplus',         repo: 'sms-games',          ext: ['sms'] },
   gg:     { name: 'Game Gear',        ejs: 'segaGG',    pkg: 'genesis_plus_gx', repo: '',                   ext: ['gg'] },
-  atari:  { name: 'Atari 2600',       ejs: 'atari2600', pkg: 'stella2014',      repo: 'atari2600-games',    ext: ['a26'] }
+  atari:  { name: 'Atari 2600',       ejs: 'atari2600', pkg: 'stella2014',      repo: 'atari2600-games',    ext: ['a26'] },
+  c64:    { name: 'Commodore 64',     ejs: 'c64',       pkg: 'vice_x64sc',      repo: 'c64-games',          ext: ['d64', 'prg', 't64', 'crt'] },
+  zx:     { name: 'ZX Spectrum',      ejs: 'fuse',      pkg: 'fuse',            repo: 'zxspectrum-games',   ext: ['tap', 'tzx', 'z80', 'sna'] },
+  doom:   { name: 'Doom (Freedoom)',  ejs: 'prboom',    pkg: 'prboom',          repo: '',                   ext: ['wad'], local: true }   // Freedoom's two free games, installed to emulatorjs/games/ by scripts/get-emulator.mjs
 };
+/* the games that are files on this server instead of on GitHub */
+const LOCAL_GAMES = { doom: [['freedoom1.wad', 'Freedoom: Phase 1', 'Freedoom project', '2024'], ['freedoom2.wad', 'Freedoom: Phase 2', 'Freedoom project', '2024']] };
 
-const ROM_EXT = /\.(nes|fds|smc|sfc|gb|gbc|gba|md|smd|gen|bin|rom|sms|gg|a26|col)$/i;
+const ROM_EXT = /\.(nes|fds|smc|sfc|gb|gbc|gba|md|smd|gen|bin|rom|sms|gg|a26|col|d64|prg|t64|crt|tap|tzx|z80|sna)$/i;
 const IMG_EXT = /\.(png|jpe?g|gif|webp)$/i;
 const SAFE_FILE = /^[A-Za-z0-9][A-Za-z0-9 ._,'()+&!\-[\]]{0,150}\.[A-Za-z0-9]{1,5}$/;   // one file name, never a path
 const IMG_TYPE = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp' };
@@ -80,7 +86,14 @@ export async function registerHomebrew(app, { env, root, breakers, fetch: doFetc
   const coreFiles = new Map(), reports = new Map();
   try { for (const f of fs.readdirSync(coreDir)) if (CORE_FILE.test(f)) coreFiles.set(f, path.join(coreDir, f)); } catch { /* none */ }
   try { for (const f of fs.readdirSync(path.join(coreDir, 'reports'))) if (REPORT_FILE.test(f)) reports.set(f, path.join(coreDir, 'reports', f)); } catch { /* none */ }
+  /* games that are files on this server (Freedoom): only the ones that really are there */
+  const gameDir = path.join(base, 'games'), localRows = new Map();
+  for (const [id, list] of Object.entries(LOCAL_GAMES)) {
+    const rows = list.filter(([file]) => { try { return fs.statSync(path.join(gameDir, file)).isFile(); } catch { return false; } });
+    if (rows.length) localRows.set(id, rows);
+  }
   for (const [id, s] of Object.entries(SYSTEMS)) {
+    if (s.local && !localRows.has(id)) continue;
     if (coreFiles.has(s.pkg + '-wasm.data') || coreFiles.has(s.pkg + '-legacy-wasm.data')) view.systems.push({ id, name: s.name, ejs: s.ejs, ext: s.ext });
   }
   if (!view.systems.length) return { status: () => view, missing: true };
@@ -116,21 +129,30 @@ export async function registerHomebrew(app, { env, root, breakers, fetch: doFetc
     try { const r = await get(url, { signal: ac.signal, redirect: 'error' }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.text(); } finally { clearTimeout(t); }
   }
   async function build() {
-    if (!br.allow(BR).ok) throw new Error('paused');
-    const list = Object.entries(SYSTEMS).filter(([id, s]) => s.repo && playable.has(id));
+    const paused = !br.allow(BR).ok;
+    if (paused && !localRows.size) throw new Error('paused');
+    const list = paused ? [] : Object.entries(SYSTEMS).filter(([id, s]) => s.repo && playable.has(id));
     const got = await Promise.all(list.map(async ([id, s]) => {
       try { return [id, parseList(await fetchText(RAW + s.repo + '/' + BRANCH + '/gamelist.xml'))]; } catch (e) { return [id, null, e]; }
     }));
     const games = [], systems = [];
+    for (const [id, rows] of localRows) if (playable.has(id)) {   // these are here already, so they are listed even when GitHub can't be reached
+      allowed.set(id, { roms: new Set(rows.map(r => r[0])), imgs: new Set() });
+      rows.forEach(([file, name, dev, year]) => games.push([id, file, name, '', dev, year]));
+      systems.push({ id, name: SYSTEMS[id].name, count: rows.length });
+    }
     for (const [id, rows] of got) {
       if (!rows) continue;
       allowed.set(id, { roms: new Set(rows.map(r => r.file)), imgs: new Set(rows.filter(r => r.image).map(r => r.image)) });
       rows.forEach(r => games.push([id, r.file, r.name, r.image, r.dev, r.year]));
       systems.push({ id, name: SYSTEMS[id].name, count: rows.length });
     }
-    if (!games.length) { br.bad(BR, (got.find(x => x[2]) || [])[2] ? String(got.find(x => x[2])[2].message) : 'no games listed', { long: false }); throw new Error('none'); }
-    br.ok(BR);
-    return { ok: true, systems, games, at: Date.now() };
+    const remoteOk = got.some(x => x[1]);
+    if (!remoteOk && list.length) br.bad(BR, (got.find(x => x[2]) || [])[2] ? String(got.find(x => x[2])[2].message) : 'no games listed', { long: false });
+    if (!games.length) throw new Error('none');
+    if (remoteOk) br.ok(BR);
+    const failed = list.some(([id]) => !systems.some(x => x.id === id));   // a list that did not answer is asked for again after two minutes, not six hours
+    return { ok: true, systems, games, at: failed ? Date.now() - TTL + 120000 : Date.now() };
   }
   const catalog = async () => {
     if (cache && Date.now() - cache.at < TTL) return cache;
@@ -147,6 +169,12 @@ export async function registerHomebrew(app, { env, root, breakers, fetch: doFetc
     if (!SYSTEMS[sys] || !playable.has(sys)) return reply.code(404).send({ error: 'Not found' });
     try { await catalog(); } catch { return reply.code(503).send({ error: 'The homebrew game lists can’t be reached from this server right now.' }); }
     const ok = allowed.get(sys); if (!ok || !(kind === 'rom' ? ok.roms : ok.imgs).has(file)) return reply.code(404).send({ error: 'Not found' });
+    if (SYSTEMS[sys].local) {   // a file on this server
+      if (kind !== 'rom') return reply.code(404).send({ error: 'Not found' });
+      const p = path.join(gameDir, file); let st; try { st = fs.statSync(p); } catch { return reply.code(404).send({ error: 'Not found' }); }
+      reply.header('cache-control', 'public, max-age=86400').header('x-content-type-options', 'nosniff').header('content-length', st.size).type('application/octet-stream');
+      return reply.send(fs.createReadStream(p));
+    }
     if (req.method === 'HEAD') return reply.header('cache-control', 'public, max-age=86400').type(kind === 'rom' ? 'application/octet-stream' : (IMG_TYPE[file.split('.').pop().toLowerCase()] || 'application/octet-stream')).send();   // the emulator asks first; no need to bother GitHub for that
     if (!br.allow(BR).ok) return reply.code(503).send({ error: 'Homebrew downloads are paused for a minute because GitHub kept failing. Try again soon.' });
     const cap = kind === 'rom' ? MAX_ROM : MAX_IMG, ac = new AbortController(), timer = setTimeout(() => ac.abort(), 90000);

@@ -259,13 +259,50 @@ and Australian word list.  It is under the following copyright:
   OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
   SUCH DAMAGE.
 
-## Console games (EmulatorJS, the console cores and retrobrews)
+## Console games (EmulatorJS, the console cores, retrobrews and Freedoom)
 
-The **Homebrew Consoles** source and console game files added in Settings play in EmulatorJS (GPL-3.0, https://github.com/EmulatorJS/EmulatorJS). `npm install` downloads it, with the cores below, from the npm registry into `emulatorjs/` (that folder is not part of this repository). Each download is checked against a fixed checksum in `scripts/get-emulator.mjs`, and EmulatorJS's license text is kept in `emulatorjs/licenses/`.
+The **Homebrew Consoles** source and console game files added in Settings play in EmulatorJS (GPL-3.0, https://github.com/EmulatorJS/EmulatorJS). `npm install` downloads it, with the cores below, from the npm registry into `emulatorjs/` (that folder is not part of this repository). Each download is checked against a fixed SHA-512 checksum in `scripts/get-emulator.mjs`, and EmulatorJS's license text is kept in `emulatorjs/licenses/`.
 
-The cores come from the EmulatorJS builds of: FCEUmm (NES), Snes9x (SNES), Gambatte (Game Boy), mGBA (Game Boy Advance), Genesis Plus GX (Genesis and Game Gear), SMS Plus GX (Master System) and Stella (Atari 2600). They are under their own licenses, which are in each project's repository (mostly GPL-2.0, mGBA is MPL-2.0). **Snes9x and Genesis Plus GX are free for non-commercial use only**, so a District that charges money should remove those two (delete their files from `emulatorjs/cores/`).
+The cores come from the EmulatorJS builds of: FCEUmm (NES), Snes9x (SNES), Gambatte (Game Boy), mGBA (Game Boy Advance), Genesis Plus GX (Genesis and Game Gear), SMS Plus GX (Master System), Stella (Atari 2600), VICE (Commodore 64), Fuse (ZX Spectrum) and PrBoom (Freedoom). They are under their own licenses, which are in each project's repository (mostly GPL-2.0 or later; mGBA is MPL-2.0). **Snes9x and Genesis Plus GX are free for non-commercial use only**, so a District that charges money should remove those two (delete their files from `emulatorjs/cores/`).
 
 The game lists and games come from the retrobrews collections on GitHub (https://github.com/retrobrews). District reads the lists and relays single files on request; it does not store or redistribute them. Every game belongs to its makers. District includes no commercial games and no console BIOS files.
+
+### Freedoom
+
+**Freedoom** (https://freedoom.github.io, release 0.13.0) is two complete free games in the style of Doom, made by the Freedoom project and released under the BSD 3-Clause license. `npm run emulator:install` downloads the official release zip from GitHub, checks its SHA-256 checksum, and keeps `freedoom1.wad` and `freedoom2.wad` in `emulatorjs/games/` (not part of this repository), together with the license and credits in `emulatorjs/licenses/`. The license notice follows.
+
+```
+Copyright © 2001-2024
+Contributors to the Freedoom project.  All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+  * Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+  * Redistributions in binary form must reproduce the above copyright
+    notice, this list of conditions and the following disclaimer in the
+    documentation and/or other materials provided with the distribution.
+  * Neither the name of the Freedoom project nor the names of its
+    contributors may be used to endorse or promote products derived from
+    this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS
+IS” AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER
+OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+For a list of contributors to the Freedoom project, see the file
+CREDITS.
+```
 
 ## Cherri
 

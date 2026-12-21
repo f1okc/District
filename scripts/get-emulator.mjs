@@ -8,8 +8,12 @@
 // written below before anything is unpacked. A download that doesn't match is thrown away.
 //   EMULATOR_REGISTRY   (only for testing) use a different address than https://registry.npmjs.org
 //   EMULATOR_SKIP=1     do nothing
+// It also fetches Freedoom (two free, full Doom-style games, BSD license) from its official GitHub release, checked against a
+// SHA-256 checksum, into emulatorjs/games/. If that download fails, the console games still work without it.
+//   FREEDOOM_URL        (only for testing) use a different address for the Freedoom zip
+//   FREEDOOM_SKIP=1     do not fetch Freedoom
 // Licenses: EmulatorJS is GPL-3.0. Each core is the open-source emulator it is named after (FCEUmm, Snes9x, Gambatte, mGBA,
-// Genesis Plus GX, SMS Plus, Stella). Their license files are copied into emulatorjs/licenses/.
+// Genesis Plus GX, SMS Plus, Stella, VICE, Fuse, PrBoom). Their license files are copied into emulatorjs/licenses/.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,6 +34,9 @@ const PKGS = [
   ['core-genesis_plus_gx', 'sha512-D1e2XA2CPRAjfr0JurpXJgR9dePxl/xHtaE8v1T9BqD9A3DLfobIFWsWU9jCFS4NfUxCvcLdTYdY/We3QzvcTw=='],
   ['core-smsplus', 'sha512-93G2pY9HJVl5pImoIQbDhtswVkX9aIgrrihdGTFHqurhisYHl74XCpzmCoMzdB5UMx09nFW12S+n+bLTIuiLrA=='],
   ['core-stella2014', 'sha512-bs5az26pMrM6jswhZ5YxBXLpIwclwfdnWVbaEpip7yjJFQHactL7KYH7hVLts0JWDnfEK2lNxh4zlTfI6HAHmQ=='],
+  ['core-vice_x64sc', 'sha512-gNnVRa/aXmzMXp1+7WXdlW7nIx21O2lS2j4eFt5dun8U6XnSKsqSpsyguJiotlKxzEGtzuE0BZRdSnh/YJQdFA=='],
+  ['core-fuse', 'sha512-LIu2Zc9ALYWoLN5iSanA0LJWsDx9w/OeIu6oueVEpKpej064vf2OKIYYlQz9v6CwwmhsnmY0bURbBPS70gkgCQ=='],
+  ['core-prboom', 'sha512-raqb5bZE1xrhnZkwY+NoiGyd9MG9pOlXsl2x0+2499NrEqow1946BB8xxzz1HHkbAkZ9fGxu+Xif2cbm9toVlw=='],
 ];
 
 const say = (t) => console.log('  ' + t);
@@ -38,8 +45,47 @@ const soft = process.argv.includes('--soft'), ifMissing = process.argv.includes(
 const die = (t) => { console.error('\n  Could not install the console games: ' + t + (soft ? '\n  (The site still works, it just won\u2019t show the console games. To try again:  npm run emulator:install)' : '') + '\n'); process.exit(soft ? 0 : 1); };
 if (process.env.EMULATOR_SKIP || (soft && (process.env.CI || process.env.VERCEL))) process.exit(0);   // build servers don't need it
 
-const have = () => fs.existsSync(path.join(out, 'data', 'loader.js')) && fs.existsSync(path.join(out, 'installed.json')) && (() => { try { return JSON.parse(fs.readFileSync(path.join(out, 'installed.json'), 'utf8')).version === V; } catch { return false; } })();
-if (ifMissing && have()) { say('The console games are already installed.'); process.exit(0); }
+const have = () => fs.existsSync(path.join(out, 'data', 'loader.js')) && fs.existsSync(path.join(out, 'installed.json')) && (() => {
+  try { const j = JSON.parse(fs.readFileSync(path.join(out, 'installed.json'), 'utf8')); return j.version === V && PKGS.every(([n]) => (j.packages || []).includes(n)); } catch { return false; }
+})();
+
+/* Freedoom: a zip from its GitHub release, one fixed version, checked against its SHA-256 before anything is read from it */
+const FD = { url: process.env.FREEDOOM_URL || 'https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip', sha256: '3f9b264f3e3ce503b4fb7f6bdcb1f419d93c7b546f4df3e874dd878db9688f59', top: 'freedoom-0.13.0/' };
+const FD_FILES = { 'freedoom1.wad': path.join('games', 'freedoom1.wad'), 'freedoom2.wad': path.join('games', 'freedoom2.wad'), 'COPYING.txt': path.join('licenses', 'Freedoom-COPYING.txt'), 'CREDITS.txt': path.join('licenses', 'Freedoom-CREDITS.txt') };
+/* a zip file, read in memory: { name -> Buffer } for the names in `want` (stored or deflated entries only) */
+function unzip(buf, want) {
+  let e = buf.length - 22; while (e >= 0 && buf.readUInt32LE(e) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('not a zip file');
+  const n = buf.readUInt16LE(e + 10); let off = buf.readUInt32LE(e + 16); const got = {};
+  for (let i = 0; i < n; i++) {
+    if (buf.readUInt32LE(off) !== 0x02014b50) throw new Error('damaged zip file');
+    const method = buf.readUInt16LE(off + 10), csize = buf.readUInt32LE(off + 20), usize = buf.readUInt32LE(off + 24), nl = buf.readUInt16LE(off + 28), xl = buf.readUInt16LE(off + 30), cl = buf.readUInt16LE(off + 32), lh = buf.readUInt32LE(off + 42);
+    const name = buf.toString('utf8', off + 46, off + 46 + nl); off += 46 + nl + xl + cl;
+    if (!want.includes(name) || usize > 80 * 1048576) continue;
+    const data = buf.subarray(lh + 30 + buf.readUInt16LE(lh + 26) + buf.readUInt16LE(lh + 28), lh + 30 + buf.readUInt16LE(lh + 26) + buf.readUInt16LE(lh + 28) + csize);
+    const raw = method === 0 ? data : method === 8 ? zlib.inflateRawSync(data) : null;
+    if (!raw || raw.length !== usize) throw new Error('unreadable zip entry');
+    got[name] = raw;
+  }
+  return got;
+}
+async function freedoom() {
+  if (process.env.FREEDOOM_SKIP || (soft && (process.env.CI || process.env.VERCEL))) return;
+  if (!fs.existsSync(path.join(out, 'data', 'loader.js'))) return;
+  if (fs.existsSync(path.join(out, 'games', 'freedoom1.wad')) && fs.existsSync(path.join(out, 'games', 'freedoom2.wad'))) return;
+  say('Getting Freedoom (two free full games). About 24 MB to download ...');
+  try {
+    const r = await fetch(FD.url, { redirect: 'follow', signal: AbortSignal.timeout(180000) });
+    if (!r.ok) throw new Error('the server answered ' + r.status);
+    const zip = Buffer.from(await r.arrayBuffer());
+    if (crypto.createHash('sha256').update(zip).digest('hex') !== FD.sha256) throw new Error('the download did not match its checksum, so it was thrown away');
+    const got = unzip(zip, Object.keys(FD_FILES).map(f => FD.top + f));
+    if (!got[FD.top + 'freedoom1.wad'] || !got[FD.top + 'freedoom2.wad']) throw new Error('the game files were not in the download');
+    for (const [f, rel] of Object.entries(FD_FILES)) if (got[FD.top + f]) { const full = path.join(out, rel); fs.mkdirSync(path.dirname(full), { recursive: true }); fs.writeFileSync(full + '.part', got[FD.top + f]); fs.renameSync(full + '.part', full); }
+    say('Freedoom ok');
+  } catch (e) { say('Freedoom could not be installed (' + ((e.cause && (e.cause.code || e.cause.message)) || e.message) + '). The other console games still work. To try again:  npm run emulator:install'); }
+}
+if (ifMissing && have()) { await freedoom(); say('The console games are already installed.'); process.exit(0); }
 
 /* a tar file, read in memory: [{ name, data }] for the entries `want(name)` says yes to. Handles long names (pax and GNU). */
 function untar(buf, want) {
@@ -70,7 +116,7 @@ async function download(name, want) {
 }
 
 console.log('');
-say('Getting the console games engine (EmulatorJS and 7 console cores). About 20 MB to download, so this can take a minute ...');
+say('Getting the console games engine (EmulatorJS and 10 cores). About 30 MB to download, so this can take a minute ...');
 const tmp = out + '.new';
 fs.rmSync(tmp, { recursive: true, force: true });
 fs.mkdirSync(path.join(tmp, 'cores', 'reports'), { recursive: true });
@@ -103,6 +149,8 @@ for (const [name, want] of PKGS) {
   keep.push(name); say(`${name} ok`);
 }
 fs.writeFileSync(path.join(tmp, 'installed.json'), JSON.stringify({ version: V, packages: keep, at: new Date().toISOString() }, null, 2) + '\n');
+if (fs.existsSync(path.join(out, 'games'))) fs.renameSync(path.join(out, 'games'), path.join(tmp, 'games'));   // keep Freedoom if it is already here
 fs.rmSync(out, { recursive: true, force: true });
 fs.renameSync(tmp, out);
+await freedoom();
 say('Console games are installed.\n');

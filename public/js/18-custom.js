@@ -18,7 +18,7 @@ async function cgGet(id) { const db = await cgDb(); return new Promise((ok, no) 
 async function cgDel(id) { const db = await cgDb(); return new Promise(ok => { const t = db.transaction('files', 'readwrite'); t.objectStore('files').delete(id); t.oncomplete = () => ok(); t.onerror = () => ok(); }); }
 const cgSave = () => store.set(CG_KEY, cgMeta);
 const cgSaveSrc = () => store.set(CGS_KEY, cgSrc);
-const CG_ROM_EXT = ['nes', 'fds', 'smc', 'sfc', 'gb', 'gbc', 'gba', 'md', 'smd', 'gen', 'sms', 'gg', 'a26'], CG_ROM = new RegExp('\\.(' + CG_ROM_EXT.join('|') + '|col|bin)$', 'i');
+const CG_ROM_EXT = ['nes', 'fds', 'smc', 'sfc', 'gb', 'gbc', 'gba', 'md', 'smd', 'gen', 'sms', 'gg', 'a26', 'd64', 'prg', 't64', 'crt', 'tap', 'tzx', 'z80', 'sna', 'wad'], CG_ROM = new RegExp('\\.(' + CG_ROM_EXT.join('|') + '|col|bin)$', 'i');
 const CG_HINT = () => 'An .html or .swf file' + (HB.ready() ? ', or a console game file (' + HB.accepts().map(x => '.' + x).join(' ') + ')' : '') + '. Games that need other files next to them (images, sounds) won’t work from a single upload, so use a game source below for those.';   // console game files (played by the emulator, see 30-homebrew.js)
 const cgNameOf = f => gmPretty(String(f).replace(/\.(html?|swf|nes|fds|smc|sfc|gb|gbc|gba|md|smd|gen|sms|gg|a26)$/i, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/\s+/g, ' ').trim()) || 'My game';
 

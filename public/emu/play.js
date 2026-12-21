@@ -6,11 +6,11 @@
 (function () {
   'use strict';
   var q = new URLSearchParams(location.search), sys = q.get('sys') || '', rom = q.get('rom') || '', name = (q.get('name') || 'Game').slice(0, 80), file = q.get('file') || '';
-  var SYSTEMS = ['nes', 'snes', 'gb', 'gba', 'segaMD', 'segaMS', 'segaGG', 'atari2600'];
+  var SYSTEMS = ['nes', 'snes', 'gb', 'gba', 'segaMD', 'segaMS', 'segaGG', 'atari2600', 'c64', 'fuse', 'prboom'];
   var box = document.getElementById('game');
   function say(t) { box.className = 'emu-msg'; box.textContent = t; }
-  var served = /^\/api\/homebrew\/rom\/[a-z]+\/[^/?#]+$/.test(rom);
-  var own = rom.indexOf('blob:' + location.origin + '/') === 0 && /^[\w .,'()+&!\-[\]]{1,150}\.(nes|fds|smc|sfc|gb|gbc|gba|md|smd|gen|sms|gg|a26|col)$/i.test(file);
+  var served = /^\/api\/homebrew\/rom\/[a-z0-9]+\/[^/?#]+$/.test(rom);
+  var own = rom.indexOf('blob:' + location.origin + '/') === 0 && /^[\w .,'()+&!\-[\]]{1,150}\.(nes|fds|smc|sfc|gb|gbc|gba|md|smd|gen|sms|gg|a26|col|d64|prg|t64|crt|tap|tzx|z80|sna|wad)$/i.test(file);
   if (SYSTEMS.indexOf(sys) < 0 || !(served || own)) { say('This game can\u2019t be started.'); return; }
   var id = 0, s = sys + '|' + (served ? rom : file); for (var i = 0; i < s.length; i++) id = (id * 31 + s.charCodeAt(i)) | 0;
 

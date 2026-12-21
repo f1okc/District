@@ -1,10 +1,11 @@
-/* Homebrew console games (NES, SNES, Game Boy, Game Boy Advance, Genesis, Master System, Game Gear, Atari 2600).
+/* Homebrew console games (NES, SNES, Game Boy, Game Boy Advance, Genesis, Master System, Game Gear, Atari 2600, Commodore 64, ZX Spectrum)
+   and Freedoom (two free Doom-style games).
    The server (server/homebrew.js) says whether the emulator is installed. If it isn't, nothing here shows up at all.
    When it is, two things appear on the Games page: a source called "Homebrew Consoles" (new games that fans and small studios
    made for these old consoles and share for free, from the retrobrews project), and the option to add a console game file of
    your own in Settings, under Games (it stays in this browser and is never sent to the server). */
 const HB = (() => {
-  const GENRE = { nes: 'nes', snes: 'snes', gb: 'game-boy', gba: 'game-boy-advance', genesis: 'genesis', sms: 'master-system', gg: 'game-gear', atari: 'atari-2600' };
+  const GENRE = { nes: 'nes', snes: 'snes', gb: 'game-boy', gba: 'game-boy-advance', genesis: 'genesis', sms: 'master-system', gg: 'game-gear', atari: 'atari-2600', c64: 'commodore-64', zx: 'zx-spectrum', doom: 'shooter' };
   let info = null; const waiting = [];
   const systems = () => (info && info.ok ? info.systems : []);
   const bySys = id => systems().find(s => s.id === id) || null;
@@ -22,7 +23,7 @@ const HB = (() => {
     }).filter(Boolean);
   }
   function enable(i) {
-    info = i; GSRC.homebrew = 'Homebrew Consoles'; GLOAD.homebrew = load;
+    info = i; GSRC.homebrew = 'Homebrew Consoles'; GLOAD.homebrew = load; if (typeof docRefreshStats === 'function') docRefreshStats();
     waiting.splice(0).forEach(f => { try { f(); } catch { /* a screen that went away */ } });
     if (typeof gmReady !== 'undefined' && gmReady) { gmBuildSrc(); if (gmOn('homebrew')) gmLoadSource('homebrew'); }   // the Games page was already open; otherwise it loads the source itself
   }
