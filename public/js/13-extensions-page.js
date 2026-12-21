@@ -134,8 +134,7 @@ function buildExtensionsPage(root) {
   const dis = panels.discover, bar = mk('form', 'exa-bar'), field = mk('input'), clear = mk('button', 'exa-clr'), chips = mk('div', 'exa-chips'), status = mk('p', 'exa-status'), feat = mk('div', 'exa-feat'), head = mk('h2', 'exa-h'), grid = mk('div', 'exa-grid');
   bar.setAttribute('role', 'search'); field.type = 'search'; field.placeholder = 'Search the Chrome Web Store'; field.setAttribute('aria-label', 'Search Chrome extensions'); field.maxLength = 80; field.autocomplete = 'off'; field.spellcheck = false;
   clear.type = 'button'; clear.setAttribute('aria-label', 'Clear search'); clear.append(svg('i-x')); clear.hidden = true;
-  const store_ = mk('button', 'btn exa-web'); store_.type = 'button'; store_.append(svg('i-external-link'), 'Chrome Web Store'); store_.addEventListener('click', () => openLinkInTab(field.value.trim() ? 'https://chromewebstore.google.com/search/' + enc(field.value.trim()) + '?itemTypes=EXTENSION' : 'https://chromewebstore.google.com/category/extensions'));
-  bar.append(svg('i-search'), field, clear); voiceAttach(field); const top = mk('div', 'exa-top'); top.append(bar, store_);
+  bar.append(svg('i-search'), field, clear); voiceAttach(field); const top = mk('div', 'exa-top'); top.append(bar);
   let cat = 'all', token = 0;
   EX_CATS.forEach(([id, label, ic]) => { const c = mk('button', 'exa-chip'); c.type = 'button'; c.dataset.c = id; c.append(svg(ic), label); c.addEventListener('click', () => { field.value = ''; cat = id; showPicks(); }); chips.append(c); });
   status.setAttribute('role', 'status'); dis.append(top, chips, status, feat, head, grid);

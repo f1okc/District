@@ -13,7 +13,6 @@ async function sbPut(id, blob) { const db = await sbDb(); return new Promise((ok
 async function sbGet(id) { const db = await sbDb(); return new Promise((ok, no) => { const q = db.transaction('files').objectStore('files').get(id); q.onsuccess = () => ok(q.result || null); q.onerror = () => no(q.error); }); }
 async function sbDel(id) { const db = await sbDb(); return new Promise(ok => { const t = db.transaction('files', 'readwrite'); t.objectStore('files').delete(id); t.oncomplete = () => ok(); t.onerror = () => ok(); }); }
 const sbSaveMine = () => store.set(SB_MINE, sb.mine);
-const sbHue = n => [...String(n)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 11);
 const sbAll = () => [
   ...sb.mine.map(m => ({ id: 'm:' + m.id, key: m.id, name: m.name, cat: 'mine', mine: true })),
   ...SB_SOUNDS.map(([name, file, cat]) => ({ id: 'b:' + file, name, cat, url: sb.base + encodeURIComponent(file) }))
@@ -149,22 +148,22 @@ function buildSoundboard(root) {
     return sb.view === 'all' ? all : all.filter(s => s.cat === sb.view);
   };
   const pad = (s, i) => {
-    const w = mk('div', 'sbp'), b = mk('button', 'sbp-b'), ic = mk('span', 'sbp-i'), nm = mk('span', 'sbp-n'), eq = mk('span', 'sbp-eq'), f = mk('button', 'sbp-f');
-    w.setAttribute('role', 'listitem'); w.style.setProperty('--h', sbHue(s.name)); w.dataset.id = s.id;
-    b.type = 'button'; b.setAttribute('aria-label', 'Play ' + s.name); ic.append(svg(SB_ICONS[s.cat] || 'i-audio-lines')); ic.setAttribute('aria-hidden', 'true');
+    const w = mk('div', 'sbp'), b = mk('button', 'sbp-b'), nm = mk('span', 'sbp-n'), eq = mk('span', 'sbp-eq'), x = mk('div', 'sbp-x'), f = mk('button', 'sbp-f');
+    w.setAttribute('role', 'listitem'); w.dataset.id = s.id;
+    b.type = 'button'; b.setAttribute('aria-label', 'Play ' + s.name);
     nm.textContent = s.name; eq.setAttribute('aria-hidden', 'true'); eq.append(mk('i'), mk('i'), mk('i'), mk('i'));
-    b.append(ic, nm, eq);
-    if (i < 10 && !sb.q) { const k = mk('kbd', 'sbp-k'); k.textContent = String((i + 1) % 10); k.setAttribute('aria-hidden', 'true'); b.append(k); }
+    const k = mk('kbd', 'sbp-k'); k.setAttribute('aria-hidden', 'true'); if (i < 10 && !sb.q) k.textContent = String((i + 1) % 10); else k.classList.add('none');
+    b.append(nm, k, eq);
     b.addEventListener('click', () => sbPlay(s));
     const warm = () => { if (!sb.bufs.has(s.id) && !sb.fail.has(s.id) && !s.mine) { try { sbBuffer(s).catch(() => {}); } catch { /* no audio here */ } } };
     b.addEventListener('pointerenter', warm); b.addEventListener('focus', warm);
     f.type = 'button'; f.setAttribute('aria-pressed', sb.fav.has(s.id)); f.setAttribute('aria-label', (sb.fav.has(s.id) ? 'Remove ' : 'Add ') + s.name + (sb.fav.has(s.id) ? ' from favorites' : ' to favorites')); f.append(svg('i-star'));
     f.addEventListener('click', () => sbToggleFav(s));
-    w.append(b, f);
     if (s.mine) {
-      const a = mk('div', 'sbp-a'), r = mk('button'), d = mk('button'); r.type = d.type = 'button'; r.setAttribute('aria-label', 'Rename ' + s.name); d.setAttribute('aria-label', 'Remove ' + s.name); r.append(svg('i-pencil')); d.append(svg('i-trash-2'));
-      r.addEventListener('click', () => sbRename(s)); d.addEventListener('click', () => sbRemove(s)); a.append(r, d); w.append(a);
+      const r = mk('button', 'sbp-m'), d = mk('button', 'sbp-m'); r.type = d.type = 'button'; r.setAttribute('aria-label', 'Rename ' + s.name); d.setAttribute('aria-label', 'Remove ' + s.name); r.append(svg('i-pencil')); d.append(svg('i-trash-2'));
+      r.addEventListener('click', () => sbRename(s)); d.addEventListener('click', () => sbRemove(s)); x.append(r, d);
     }
+    x.append(f); w.append(b, x);
     sb.pads.set(s.id, w); return w;
   };
   const TXT = {
