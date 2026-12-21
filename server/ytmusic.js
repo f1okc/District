@@ -14,6 +14,7 @@
   "missing" and the Music page quietly uses its backup catalog (iTunes and Deezer) instead. */
 
 import { tidy as oneOfEach } from './music-rules.js';
+import { createBreakers, UNREACHABLE } from './breaker.js';
 
 const YT_ID = /^[A-Za-z0-9_-]{11}$/;
 const ALBUM_ID = /^MPREb_[A-Za-z0-9_-]{4,40}$/;
@@ -90,9 +91,11 @@ export function artistOf(i) {
 const shelves = (contents, MusicShelf) => (contents && typeof contents.filterType === 'function' ? contents.filterType(MusicShelf) : []);
 const uniq = (list, key) => { const seen = new Set(); return list.filter((x) => x && !seen.has(x[key]) && seen.add(x[key])); };
 
-export function registerYtMusic(app, { env, limited, fetch: customFetch } = {}) {
+export function registerYtMusic(app, { env, limited, fetch: customFetch, breakers } = {}) {
   const PARK_MS = Number(env && env('YT_DLP_PARK_MS')) || 300000;
-  let lib = null, libTried = false, session = null, sessionAt = 0, sessionBad = 0, streak = 0, parkedUntil = 0, busy = 0;
+  let lib = null, libTried = false, session = null, sessionAt = 0, sessionBad = 0, busy = 0;
+  const br = breakers || createBreakers(), BRN = 'music:ytm';
+  br.config(BRN, { openAfter: 4, openMs: PARK_MS, longMs: PARK_MS, label: 'YouTube Music lists' });
   const cache = new Map(), pending = new Map();
 
   async function load() {
@@ -123,19 +126,22 @@ export function registerYtMusic(app, { env, limited, fetch: customFetch } = {}) 
   /* one request at a time per key, a short memory, a few at once, and a pause if YouTube keeps saying no */
   async function run(key, ttl, fn) {
     const hit = cache.get(key); if (hit && hit.until > Date.now()) return hit.v;
-    if (Date.now() < parkedUntil) throw oops('parked');
+    if (!br.allow(BRN).ok) throw oops('parked');
     if (pending.has(key)) return pending.get(key);
     if (busy >= 4) throw oops('busy');
     busy++;
     const p = (async () => {
       try {
         const v = await fn(await music());
-        streak = 0; cache.set(key, { v, until: Date.now() + ttl }); if (cache.size > 300) cache.delete(cache.keys().next().value);
+        br.ok(BRN); cache.set(key, { v, until: Date.now() + ttl }); if (cache.size > 300) cache.delete(cache.keys().next().value);
         return v;
       } catch (e) {
         const x = explain(e);
-        if (x.code === 'blocked' && ++streak >= 4) { parkedUntil = Date.now() + PARK_MS; streak = 0; console.warn('  [music] YouTube Music search keeps getting blocked. Pausing it for ' + Math.round(PARK_MS / 60000) + ' minutes.'); }
-        else if (x.code === 'failed') console.warn('  [music] YouTube Music search: ' + clean(e && e.message, 200));
+        const unreachable = x.code === 'failed' && UNREACHABLE.test(x.detail || '');
+        if (x.code === 'blocked' || unreachable) { if (br.bad(BRN, x.detail, { long: unreachable })) console.warn('  [music] YouTube Music search ' + (unreachable ? 'can’t be reached from this server' : 'keeps getting blocked') + '. Pausing it for ' + Math.round(PARK_MS / 60000) + ' minutes.'); }
+        else if (x.code === 'none') br.ok(BRN);
+        else br.neutral(BRN);
+        if (x.code === 'failed') console.warn('  [music] YouTube Music search: ' + clean(e && e.message, 200));
         throw x;
       } finally { busy--; pending.delete(key); }
     })();

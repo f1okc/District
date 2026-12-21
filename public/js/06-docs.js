@@ -430,10 +430,13 @@ function DOCS() {
           ['**Proxy engines**', 'That the engine files are available.'],
           ['**Private tunnel**', 'That the connection that carries proxied traffic opens. The tunnel is locked to pages from this site (see the note below).'],
           ['**Internet through the tunnel**', 'That a request can reach the web through that tunnel.'],
+          ['**Outside services**', 'Whether the server has paused YouTube, SoundCloud, YouTube Music lists or an AI service because it kept failing (see the note below). Shows as a warning, never a pop-up.'],
           ['**Saved settings**', 'That this browser lets District save your settings.'],
           ['Chrome extensions engine, AI servers', 'Optional parts. If one is missing it shows as a warning on the Contact page, without a pop-up.']
         ]),
         docP('If something that matters isn’t working, a pop-up says what it is, what it affects, and that a fix is in progress. **Check again** runs the checks again, and **Close** hides that pop-up for an hour. Smaller warnings, such as an optional extra being unavailable, don’t pop up, but they show on **Contact → Status and team**.'),
+        docH2('When a service keeps failing'),
+        docP('If YouTube, SoundCloud or an AI service fails five times in a row (four for the music sources), the District server stops sending it requests for a minute. If it can’t be reached at all, the pause is five minutes. Visitors get a plain “paused” message straight away instead of waiting, and the service isn’t hit while it is already unhappy. When the pause ends, one test request goes out. If it works, everything carries on. If it fails, the pause starts again. Your own mistakes (such as a bad model name) never count towards it.'),
         docH2('Who can use the tunnel'),
         docP('The tunnel is locked to District itself. When a page opens a connection, the browser says which site it came from, and the server refuses anything that isn’t this site. That keeps other websites from using your server as their own proxy. One network address can also only hold a set number of open connections at once, so one person can’t use them all up.'),
         docP('It can’t stop a program that isn’t a browser from writing those headers by hand, so if the site is public, keep the link to people you trust. The server owner can change this in the `.env` file with `WISP_ORIGIN_CHECK=0` (turn the check off), `WISP_MAX_PER_IP=800` (the connection cap, 0 for no cap) and `ALLOWED_ORIGINS=other.example` (more sites that may use it).'),
@@ -546,6 +549,7 @@ function DOCS() {
         docFaq([
           ['A video or song won’t play', 'Switch the source (Piped or YouTube (direct) for video; yt-dlp, SoundCloud, Piped or YT Music (direct) for audio) from the watch page or the Music page. If everything fails, check that the District server is running.'],
           ['Music says yt-dlp isn’t installed, or songs stopped playing from it', 'Stop District, run `cd ~/District && npm run music:install`, then start it with `npm start`. That installs or updates yt-dlp. See [[music|Music]].'],
+          ['Music or AI says a service is “paused” or “being given a rest”', 'That service (YouTube, SoundCloud, an AI provider) failed several times in a row, so District stopped asking it for a minute (five if it can’t be reached at all). Asking more would only make it worse. When the pause ends, District sends one test request and carries on if it works. **Server checks → Outside services** shows what is paused and for how long.'],
           ['A site won’t load through the proxy', 'Try another **Proxy Engine** in Settings → Privacy (Scramjet, Ultraviolet or Dynamo). If neither works, use **Open without proxy** on the error screen, or turn **Use Proxy for Sites** off.'],
           ['Music, videos or sites say they need the server', 'Everything that goes through a proxy, plus the AI keys, comes from the District server. Start it with `npm start`, then open the address it prints.'],
           ['The games library looks smaller than it should', 'A few sources are read straight from GitHub, which can briefly rate-limit requests. **Refresh Game Libraries** in Settings → Games after a minute usually brings the rest back.'],

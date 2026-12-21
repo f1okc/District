@@ -23,6 +23,7 @@ import { server as wisp, logging, packet } from '@mercuryworkshop/wisp-js/server
 import { createAdblock } from './server/adblock.js';
 import { createTunnel } from './server/tunnel.js';
 import { createGuard } from './server/guard.js';
+import { createBreakers } from './server/breaker.js';
 
 // Hosting services set PORT themselves. We note that before reading .env, so a PORT line in .env doesn't count as "hosted".
 const HOSTED = Boolean(process.env.PORT);
@@ -107,7 +108,8 @@ await app.register(fastifyStatic, { root: PUBLIC, prefix: '/', maxAge: 0 });
 /* ---------- API ---------- */
 const env = (k) => (process.env[k] || '').trim();
 const { registerMusic } = await import('./server/music.js');
-const music = registerMusic(app, { env, root: ROOT });
+const breakers = createBreakers();   // one shared memory of which outside services are failing (server/breaker.js)
+const music = registerMusic(app, { env, root: ROOT, breakers });
 app.get('/api/status', async () => ({
   ok: true,
   name: 'District',
@@ -119,11 +121,12 @@ app.get('/api/status', async () => ({
   ai: { groq: !!env('GROQ_API_KEY'), gemini: !!env('GEMINI_API_KEY'), openrouter: !!env('OPENROUTER_API_KEY') },
   adblock: { available: adblock.enabled, listed: adblock.view('').listed },
   tunnel: guard.view(),
+  paused: breakers.view(),
   music: await music.status()
 }));
 
 const { registerAI } = await import('./server/ai.js');
-registerAI(app, { env });
+registerAI(app, { env, breakers });
 adblock.register(app);
 app.addHook('onRequest', (req, reply, done) => {   // the start page hands out the ad blocker's random id before anything else loads
   const u = req.raw.url;

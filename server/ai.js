@@ -10,6 +10,7 @@
   Note: anyone who can open your site can use your key's free quota, so there is a small per-visitor limit below.
 */
 import { Readable } from 'node:stream';
+import { createBreakers, UNREACHABLE } from './breaker.js';
 
 const PROVIDERS = {
   groq: { label: 'Groq', keyEnv: 'GROQ_API_KEY', urlEnv: 'GROQ_API_URL', base: 'https://api.groq.com/openai/v1' },
@@ -46,13 +47,22 @@ async function listModels(key, p, env) {
   return out.map((m) => ({ provider: key, id: m.id, name: (m.raw.name && key === 'openrouter' ? String(m.raw.name).replace(/\s*\(free\)\s*$/i, '') : ''), owner: key === 'gemini' ? 'Google' : m.owner }));
 }
 
-export function registerAI(app, { env }) {
+export function registerAI(app, { env, breakers }) {
   let modelCache = { at: 0, list: null };
+  /* An AI service that keeps failing is paused for a minute (five when it can't be reached or turns the key down), see breaker.js. */
+  const br = breakers || createBreakers();
+  const BR = (k) => 'ai:' + k;
+  for (const [k, p] of Object.entries(PROVIDERS)) br.config(BR(k), { label: p.label });
+  const pausedMessage = (p, retryIn) => `${p.label} has been failing, so District is giving it a rest. Try again in about ${Math.max(5, Math.ceil(retryIn / 5000) * 5)} seconds.`;
 
   app.get('/api/ai/models', async () => {
     if (modelCache.list && Date.now() - modelCache.at < 10 * 60_000) return { models: modelCache.list };
     const on = Object.entries(PROVIDERS).filter(([, p]) => env(p.keyEnv));
-    const results = await Promise.allSettled(on.map(([k, p]) => listModels(k, p, env)));
+    const results = await Promise.allSettled(on.map(async ([k, p]) => {
+      if (!br.allow(BR(k)).ok) throw new Error(`${p.label} is paused`);
+      try { const out = await listModels(k, p, env); br.ok(BR(k)); return out; }
+      catch (e) { const m = String((e && e.message) || e); const status = /answered (\d+)/.exec(m); br.bad(BR(k), m, { long: !status || status[1] === '401' || status[1] === '403' || UNREACHABLE.test(m) }); throw e; }
+    }));
     const list = results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
     if (list.length || !on.length) modelCache = { at: Date.now(), list };
     return { models: list, providers: on.map(([k]) => k) };
@@ -84,6 +94,9 @@ export function registerAI(app, { env }) {
     if (chars > MAX_CHARS) return reply.code(413).send({ error: { message: 'That chat is too long. Start a new one.' } });
     if (limited(req.ip)) return reply.code(429).send({ error: { message: 'You are sending messages very quickly. Wait a few minutes.' } });
 
+    const gate = br.allow(BR(provider));
+    if (!gate.ok) return reply.code(503).header('retry-after', String(Math.ceil(gate.retryIn / 1000))).send({ error: { message: pausedMessage(p, gate.retryIn) } });
+
     const ac = new AbortController();
     // Stop asking the AI service if the visitor closes the page or presses Stop. (Watch the response, not the request:
     // the request "closes" as soon as its body has been read.)
@@ -98,14 +111,20 @@ export function registerAI(app, { env }) {
       });
     } catch {
       if (ac.signal.aborted) return reply.hijack();
+      br.bad(BR(provider), 'no answer', { long: true });
       return reply.code(502).send({ error: { message: `${p.label} did not answer. Try again in a moment.` } });
     }
     if (!upstream.ok || !upstream.body) {
       let message = '';
       try { const j = await upstream.json(); message = (j.error && j.error.message) || (Array.isArray(j) && j[0] && j[0].error && j[0].error.message) || ''; } catch { /* no body */ }
       const status = upstream.status === 429 ? 429 : upstream.status === 404 ? 404 : 502;
+      /* a bad model name or message is the visitor's doing; busy servers, rate limits and a refused key are the service's */
+      if (upstream.status >= 500 || upstream.status === 429) br.bad(BR(provider), `${upstream.status} ${message}`);
+      else if (upstream.status === 401 || upstream.status === 403) br.bad(BR(provider), `${upstream.status} ${message}`, { long: true });
+      else br.neutral(BR(provider));
       return reply.code(status).send({ error: { message: message || `${p.label} said no (${upstream.status}).` } });
     }
+    br.ok(BR(provider));
     reply.hijack();
     reply.raw.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache, no-transform', connection: 'keep-alive', 'x-accel-buffering': 'no' });
     const body = Readable.fromWeb(upstream.body);

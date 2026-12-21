@@ -33,6 +33,12 @@ const Checks = (() => {
     { id: 'ext', label: 'Chrome extensions engine', effect: 'Chrome extensions won’t run.', level: 'warn', run: async () => { await files(['/vendor/sapphire.js', '/vendor/sapphire-sw-router.js']); return 'Ready'; } },
     { id: 'ai', label: 'AI servers', effect: 'The hosted AI models won’t answer. On-device models still work.', level: 'warn', run: async () => { if (!status) throw new Error('Not checked yet.'); const a = status.ai || {}; if (!Object.values(a).some(Boolean)) throw new Error('No AI key is set on this server.'); return 'At least one is set up'; } },
     { id: 'music', label: 'Music engine (yt-dlp)', effect: 'Music still plays through Piped, which is slower and less reliable.', level: 'warn', run: async () => { if (!status) throw new Error('Not checked yet.'); const m = status.music || {}; if (!m.ytdlp) throw new Error('yt-dlp isn’t installed on this server. Run  npm run music:install  in the District folder, then restart.'); return 'yt-dlp ' + m.version + ' is ready'; } },
+    { id: 'paused', label: 'Outside services', effect: 'A service that keeps failing is paused for a minute or more, so its songs, lists or answers won’t load until the pause ends.', level: 'warn', run: async () => {
+      if (!status) throw new Error('Not checked yet.');
+      const down = Object.values(status.paused || {}).filter(x => x.state === 'paused');
+      if (down.length) throw new Error(down.map(x => x.label + ' is paused for about ' + (x.retryIn >= 90 ? Math.round(x.retryIn / 60) + ' minutes' : x.retryIn + ' seconds')).join('. ') + '. District tries it again by itself when the pause ends.');
+      return 'All answering';
+    } },
     { id: 'store', label: 'Saved settings', effect: 'Your settings, bookmarks and history can’t be saved.', run: async () => { localStorage.setItem('district.check', '1'); localStorage.removeItem('district.check'); return 'Working'; } }
   ];
   let last = null, running = null, popup = null;
