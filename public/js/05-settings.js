@@ -1,28 +1,24 @@
 /* Preferences, settings page, history log, extensions, account and app menu */
-const INTERNAL = 'district:settings', ABOUT = 'district:about', AI_URL = 'district:ai', GAMES_URL = 'district:games', MUSIC_URL = 'district:music', YOUTUBE_URL = 'district:youtube', SAFE_URL = 'https://classroom.google.com/';
-/* pages that aren't open yet, and the links to individual games */
-const GAMES_PFX = 'district:games/';
+const INTERNAL = 'district:settings', ABOUT = 'district:about', AI_URL = 'district:ai', MUSIC_URL = 'district:music', YOUTUBE_URL = 'district:youtube', SAFE_URL = 'https://classroom.google.com/';
+/* pages that aren't open yet */
 const SOON = {};   // page name -> [title, icon, text]: a placeholder page for something that is not open yet
 /* pages District builds itself in JavaScript (see 13-extensions-page.js and 19-soundboard.js) */
 const APP = { extensions: ['Extensions', 'i-puzzle'], soundboard: ['Soundboard', 'i-audio-lines'] };
 const APP_PAGES = {};
 const QUICK_META = { extensions: 'Extensions', soundboard: 'Soundboard', settings: 'Settings', contact: 'Contact', docs: 'Docs' };
 const DOCS_URL = 'district:docs', CONTACT_URL = 'district:contact';
-const DISTRICT_PAGES = ['settings', 'about', 'ai', 'games', 'music', 'youtube', 'docs', 'contact', ...Object.keys(APP), ...Object.keys(SOON)];
-const isGameUrl = u => typeof u === 'string' && u.startsWith(GAMES_PFX);
-const isGamesPane = u => u === GAMES_URL || isGameUrl(u);
+const DISTRICT_PAGES = ['settings', 'about', 'ai', 'music', 'youtube', 'docs', 'contact', ...Object.keys(APP), ...Object.keys(SOON)];
 const isAppUrl = u => typeof u === 'string' && u.startsWith('district:') && !!APP[u.slice(9)];
 const isSoonUrl = u => typeof u === 'string' && u.startsWith('district:') && !!SOON[u.slice(9)];
 function parseDistrict(v) {
   const m = String(v).trim().match(/^district:\/\/([a-z]+)((?:\/[^\s?#]*)?)$/i); if (!m) return null;
   const pg = m[1].toLowerCase(); if (!DISTRICT_PAGES.includes(pg)) return null;
-  const path = m[2].replace(/\/+$/, '');
-  return 'district:' + pg + (pg === 'games' && /^\/[\w-]+\/[^/]+/.test(path) ? path : '');
+  return 'district:' + pg;
 }
 const THEMES = { gray: ['#c9ccd3', '#62666f', '#474a52'], indigo: ['#b9beff', '#4f5cec', '#7c4fe8'], sakura: ['#ffb4d2', '#d6336c', '#e0457f'], ocean: ['#9bdcff', '#0284c7', '#2563eb'], forest: ['#a7f3c0', '#15803d', '#0f766e'], sunset: ['#ffc59a', '#c2410c', '#be123c'], amber: ['#ffd98a', '#b45309', '#c2410c'] };
 const FONTS = { system: 'ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif', humanist: 'Optima,Candara,"Segoe UI",Seravek,"Gill Sans",sans-serif', geometric: '"Avenir Next",Avenir,Montserrat,"Century Gothic",Futura,sans-serif', rounded: 'ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",system-ui,sans-serif', serif: 'Georgia,"Times New Roman",serif', classic: 'Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif', mono: 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace', typewriter: '"Courier New",Courier,"Lucida Console",monospace', casual: '"Comic Sans MS","Chalkboard SE","Marker Felt","Segoe Print",cursive', condensed: '"Arial Narrow","Roboto Condensed","Helvetica Neue Condensed","Franklin Gothic Medium",sans-serif' };
 const SITE_TITLES = { classroom: 'Classroom', docs: 'Untitled document - Google Docs', drive: 'My Drive - Google Drive' };
-const PREF_DEFAULTS = { v: 2, skin: 'district', lightMode: 'dark', serverChecks: true, pageAnim: true, voiceBtn: true, preCloak: false, preCloakAsk: false, preCloakPage: 'elements', favCloak: false, favPreset: 'notes', favTitle: '', favIcon: '', aiBtn: 'auto', aiBtnUrl: '', theme: 'gray', font: 'system', bg: 'waves', navScale: '1', tabsBar: true, shortcuts: true, compact: false, incognito: false, siteTitle: 'default', startCloak: false, panic: false, panicKey: '', panicUrl: SAFE_URL, calm: false, noBm: false, aiAnim: true, aiSave: true, aiStats: true, aiEnter: true, closePrev: false, proxyOn: true, proxyEngine: 'auto', identity: 'real', rtcGuard: false, perf: 'auto', adblock: true, adAllow: [], ytRegion: 'auto', accent: '', textSize: '1', corner: 'default', tileSize: 'md', searchW: 'md', wmStyle: 'gradient', crown: true, aiModeBtn: true, quickBar: true, tileLabels: true, userName: '', ytHistory: true, ytPlayer: 'direct', splashOn: true, loadAnim: true, musicRecent: true, exp: {}, cloakOn: false, cloakPct: 30, cloakMethod: 'blank', gamesSaves: false, gamesRecent: true, gamesAnim: true };
+const PREF_DEFAULTS = { v: 2, skin: 'district', lightMode: 'dark', serverChecks: true, pageAnim: true, voiceBtn: true, preCloak: false, preCloakAsk: false, preCloakPage: 'elements', favCloak: false, favPreset: 'notes', favTitle: '', favIcon: '', aiBtn: 'auto', aiBtnUrl: '', theme: 'gray', font: 'system', bg: 'waves', navScale: '1', tabsBar: true, shortcuts: true, compact: false, incognito: false, siteTitle: 'default', startCloak: false, panic: false, panicKey: '', panicUrl: SAFE_URL, calm: false, noBm: false, aiAnim: true, aiSave: true, aiStats: true, aiEnter: true, closePrev: false, proxyOn: true, proxyEngine: 'auto', identity: 'real', rtcGuard: false, perf: 'auto', adblock: true, adAllow: [], ytRegion: 'auto', accent: '', textSize: '1', corner: 'default', tileSize: 'md', searchW: 'md', wmStyle: 'gradient', crown: true, aiModeBtn: true, quickBar: true, tileLabels: true, userName: '', ytHistory: true, ytPlayer: 'direct', splashOn: true, loadAnim: true, musicRecent: true, exp: {}, cloakOn: false, cloakPct: 30, cloakMethod: 'blank' };
 const saved0 = store.get('district.prefs', {});
 if (saved0 && typeof saved0 === 'object' && (!saved0.exp || typeof saved0.exp !== 'object')) saved0.exp = {};
 let prefs = { ...PREF_DEFAULTS, ...(saved0 && typeof saved0 === 'object' ? saved0 : {}) };
@@ -76,7 +72,7 @@ const SCHEMA = {
     { k: 'panicKey', t: 'Panic Shortcut', d: 'Click the box, then press the key that triggers the redirect. It works while focus is on District itself, not inside a loaded page.', type: 'key' },
     { k: 'panicUrl', t: 'Safe Page', d: 'Where the panic key sends you.', type: 'text', ph: SAFE_URL },
     { k: 'serverChecks', t: 'Server Checks', d: 'When District opens, it checks in the background that everything it needs has loaded. If something is wrong, a pop-up tells you what. See the results on the Contact page.', type: 'toggle' },
-    { k: 'adblock', t: 'Ad Blocker', d: 'Blocks ads and trackers in the sites you open through District, and hides the empty boxes ads leave behind. On YouTube it also skips video ads, which can stop working when YouTube changes. Some games wait for an ad before they start. If one gets stuck, turn this off or let that ad server through below.', type: 'toggle' },
+    { k: 'adblock', t: 'Ad Blocker', d: 'Blocks ads and trackers in the sites you open through District, and hides the empty boxes ads leave behind. On YouTube it also skips video ads, which can stop working when YouTube changes. Some sites wait for an ad before they carry on. If one gets stuck, turn this off or let that ad server through below.', type: 'toggle' },
     { k: 'proxyOn', t: 'Use Proxy for Sites', d: 'Sites you open or type in, and Google and Bing results, load through the proxy so more of them can show inside District. Turn this off only if you want pages to load directly.', type: 'toggle' },
     { k: 'proxyEngine', t: 'Proxy Engine', d: 'Which proxy opens sites, search results and links. Automatic uses Scramjet, which is the best on modern sites. Ultraviolet is older and its makers have retired it, so some big sites load slowly or break there. Dynamo is brand new, tiny and fast, but it is still in alpha, and browser extensions only work on Scramjet pages. If a site won’t load, try another engine.', type: 'select', o: [['auto', 'Automatic'], ['scramjet', 'Scramjet'], ['ultraviolet', 'Ultraviolet (older)'], ['dynamo', 'Dynamo (new, alpha)']] },
     { k: 'identity', t: 'Browser Identity', d: 'Which browser sites think you are using. Pick a phone to get phone layouts, or a TV for a big-screen layout. It changes what the site’s server and its own scripts see, together, so they agree. Works in Scramjet only (the other engines show your own browser). It does not make you anonymous, and pages you already have open need a reload. Some sites behave oddly when the identity doesn’t match your screen.', type: 'select', o: Identity.options() },
@@ -90,11 +86,6 @@ const SCHEMA = {
     { k: 'aiStats', t: 'Show Response Stats', d: 'Show the model, token count and speed under each reply.', type: 'toggle' },
     { k: 'aiEnter', t: 'Enter to Send', d: 'Press Enter to send and Shift+Enter for a new line. Turn this off to send with Ctrl+Enter.', type: 'toggle' },
     { k: 'aiAnim', t: 'AI Page Animations', d: 'Smooth message, menu and sidebar animations on the AI page.', type: 'toggle' }
-  ],
-  games: [
-    { k: 'gamesSaves', t: 'Allow Game Saves', d: 'Let games keep their progress. This runs games with full access to this page’s storage, so it is off by default and games run in a sandbox.', type: 'toggle' },
-    { k: 'gamesRecent', t: 'Remember Recently Played', d: 'Show a “Continue playing” row on the Games page.', type: 'toggle' },
-    { k: 'gamesAnim', t: 'Games and About Animations', d: 'Card, player and scroll animations on the Games and About pages.', type: 'toggle' }
   ]
 };
 const ctls = {};
@@ -126,7 +117,7 @@ function applyPrefs() {
   el.start.dataset.bg = prefs.bg;
   if (typeof adblockSync === 'function') adblockSync();
   const ck = (prefs.cloakOn ? 1 : 0) + ':' + prefs.cloakPct; if (ck !== clLast) { clLast = ck; cloakSync(); }
-  const lite = Perf.on(); Perf.sync(); c.toggle('pg-calm', prefs.pageAnim === false || lite); c.toggle('no-voice', prefs.voiceBtn === false); c.toggle('ai-calm', !prefs.aiAnim || lite); c.toggle('gm-calm', !prefs.gamesAnim || lite); el.aiFoot.textContent = prefs.aiEnter ? 'Enter to send · Shift+Enter for a new line · AI can make mistakes.' : 'Ctrl+Enter to send · Enter for a new line · AI can make mistakes.';
+  const lite = Perf.on(); Perf.sync(); c.toggle('pg-calm', prefs.pageAnim === false || lite); c.toggle('no-voice', prefs.voiceBtn === false); c.toggle('ai-calm', !prefs.aiAnim || lite); c.toggle('about-calm', prefs.pageAnim === false || lite); el.aiFoot.textContent = prefs.aiEnter ? 'Enter to send · Shift+Enter for a new line · AI can make mistakes.' : 'Ctrl+Enter to send · Enter for a new line · AI can make mistakes.';
   const acc = /^#[0-9a-f]{6}$/i.test(prefs.accent || '') ? prefs.accent : '';
   if (acc) { r.style.setProperty('--acc', acc); r.style.setProperty('--grad', 'linear-gradient(135deg,' + acc + ',color-mix(in srgb,' + acc + ' 55%,#000))'); }
   { /* light mode: the accent gets darker so it still reads on a light page; the start-up screen keeps the dark values through --acc-d */
@@ -253,7 +244,7 @@ const notesExt = (() => {
 })();
 const EXT_CATALOG = [
   { id: 'focus', name: 'Focus Mode', icon: 's-eye', desc: 'Hides the sidebar and bookmarks bar so nothing distracts you.', css: '.side,.bmbar{display:none!important}' },
-  { id: 'reader', name: 'Reading Mode', icon: 's-bookopen', desc: 'Larger, airier text on the About, Settings, Docs, Games and AI pages.', css: '.md,.utext,.ab-card p,.ab-card li,.st span,.doc-body p,.doc-body li{font-size:1.07em!important;line-height:1.75!important}' },
+  { id: 'reader', name: 'Reading Mode', icon: 's-bookopen', desc: 'Larger, airier text on the About, Settings, Docs and AI pages.', css: '.md,.utext,.ab-card p,.ab-card li,.st span,.doc-body p,.doc-body li{font-size:1.07em!important;line-height:1.75!important}' },
   { id: 'contrast', name: 'High Contrast', icon: 's-palette', desc: 'Brighter text and stronger borders across District.', css: ':root{--muted:#d6d9e0!important;--line:rgba(255,255,255,.24)!important;--line-2:rgba(255,255,255,.55)!important}' },
   { id: 'calm', name: 'Calm Mode', icon: 's-shield', desc: 'Turns off animations and transitions for a quieter, faster feel.', css: '*,*::before,*::after{animation:none!important;transition:none!important}' },
   { id: 'clock', name: 'Toolbar Clock', icon: 's-clock', desc: 'Shows the time and date in the toolbar.', js: clockExt },
@@ -489,21 +480,8 @@ const CREDITS = [
     ['StevenBlack/hosts', 'The list of about 90,000 ad and tracker names the ad blocker starts with.', ['MIT'], 'b-github'],
     ['Wisp, libcurl.js and bare-mux', 'The tunnel that carries proxied traffic from the District server to the sites (wisp-js, libcurl-transport and bare-mux, from Mercury Workshop).', ['LGPL-3.0', 'AGPL-3.0', 'MIT'], 'b-github'],
     ['Sapphire', 'Runs Chrome extensions inside proxied pages, by x8rr. Installed from npm. It has no license file yet.', ['No license'], 'b-github'],
-    ['Cherri', 'Another proxy site (cherriunblocked/svg and x8rr/cherri-v3). It inspired the tunnel lock, the coded error messages, browser identity, the website test, the command palette, performance mode and console games. None of its code is used.', ['Ideas only'], 'b-github'],
+    ['Cherri', 'Another proxy site (cherriunblocked/svg and x8rr/cherri-v3). It inspired the tunnel lock, the coded error messages, browser identity, the website test, the command palette, and performance mode. None of its code is used.', ['Ideas only'], 'b-github'],
     ['Fastify', 'The small web server that runs District.', ['MIT'], 'b-github']
-  ] },
-  { t: 'Games', i: 'i-gamepad-2', c: [
-    ['Official sites', 'Popular games open on their makers’ own websites. District only links to them.', ['Their own terms'], 'i-gamepad-2'],
-    ['js13kGames', 'The yearly contest for games of 13 kB or less, run by Andrzej Mazur. Thousands of entries open on the contest’s own site, each credited there to its maker.', ['Their own terms'], 'b-github'],
-    ['Simon Tatham’s puzzles', 'Eight games of the Puzzle Collection, by Simon Tatham and contributors. District serves its own build of the official source (public/puzzles/).', ['MIT'], 'i-puzzle'],
-    ['Browser games', 'Space Huggers (Frank Force), Underrun (Dominic Szablewski), HexGL (Thibaut Despoulain), A Dark Room and Gridland (Doublespeak Games), Particle Clicker (CERN Webfest team), Tower Building (BMQB), Astray (wwwtyro), BreakLock (maxwellito), Cube Composer (David Peter), Elevator Saga (Magnus Wolffelt) and The Evolution of Trust (Nicky Case). Each opens from its maker’s own site.', ['GPL', 'MIT', 'MPL', 'CC0'], 'b-github'],
-    ['Console homebrew', 'Free software and Creative Commons games by their makers: Tangram Games; AntonioND; Damian Yerrick; eishiya; furrtek; mdsteele; DevEd; Dr. Ludos; statico; Martin Holtkamp; quinnp; Adrián JG; João Godinho; Zalo; Cppchriscpp; Tobias Rojahn; godai / Gniazdo Światów; StudioGuma; NotImplementedLife; FerrantePescara; Sanqui; ISSOtm, Kai, Parzival, Charmy; Graham Coulby (IonicLimb); invertedHat; Oliver Balfour; bbbbbr; Lemmy Hawkins; Jaensche; binji; The Void; tbsp; Yvar de Goffau; BonsaiDen; Rafagars; Willems Davy; Zone Booth; nuclear; BreadMakesYouFull; retroromrunner; origamiscienceguy; evanbowman; Deft Spade; Corwin Kuiper and Gwilym Kuiper; Corwin Kuiper and Gwilym Kuiper, with music by Sam Williams; Matthew Steele, Jon Moran, The Retro Room; Nova Squirrel. Files come from the gbdev, gbadev and nesdev homebrew databases.', ['GPL', 'MIT', 'CC BY'], 'i-gamepad-2'],
-    ['Ruffle', 'The Flash emulator that runs .swf games in the browser.', ['MIT', 'Apache 2.0'], 'i-zap'],
-    ['EmulatorJS', 'The emulator behind the console games, Freedoom and your own console game files. It is served by the District server and never contacts another site.', ['GPL-3.0'], 'b-github'],
-    ['Console cores', 'FCEUmm (NES), Snes9x (SNES), Gambatte (Game Boy), mGBA (Game Boy Advance), Genesis Plus GX (Genesis and Game Gear), SMS Plus GX (Master System), Stella (Atari 2600), VICE (Commodore 64), Fuse (ZX Spectrum) and PrBoom (Freedoom), built for EmulatorJS. Snes9x and Genesis Plus GX are free for non-commercial use only.', ['GPL', 'MPL', 'Non-commercial'], 'b-github'],
-    ['Freedoom', 'Two complete, free first-person shooters in the style of Doom, made by the Freedoom project. Installed on the District server along with the emulator.', ['BSD-3-Clause'], 'b-github'],
-    ['SCOWL word lists', 'The English words that Word Guess checks guesses against and picks answers from, by Kevin Atkinson, through the wordlist-english package.', ['Free to use'], 'i-spell-check'],
-    ['Game creators', 'Every game belongs to its creators. District only loads them.', ['Not affiliated'], 'i-gamepad-2']
   ] },
   { t: 'Sounds and extensions', i: 'i-audio-lines', c: [
     ['Soundboard sounds', 'The built-in clips come from digitalcolony/soundboard-pwa on GitHub. District lists a small hand-picked set of them.', ['MIT'], 'b-github'],

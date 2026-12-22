@@ -308,150 +308,19 @@ function ytCloseWatch(quiet) {
 }
 function ytStop() { if (yv.built && !el.ytWatch.hidden) ytCloseWatch(true); }
 function youtubeShow() { if (!yv.built) ytBuild(); }
-function gamesShow() { if (CONFIG.gamesOff) return; if (!gmReady) gmInit(); else if (!gmSeen) { gmSeen = true; if (gmSort === 'rnd') { gmShuffle(); gmApply(); } } gmSeen = true; if (typeof Play !== 'undefined' && Play.showed) Play.showed(); }
-const paintFav = () => { const on = gmCur && gmFav.has(gmCur.k); el.gmPfav.classList.toggle('on', !!on); el.gmPfav.setAttribute('aria-pressed', !!on); };
-const paintSave = () => el.gmPsave.setAttribute('aria-pressed', !!prefs.gamesSaves);
-function gmVers() {
-  const vs = gmVs(gmCur);
-  if (vs.length < 2) { el.gmVers.replaceChildren(); return; }
-  const o = vs.map((v, i) => [String(i), GSRC[v.src] || v.src]);
-  const w = dropdown({ k: 'gmver', t: 'Source', cls: 'dd-src', label: 'Source', icon: 'i-layers', avatar: true, head: ['Play from', vs.length + ' sources'], o, onPick: val => {
-    const i = +val; gmVer = i; gmProx = false; gmLoad();
-    const e = entry(), u = gmLink(gmCur, i);
-    if (isGameUrl(e.url) && e.url !== u) { e.url = u; gmWant = u; render(); }
-  } });
-  w.paint(String(gmVer)); el.gmVers.replaceChildren(w);
-}
-function gmPlay(G, ver) {
-  const mv = gmVs(G)[ver || 0] || gmVs(G)[0];
-  gmCur = G; gmVer = ver || 0; gmProx = false;
-  gmRemember(G);
-  el.gmPtitle.textContent = G.name; paintFav(); paintSave(); gmVers();
-  el.gmPlay.hidden = false; gmLoad();
-}
-function gmClose(reset) {
-  gmRun++; clearTimeout(gmTimer); el.gmPlay.hidden = true; el.gmFrame.src = 'about:blank';
-  if (gmBlob) { URL.revokeObjectURL(gmBlob); gmBlob = ''; }
-  if (reset && gmReady) { el.gmQ.value = ''; gmGenre = 'all'; gmSrcSel = 'all'; gmBuildSrc(); gmBuildChips(); gmApply(); } else gmRows();
-}
-function gmLoadUi(show, text, pct) { el.gmLoad.hidden = !show; if (text) el.gmLt.textContent = text; if (pct) el.gmLbi.style.width = pct + '%'; }
-function injectBase(html, url, force) {
-  if (/<base\s/i.test(html)) return html;
-  if (!force && !/<(?:script|link|img|source|audio|video)\b[^>]*\b(?:src|href)=["'](?!https?:|data:|\/\/|#|javascript:|blob:|mailto:)[^"']+["']/i.test(html)) return html;
-  const base = '<base href="' + escH(url.replace(/[?#].*$/, '').replace(/[^/]*$/, '')) + '"><script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(\'a[href^="#"]\');if(a)e.preventDefault()},true)<\/script>';
-  return /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + base) : base + html;
-}
-/* jsDelivr serves .html files as plain text, so a game page that opens another .html file in a frame would show that file's code.
-   gmUnwrap() skips a wrapper page whose only job is to hold the real game in a frame (CKV works like this), and gmInline() fetches any other
-   inner .html pages itself and puts them in their frames as srcdoc, so every page runs as a page. */
-const gmHtmlHref = (x, url) => { try { const a = new URL(String(x).replace(/&amp;/g, '&'), url); return /\.html?$/i.test(a.pathname) && a.origin === new URL(url).origin ? a.href : ''; } catch { return ''; } };
-async function gmUnwrap(html, url, my) {
-  const m = /<iframe\b[^>]*\bid=["']gameFrame["'][^>]*>/i.exec(html), sm = m && /\bsrc=(["'])(.*?)\1/i.exec(m[0]), href = sm ? gmHtmlHref(sm[2], url) : '';
-  if (!href) return { html, url };
-  try { const inner = await (await jget(href, 1)).text(); if (my !== gmRun) return { html, url }; return { html: inner, url: href }; } catch { return { html, url }; }
-}
-/* A game page that runs in a locked frame can't touch localStorage, sessionStorage or cookies, and a game that tries just stops.
-   This tiny script goes at the top of every such page and gives it temporary stand-ins (they last until the game is closed). */
-const GM_SHIM = '<script>(function(){function mem(){var d={},a={getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null}};return new Proxy(a,{get:function(t,p){if(p===\'length\')return Object.keys(d).length;if(p in a)return a[p];return Object.prototype.hasOwnProperty.call(d,p)?d[p]:undefined},set:function(t,p,v){d[p]=String(v);return true},deleteProperty:function(t,p){delete d[p];return true},has:function(t,p){return p in d||p in a},ownKeys:function(){return Object.keys(d)},getOwnPropertyDescriptor:function(t,p){return p in d?{value:d[p],enumerable:true,configurable:true,writable:true}:undefined}})}[\'localStorage\',\'sessionStorage\'].forEach(function(n){try{window[n].length}catch(e){try{Object.defineProperty(window,n,{value:mem(),configurable:true})}catch(x){}}});try{document.cookie}catch(e){try{Object.defineProperty(document,\'cookie\',{get:function(){return\'\'},set:function(){},configurable:true})}catch(x){}}})()<\/script>';
-const gmShim = html => /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + GM_SHIM) : /<html[^>]*>/i.test(html) ? html.replace(/<html[^>]*>/i, m => m + GM_SHIM) : GM_SHIM + html;
-const gmBaseOf = (html, url) => { const m = /<base\s[^>]*\bhref=["']([^"']+)["']/i.exec(html); try { return m ? new URL(m[1], url).href : url; } catch { return url; } };
-/* a page whose whole body is one frame onto an outside site (and maybe a logo): returns that site's address, so it can be opened on its own */
-function gmOnlyFrame(html) {
-  const body = (/<body[^>]*>([\s\S]*)<\/body>/i.exec(html) || [0, html.replace(/<head[\s\S]*?<\/head>/i, '')])[1].replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '');
-  const fr = [...body.matchAll(/<iframe\b[^>]*>/gi)]; if (fr.length !== 1 || /<(canvas|video|embed|object)\b/i.test(body)) return '';
-  const sm = /\bsrc=(["'])(https?:\/\/.*?)\1/i.exec(fr[0][0]); if (!sm) return '';
-  return body.replace(/<iframe\b[\s\S]*?<\/iframe>/i, '').replace(/<[^>]+>/g, '').trim().length < 40 ? sm[2].replace(/&amp;/g, '&') : '';
-}
-async function gmInline(html, url, depth, my) {
-  if (depth > 3 || !/<iframe\b/i.test(html)) return html;
-  let out = html; const root = gmBaseOf(html, url);
-  for (const m of [...html.matchAll(/<iframe\b[^>]*>/gi)]) {
-    const tag = m[0], sm = /\bsrc=(["'])(.*?)\1/i.exec(tag), href = sm ? gmHtmlHref(sm[2], root) : ''; if (!href) continue;
-    let inner; try { inner = await (await jget(href, 1)).text(); } catch { continue; }
-    if (my !== gmRun) return out;
-    inner = gmShim(await gmInline(injectBase(inner, href, true), href, depth + 1, my));
-    const nt = tag.replace(sm[0], '').replace(/<iframe\b/i, () => '<iframe srcdoc="' + inner.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '"');
-    out = out.replace(tag, () => nt);
-  }
-  return out;
-}
-/* a frame that a proxy engine has taken over is thrown away and replaced, so the next game starts from a clean frame */
-function gmFreshFrame() {
-  const old = el.gmFrame; if (!old._sjP && !old._uvTame && !old.dataset.px) return old;
-  const n = document.createElement('iframe'); n.id = 'gm-frame'; n.title = 'Game'; old.replaceWith(n); el.gmFrame = n; return n;
-}
-let gmProx = false, gmRealUrl = '';
-async function gmLoad() {
-  const G = gmCur, vs = gmVs(G), v = vs[gmVer] || vs[0], my = ++gmRun, viaProxy = gmProx; let fr = el.gmFrame;
-  if (el.gmFrame._sjP || el.gmFrame._uvTame || el.gmFrame.dataset.px) { el.gmFrame.src = 'about:blank'; fr = gmFreshFrame(); }
-  clearTimeout(gmTimer); gmLoadUi(true, 'Fetching game…', 20);
-  el.gmPprox.hidden = !(v.direct && !v.own && !v.emu && prefs.proxyOn); el.gmPprox.setAttribute('aria-pressed', gmProx);
-  if (gmBlob) { URL.revokeObjectURL(gmBlob); gmBlob = ''; } gmHtml = ''; gmRealUrl = '';
-  let src = v.url, loose = false, emu = !!v.emu;   // emu: a console game, played by the emulator page on this site (see 30-homebrew.js)
-  try {
-    if (v.url.startsWith('mine:')) {
-      const o = await cgOpen(v.url.slice(5).split('/')[0], G.name); if (my !== gmRun) return;
-      if (o.rom) { emu = true; gmBlob = URL.createObjectURL(o.rom); src = HB.playUrl(o.sys, gmBlob, G.name, o.file); gmLoadUi(true, 'Starting the emulator…', 60); }   // a console file from this browser
-      else if (o.html) { loose = /ruffle-player/.test(o.html); gmHtml = o.html; gmBlob = URL.createObjectURL(new Blob([o.html], { type: 'text/html' })); src = gmBlob; gmLoadUi(true, 'Starting game…', 70); }
-      else { src = o.url; try { const r = await DP.fetch(o.url); if (!r.ok) throw new Error('HTTP ' + r.status); const html = injectBase(await r.text(), o.url, false); if (my !== gmRun) return; gmHtml = html; gmBlob = URL.createObjectURL(new Blob([html], { type: 'text/html' })); src = gmBlob; gmLoadUi(true, 'Starting game…', 70); } catch { if (my !== gmRun) return; gmLoadUi(true, 'Opening the game directly…', 60); } }
-    }
-    else if (viaProxy && v.direct && /^https?:/.test(v.url)) { gmLoadUi(true, prefs.proxyOn ? 'Opening the game through the proxy…' : 'Opening the game…', 45); }
-    else if (v.direct) { gmLoadUi(true, 'Starting game…', 60); }
-    else {
-      try {
-        const r = await jget(v.url, 1); let page = { html: await r.text(), url: v.url }; if (my !== gmRun) return;
-        if (v.base) page = await gmUnwrap(page.html, page.url, my); if (my !== gmRun) return;
-        const alone = v.base ? gmOnlyFrame(page.html) : '';
-        if (alone) { gmRealUrl = alone; src = alone; el.gmPprox.hidden = !prefs.proxyOn; gmLoadUi(true, viaProxy ? 'Opening the game through the proxy…' : 'Starting game…', 70); }
-        else {
-          let html = injectBase(page.html, page.url, v.base); if (v.base) html = await gmInline(html, page.url, 0, my); if (my !== gmRun) return;
-          html = gmShim(html); gmHtml = html; gmBlob = URL.createObjectURL(new Blob([html], { type: 'text/html' })); src = gmBlob; gmLoadUi(true, 'Starting game…', 70);
-        }
-      } catch { if (my !== gmRun) return; gmLoadUi(true, 'Opening the game directly…', 60); }
-    }
-  } catch { if (my !== gmRun) return; gmLoadUi(true, 'That game couldn’t be started. Try another source, or open it in a cloaked window.'); return; }
-  fr.setAttribute('allow', 'fullscreen; gamepad; autoplay; clipboard-write; encrypted-media; accelerometer; gyroscope; picture-in-picture; web-share');
-  /* A page that lives on another address can safely have its own storage (it is still walled off from District), and many games need it.
-     A page made from District's own files (a blob or srcdoc) must not, or it would share District's storage. */
-  const remote = /^https?:/i.test(src) && (() => { try { return new URL(src).origin !== location.origin; } catch { return false; } })();
-  if (prefs.gamesSaves || loose) fr.removeAttribute('sandbox');
-  else fr.setAttribute('sandbox', 'allow-scripts ' + (v.own || emu || remote ? 'allow-same-origin ' : '') + 'allow-pointer-lock allow-popups allow-forms allow-modals allow-downloads allow-orientation-lock allow-presentation');
-  fr.onload = () => { if (my === gmRun && fr.src !== 'about:blank') { clearTimeout(gmTimer); gmLoadUi(false, '', 100); } };
-  const proxUrl = gmRealUrl || v.url;
-  if (viaProxy && /^https?:/.test(proxUrl) && prefs.proxyOn) {
-    fr.dataset.px = '1'; gmTimer = setTimeout(() => { if (my === gmRun) gmLoadUi(true, 'Still loading… some games take a while. You can also open it in a cloaked window.'); }, 15000);
-    try { await DP.load(fr, prefs.proxyEngine, proxUrl); }
-    catch (e) { if (my === gmRun) gmLoadUi(true, 'The proxy couldn’t open this game' + (e && e.message ? ' (' + e.message + ')' : '') + '. Check that District is running with its server, or pick another proxy in Settings.'); }
-    return;
-  }
-  fr.src = src;
-  gmTimer = setTimeout(() => { if (my === gmRun) gmLoadUi(true, 'Still loading… some games take a while. You can also open it in a cloaked window.'); }, 15000);
-}
-function gmOpenCloaked() {
-  if (!gmCur) return;
-  if (!gmHtml) { const u = gmRealUrl || (gmVs(gmCur)[gmVer] || gmVs(gmCur)[0]).url; window.open(u, '_blank', 'noopener'); return; }
-  if (prefs.cloakMethod === 'blob') { window.open(URL.createObjectURL(new Blob([gmHtml], { type: 'text/html' })), '_blank'); return; }
-  const w = window.open('about:blank', '_blank'); if (!w) { toast('Pop-ups are blocked. Allow pop-ups for this page, then try again.'); return; }
-  w.document.open(); w.document.write(gmHtml); w.document.close();
-}
-
 /* about page */
 let abObs = null, abKey = '';
 function aboutShow() {
   luSym('puzzle'); luSym('palette');
-  el.abV.textContent = 'Version ' + APP_VERSION; el.abGamesP.textContent = 'Official game sites, contest games and free homebrew, plus your own.';
-  el.abG.textContent = Math.max(gmList.length, GM_TOTAL).toLocaleString() + '+ games'; el.abM.textContent = (aiModels.length || '10+') + ' AI models';
-  const nums = [['abNGames', Math.max(gmList.length, GM_TOTAL)], ['abNSrc', Object.keys(GSRC).length], ['abNAi', aiModels.length || 10], ['abNIcons', Object.keys(LUCIDE).length]], key = nums.map(x => x[1]).join(',');
-  if (CONFIG.gamesOff) {
-    el.abGamesP.textContent = 'Games are under maintenance and will be back soon.'; el.abG.textContent = 'Games back soon';
-    el.abNGames.parentNode.hidden = el.abNSrc.parentNode.hidden = true; el.abGamesLi.innerHTML = '<b>Games.</b> Under maintenance for now.';
-  }
+  el.abV.textContent = 'Version ' + APP_VERSION;
+  el.abM.textContent = (aiModels.length || '10+') + ' AI models';
+  const nums = [['abNAi', aiModels.length || 10], ['abNIcons', Object.keys(LUCIDE).length]], key = nums.map(x => x[1]).join(',');
   if (abKey !== key) { abKey = key; nums.forEach(([id, n]) => { const e = el[id], t0 = performance.now(); const tick = t => { const k = Math.min(1, (t - t0) / 900); e.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))).toLocaleString(); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }); }
   if (abObs) return;
   abObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); abObs.unobserve(e.target); } }), { root: el.abMain, threshold: .1 });
   $$('#about-page .rev').forEach((n, i) => { n.style.setProperty('--d', (i % 3) * 70 + 'ms'); abObs.observe(n); });
-  el.abAi.addEventListener('click', () => openInternal(AI_URL)); el.abGames.addEventListener('click', () => openInternal(GAMES_URL)); el.abMusic.addEventListener('click', () => openInternal(MUSIC_URL)); el.abYoutube.addEventListener('click', () => openInternal(YOUTUBE_URL));
-  $$('#about-page .ab-tile[data-go]').forEach(b => b.addEventListener('click', () => { const g = b.dataset.go; if (g === 'ai') openInternal(AI_URL); else if (g === 'games') openInternal(GAMES_URL); else if (g === 'music') openInternal(MUSIC_URL); else if (g === 'youtube') openInternal(YOUTUBE_URL); else openSettings(); }));
+  el.abAi.addEventListener('click', () => openInternal(AI_URL)); el.abMusic.addEventListener('click', () => openInternal(MUSIC_URL)); el.abYoutube.addEventListener('click', () => openInternal(YOUTUBE_URL));
+  $$('#about-page .ab-tile[data-go]').forEach(b => b.addEventListener('click', () => { const g = b.dataset.go; if (g === 'ai') openInternal(AI_URL); else if (g === 'music') openInternal(MUSIC_URL); else if (g === 'youtube') openInternal(YOUTUBE_URL); else openSettings(); }));
   el.abCredits.addEventListener('click', () => { openSettings('credits'); });
 }
 

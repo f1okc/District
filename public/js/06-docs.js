@@ -63,11 +63,9 @@ function docCards(list) {
 }
 function docStats(list) {
   const w = mk('div', 'dx-stats');
-  list.forEach(([n, l]) => { const d = mk('div'), b = mk('b'), s = mk('span'); b.textContent = n; if (l === 'game sources') b.dataset.gsrc = '1'; s.textContent = l; d.append(b, s); w.append(d); });
+  list.forEach(([n, l]) => { const d = mk('div'), b = mk('b'), s = mk('span'); b.textContent = n; s.textContent = l; d.append(b, s); w.append(d); });
   return w;
 }
-/* the game-source count is only final once the server has said whether console games are installed */
-function docRefreshStats() { const n = String(Object.keys(GSRC).length); document.querySelectorAll('[data-gsrc]').forEach(b => { b.textContent = n; }); }
 function docFaq(items) {
   const w = mk('div', 'dx-faq');
   items.forEach(([q, a]) => {
@@ -77,27 +75,25 @@ function docFaq(items) {
   return w;
 }
 function DOCS() {
-  const tabs = CONFIG.maxTabs, sources = Object.keys(GSRC).length;   // only the stat card below shows it, and docRefreshStats() keeps that one right
+  const tabs = CONFIG.maxTabs;
   return [
     { id: 'overview', g: 'Get started', t: 'Welcome', icon: 's-bookopen',
-      lede: 'District is a start page that works like a small browser inside your browser. These docs cover every part of it, from tabs and search to games, music and privacy.',
+      lede: 'District is a start page that works like a small browser inside your browser. These docs cover every part of it, from tabs and search to music, AI and privacy.',
       body: () => [
-        docStats([[tabs, 'tabs at once'], [sources, 'game sources'], ['0', 'accounts to browse']]),
+        docStats([[tabs, 'tabs at once'], ['0', 'accounts to browse']]),
         docH2('Start here'),
         docCards([
           ['start', 'i-rocket', 'Getting started', 'What District is and where your data lives.'],
-          ['games', 's-games', 'Games', 'Search the library, switch sources and share game links.'],
           ['music', 's-music', 'Music', 'Browse artists, keep a queue and pick a playback source.'],
           ['youtube', 's-youtube', 'YouTube', 'Trending, categories, search and a watch page.'],
           ['ai', 's-ai', 'AI', 'A chat assistant with modes, files, pictures and voice input.'],
           ['soundboard', 'i-audio-lines', 'Soundboard', 'A board of pads that play on a tap, with your own clips too.'],
           ['extensions', 's-puzzle', 'Extensions', 'Chrome extensions, built-in extras and scripts for the sites you open.'],
-          ['playables', 'i-gamepad-2', 'District Games', 'Thirty-three mini-games that run inside District.'],
           ['privacy', 's-shield', 'Privacy and cloaking', 'Incognito, tab disguises, the panic key and the proxy.'],
-          ['adblock', 's-shield', 'Ad blocker', 'Blocks ads and trackers, and what to do if a game gets stuck.'],
+          ['adblock', 's-shield', 'Ad blocker', 'Blocks ads and trackers, and what to do if a site gets stuck.'],
           ['identity', 'i-user-round', 'Browser identity', 'Show sites a phone or TV layout, and keep WebRTC from giving away your address.'],
           ['perf', 'i-gauge', 'Performance mode', 'Fewer animations and timers for a slow computer, switched on by itself when needed.'],
-          ['palette', 'i-command', 'Command palette', 'Press Ctrl+K to jump to any tab, page, setting, game or action.']
+          ['palette', 'i-command', 'Command palette', 'Press Ctrl+K to jump to any tab, page, setting or action.']
         ]),
         docH2('Look something up'),
         docCards([
@@ -112,7 +108,6 @@ function DOCS() {
         docP('District is a start page that works like a small browser inside your browser: it has its own tabs, address bar, search, bookmarks and history, plus built-in apps that live at `district://` addresses instead of out on the open web.'),
         docH2('Built-in apps'),
         docTable(['App', 'Address', 'What it does'], [
-          ['[[games|Games]]', docAddr('district://games'), 'A searchable library of games from over twenty different sources.'],
           ['[[music|Music]]', docAddr('district://music'), 'A streaming-style app for songs and artists.'],
           ['[[youtube|YouTube]]', docAddr('district://youtube'), 'Trending, categories, search, watch history and saved videos.'],
           ['[[ai|AI]]', docAddr('district://ai'), 'A chat assistant with several modes.'],
@@ -201,16 +196,15 @@ function DOCS() {
         docH2('What it finds'),
         docTable(['Label', 'What it is'], [
           ['**Tab**', 'One of your open tabs. Choose it to switch to it. With nothing typed, the open tabs are listed first.'],
-          ['**Page**', 'Games, Music, YouTube, AI, Docs, Contact, Extensions, Soundboard and About.'],
+          ['**Page**', 'Music, YouTube, AI, Docs, Contact, Extensions, Soundboard and About.'],
           ['**Setting**', 'Each section of Settings, so `privacy` or `skins` takes you straight there.'],
           ['**Action**', 'New tab, close or reopen a tab, split view, full screen, the ad blocker, performance mode, quick exit and running the checks.'],
           ['**Skin**', 'Change the browser layout without opening Settings.'],
           ['**Music**', 'Pause, play, next and previous, shown while a song is queued.'],
-          ['**Bookmark**, **History**', 'Anything you saved, and pages you opened recently, once you type two letters.'],
-          ['**Game**', 'A game from your game libraries. It opens on the Games page.']
+          ['**Bookmark**, **History**', 'Anything you saved, and pages you opened recently, once you type two letters.']
         ]),
         docP('Anything that matches nothing can still be used: the last row searches for it (or opens it, if it looks like a web address), the same as the address bar would. Pressing `/` jumps straight to the address bar.'),
-        docCall('note', 'The palette only looks at things already on your device: your tabs, bookmarks, history and the game lists District loaded. What you type in it is not stored and is not sent anywhere until you choose the search row.')
+        docCall('note', 'The palette only looks at things already on your device: your tabs, bookmarks, history. What you type in it is not stored and is not sent anywhere until you choose the search row.')
       ] },
     { id: 'shortcuts', g: 'Get started', t: 'Shortcuts and quick links', icon: 's-bookmark',
       lede: 'The tiles on the home page, the icons in the sidebar, and the quick links row under the search bar.',
@@ -221,77 +215,9 @@ function DOCS() {
           'Click **Edit** (or the pencil) to enter edit mode.',
           'Drag a shortcut to a new spot, or focus it and use `Alt` plus an arrow key to move it.'
         ]),
-        docP('Each list holds up to ' + CONFIG.maxShortcuts + ' shortcuts. **Reset Shortcuts** in Settings → Advanced puts both lists back to the defaults (Games, Music, YouTube, AI) without touching anything else.'),
+        docP('Each list holds up to ' + CONFIG.maxShortcuts + ' shortcuts. **Reset Shortcuts** in Settings → Advanced puts both lists back to the defaults (Music, YouTube, AI) without touching anything else.'),
         docH2('Quick links'),
         docP('Under the home page’s search bar sits the quick links row: Extensions, Soundboard, Settings, Contact and Docs. It can be hidden with the **Quick Links Bar** toggle in Settings → Customize.'),
-      ] },
-    { id: 'games', g: 'Apps', t: 'Games', icon: 's-games',
-      lede: 'Thousands of games in one searchable library, with a link for every one.',
-      body: () => [
-        ...(CONFIG.gamesOff ? [docCall('warn', 'The Games page is under maintenance, so no games can be played right now. The rest of this page describes how it works when it’s on.', 'Under maintenance')] : []),
-        docP('Next to the search bar on the Games page there is a small square button. Hover over it to see what it does and click it to switch the page between **Web games** (the library below) and **District Games** (small games that run inside District itself, see [[playables|District Games]]).'),
-        docH2('Finding games'),
-        docP('District doesn’t pass around other people’s games. Each one is either opened on its maker’s own site (or the contest site it was entered on), or is free software or Creative Commons. Search by name, filter by genre, or use the **Source** dropdown on the right of the search row to see one group at a time.'),
-        docTable(['Source', 'What is in it'], [
-          ['**Official Sites**', 'Popular games such as Cookie Clicker, Minecraft Classic, Slither.io and Tetris. Each opens in a new District tab on its maker’s own site.'],
-          ['**js13k Game Jam**', 'Thousands of small games made for the yearly js13kGames contest. Each opens in a new District tab on the contest’s site.'],
-          ['**Open Source**', 'Browser games such as HexGL, A Dark Room and Space Huggers. Each one opens from its maker’s own site.'],
-          ['**Puzzles**', 'Eight favorites from Simon Tatham’s Portable Puzzle Collection (Mines, Sudoku, Net and more). They run from the District server itself.'],
-          ['**Console Games**', 'Free Game Boy, Game Boy Advance and NES games made by fans and small studios, plus **Freedoom**. They play in the built-in emulator.']
-        ]),
-        docP('The **Featured** order shows the well-known games first and is shuffled every time you open the page. The **Sort** menu can also order the list A to Z or Z to A, and the shuffle button next to it opens a random game. Continue Playing and Favorites get their own rows once you’ve played a few.'),
-        docH2('Playing a game'),
-        docP('Games from **Official Sites** and **js13k Game Jam** open in their own tab, like any website. Close the tab to come back. The other games play inside the Games page, and the bar above them has these controls:'),
-        docTable(['Control', 'What it does'], [
-          ['**Back**', 'Stops the game and returns to the games list. Pressing Esc or closing the game’s tab does the same.'],
-          ['**Source**', 'Appears when a game is in more than one of your sources. Pick one to switch versions: the game reloads and its address updates to match.'],
-          ['**Globe**', 'Appears for games that load straight from another site. If a game stays blank, press it to load the game through the proxy instead.'],
-          ['**Star**', 'Adds the game to your Favorites.'],
-          ['**Reload**', 'Reloads the game.'],
-          ['**Shield**', 'Lets the game keep its progress. See the note below.'],
-          ['**Full screen**', 'Fills the screen with the game.'],
-          ['**Copy link**', 'Copies the game’s `district://` address.'],
-          ['**Cloaked window**', 'Opens the game in a cloaked window.']
-        ]),
-        docCall('warn', 'The shield toggle is off by default, so games normally run sandboxed. Turning it on lets a game keep its progress, in exchange for fuller access to this page’s storage.', 'About game saves'),
-        docH2('Game links'),
-        docP('Every game has its own address, such as `district://games/puzzles/mines`, so a specific game can be bookmarked, shared, or typed straight into the address bar. The **Copy link** button in the player copies that address.'),
-        docH2('Console games'),
-        docP('The **Console Games** source holds free Game Boy, Game Boy Advance and NES games whose makers released them under open licenses, and **Freedoom**, two complete free first-person shooters in the style of Doom. They play in the browser with the EmulatorJS emulator. Press the **Play** button inside the game to start it, which also lets the sound begin. Keys, a gamepad and a touch screen all work, and the small menu bar under the game has save states and the controls.'),
-        docP('You can also add a console game file of your own (`.nes`, `.smc`, `.sfc`, `.gb`, `.gbc`, `.gba`, `.md`, `.gen`, `.smd`, `.sms`, `.gg`, `.a26`, `.d64`, `.prg`, `.tap`, `.tzx`, `.z80`, `.wad` and a few more) in **Settings → Games**, the same way as an `.html` file. It stays in this browser and is never sent to the server.'),
-        docCall('note', 'District doesn’t include commercial games, and it doesn’t include the BIOS files that some consoles need, so consoles that need one (the ColecoVision, for one) aren’t supported. The emulator is downloaded when District is installed. If that download failed, the Console Games source doesn’t appear until whoever runs District runs `npm run emulator:install` and restarts it.'),
-        docH2('A game stays blank'),
-        docP('Some networks block a game maker’s site, and some games need 3D graphics that older computers don’t have. For a game that loads from another site, press the **globe** button in the player to load it through the proxy. Games that open in their own tab already go through District’s proxy. The puzzles and console games come from your own District server, so they aren’t affected by blocks on other sites.'),
-        docH2('Game libraries'),
-        docP('Settings → Games can refresh your game sources, and clear your recently-played or favorites lists. Game sources are switched on and off from the **Source** menu on the Games page.')
-        ,docH2('Your own games and sources'),
-        docP('**Settings → Games** lets you add your own games. They stay in this browser.'),
-        docTable(['What', 'How it works'], [
-          ['**A game file**', 'Choose or drop a single `.html` file, a Flash `.swf` file or a console game file (see Console games above). It is stored in this browser and shows up on the Games page under **My games**. Flash files play with Ruffle.'],
-          ['**A game by link**', 'Paste the address of a game page and give it a name. District fetches it through the tunnel when you play it.'],
-          ['**A game source**', 'A whole library. Give a link to a JSON list of games (each with a `name` and a `url`, and optionally a `thumb`), or a GitHub repository such as `owner/repo` that holds game folders. District tests it before adding it. It then appears in the **Source** menu, can be switched off, and can be removed.']
-        ]),
-        docCall('note', 'A single uploaded file can’t bring along images or sounds that sit next to it. For games like that, put them in a GitHub repository and add the repository as a source. Games from your own sources run in the same sandbox as the built-in ones.')
-      ] },
-    { id: 'playables', g: 'Apps', t: 'District Games', icon: 'i-gamepad-2',
-      lede: 'Thirty-three small games that run inside District, with scores that stay on your device.',
-      body: () => [
-        docH2('Opening them'),
-        docP('On the Games page, use the switch at the top and pick **District Games**. The page changes into the same kind of shelf as the web games: the same header, genre chips, a Popular row and cover cards with each game’s initials. Nothing is downloaded from another site and nothing goes through the proxy, so they work as soon as District has loaded. The game code is only loaded the first time you open the shelf.'),
-        docP('Search the shelf, sort it, filter by category, press the shuffle button for a random game, or click the star on a card to save it under **★ Saved**. A game’s card shows your best score once you have one, and the games you played last show up under **Continue playing**.'),
-        docH2('What’s there'),
-        docTable(['Category', 'Games'], [
-          ['**Arcade**', 'Snake, Brick Breaker, Pong Rally, Flap, Hurdle Run, Tower Stack, Meteor Dodge, Aim Trainer'],
-          ['**Puzzle**', '2048, Minesweeper, Slide 15, Lights Out, Memory Match, Flood Fill, Tower Shift'],
-          ['**Word**', 'Word Guess, Hangman, Word Scramble, Typing Sprint'],
-          ['**Brain**', 'Reaction Time, Simon Says, Number Memory, Math Sprint, Colour Clash, Count Up'],
-          ['**Board**', 'Tic-Tac-Toe, Connect Four, Reversi, Pig Dice (all against the computer)'],
-          ['**Casual**', 'Whack-a-Mole, Rock Paper Scissors, Pocket Mint, Higher or Lower']
-        ]),
-        docP('Each game shows how to play under the board, and has its own keys (arrow keys or WASD for most, number keys where they fit). On a touch screen you can tap, drag or swipe instead.'),
-        docH2('Scores and sound'),
-        docP('The bar above a game shows your **Score** and **Best**. **Restart** starts a new round, the speaker button turns sound effects on or off, and **Full screen** fills the screen. Best scores are saved in this browser. For games where a lower number wins (moves, tries or time), the lowest is kept.'),
-        docCall('note', 'Word Guess checks your guess against a dictionary of about 12,600 five-letter English words, and picks the answer from about 2,200 common ones, so a made-up word is turned down and doesn’t use up a try. Pocket Mint saves its coins and machines in this browser, and it only earns while the page is open.')
       ] },
     { id: 'music', g: 'Apps', t: 'Music', icon: 's-music',
       lede: 'A streaming-style app for songs and artists.',
@@ -392,7 +318,6 @@ function DOCS() {
           ['**AI**', 'Whether chats are saved, the on-device models that download once and then work offline, models you add from Hugging Face, and your own AI sources.'],
           ['**Music**', 'The default playback source, **Check Music Sources**, and clearing your recently played songs, liked songs and playlists.'],
           ['**YouTube**', 'The default player, the trending region, autoplay and watch history.'],
-          ['**Games**', 'Game saves, your own game files and game sources, refreshing the libraries, and clearing your recently played or favorite games.'],
           ['**Experiments**', 'Two things still being tried out, both off by default: Light or Dark Mode and Dynamic Music Colors.'],
           ['**History**', 'Recent pages, stored on this device only and capped at 200 entries.'],
           ['**Credits**', 'Who and what District is built from.'],
@@ -437,8 +362,8 @@ function DOCS() {
         docP('It also hides the empty boxes ads leave behind, and on YouTube it skips video ads.'),
         docH2('Turn it on or off'),
         docP('It is **on** by default. The switch is **Ad Blocker** in Settings → Privacy. It is your own switch: turning it off changes nothing for anyone else who uses the same District server. Reload a page that is already open to see the change.'),
-        docH2('If a game or site gets stuck'),
-        docP('Some games wait for an ad to finish before they start. When the ad server is blocked, a few of them wait forever. Open Settings → Privacy → Ad blocker. **Blocked Requests** lists what was stopped, newest first. Press **Let through** next to the ad server the game was waiting for, then reload the game. You can also type a name yourself under **Let These Through**, or just turn the ad blocker off.'),
+        docH2('If a site gets stuck'),
+        docP('Some sites wait for an ad to finish before they carry on. When the ad server is blocked, a few of them wait forever. Open Settings → Privacy → Ad blocker. **Blocked Requests** lists what was stopped, newest first. Press **Let through** next to the ad server the game was waiting for, then reload the game. You can also type a name yourself under **Let These Through**, or just turn the ad blocker off.'),
         docH2('What it can’t do'),
         docTable(['Limit', 'Why'], [
           ['**YouTube video ads**', 'They come from YouTube’s own servers, so they can’t be blocked by name. District skips them with a small script instead. It is best effort: YouTube changes its page often, so it can stop working for a while.'],
@@ -506,7 +431,6 @@ function DOCS() {
         docTable(['Check', 'What it looks at'], [
           ['**District server**', 'That the server answers, and which proxy engines it has.'],
           ['**Page files**', 'That District’s own styles and scripts loaded.'],
-          ['**Game library**', 'That the game lists are there.'],
           ['**Proxy engines**', 'That the engine files are available.'],
           ['**Private tunnel**', 'That the connection that carries proxied traffic opens. The tunnel is locked to pages from this site (see the note below).'],
           ['**Internet through the tunnel**', 'That a request can reach the web through that tunnel.'],
@@ -575,7 +499,7 @@ function DOCS() {
         docTable(['Action', 'What it does'], [
           ['**Reset All Settings**', 'Starts over: settings, shortcuts, bookmarks, history, playlists, saved chats and added AI sources are all cleared.'],
           ['**Clear All Tabs**', 'Closes every open tab.'],
-          ['**Export Data**', 'Downloads your settings, shortcuts, bookmarks, history, playlists, scores and saved chats as one file. Your uploaded games, your sound clips and downloaded AI models are not included.'],
+          ['**Export Data**', 'Downloads your settings, shortcuts, bookmarks, history, playlists and saved chats as one file. Your sound clips and downloaded AI models are not included.'],
           ['**Import Data**', 'Restores from that file and reloads the page.'],
           ['**Reset Shortcuts**', 'Puts the shortcut lists back to the defaults.'],
           ['**Clear Bookmarks**', 'Removes your bookmarks.'],
@@ -600,7 +524,7 @@ function DOCS() {
         docH2('Tabs and navigation'),
         docTable(['Shortcut', 'What it does'], [
           [docKeys('/'), 'Focus the address bar'],
-          [docKeys('Ctrl+K'), 'Open the command palette: jump to a tab, page, setting, game or action'],
+          [docKeys('Ctrl+K'), 'Open the command palette: jump to a tab, page, setting or action'],
           [docKeys('Alt+T'), 'New tab'],
           [docKeys('Alt+W'), 'Close the current tab'],
           [docKeys('Alt+Shift+T'), 'Reopen the last closed tab'],
@@ -610,7 +534,7 @@ function DOCS() {
         docH2('Pages and tools'),
         docTable(['Shortcut', 'What it does'], [
           [docKeys('Ctrl+F'), 'Find in page (on District’s own pages)'],
-          [docKeys('Esc'), 'Close a menu or the find bar, or leave a game'],
+          [docKeys('Esc'), 'Close a menu or the find bar'],
           [docKeys('Space'), 'Play or pause, on the Music page'],
           [docKeys('Alt+Arrow keys'), 'Reorder a shortcut while editing']
         ])
@@ -623,8 +547,6 @@ function DOCS() {
           [docAddr('district://settings'), 'Settings'],
           [docAddr('district://about'), 'About District'],
           [docAddr('district://ai'), 'AI chat'],
-          [docAddr('district://games'), 'Games library'],
-          [docAddr('district://games/<source>/<slug>'), 'A specific game'],
           [docAddr('district://music'), 'Music'],
           [docAddr('district://youtube'), 'YouTube'],
           [docAddr('district://docs'), 'These docs'],
@@ -643,7 +565,6 @@ function DOCS() {
           ['Music or AI says a service is “paused” or “being given a rest”', 'That service (YouTube, SoundCloud, an AI provider) failed several times in a row, so District stopped asking it for a minute (five if it can’t be reached at all). Asking more would only make it worse. When the pause ends, District sends one test request and carries on if it works. **Server checks → Outside services** shows what is paused and for how long.'],
           ['A site won’t load through the proxy', 'Try another **Proxy Engine** in Settings → Privacy (Scramjet, Ultraviolet or Dynamo). If neither works, use **Open without proxy** on the error screen, or turn **Use Proxy for Sites** off.'],
           ['Music, videos or sites say they need the server', 'Everything that goes through a proxy, and the hosted AI models, comes from the District server. It has to be running (`npm start`), and District has to be opened from the address it prints.'],
-          ['A game shows a blank screen', 'Press the **globe** button above the game to load it through the proxy. Some 3D games also need a computer with working graphics acceleration.'],
           ['A pop-up says something isn’t working', 'That is Server Checks. It lists what failed and what it affects. Press **Check again** after a minute, or look at **Contact → Status and team**. If “Internet through the tunnel” fails, the server can’t reach the web, which usually means the host is blocking outgoing connections.'],
           ['An extension’s button does nothing', 'Reload the extension from its right-click menu, then open a page in a **new tab**, since extensions only run on pages opened with Scramjet. Some extensions need parts of Chrome that Sapphire doesn’t have, and won’t work at all.'],
           ['My own AI source says it can’t be reached', 'For a service on your own computer (Ollama, LM Studio), choose **Straight from this browser** and make sure it allows this site’s address (for Ollama, set `OLLAMA_ORIGINS`). For a service on the internet, choose **Through District’s tunnel** and check the address ends the way the service says, often in `/v1`.']

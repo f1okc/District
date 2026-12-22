@@ -1,4 +1,4 @@
-/* The Extensions page (district:extensions): a two-pane app like Games and Music.
+/* The Extensions page (district:extensions): a two-pane app like Music.
    Discover: search the Chrome Web Store, or browse popular picks by topic, and add real Chrome extensions.
    Installed: everything you added, with pin, on/off, options, reload and remove, plus install by file, link or ID.
    Built-in: District's own small extensions and your custom styles.

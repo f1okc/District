@@ -225,7 +225,7 @@ function render() {
   });
   const vis = split || [cur], seen = new Map();
   vis.forEach((t, i) => { const pn = paneOf(t); if (pn) seen.set(pn, split ? (i ? 'r' : 'l') : ''); });
-  [el.start, el.settingsPage, el.aboutPage, el.aiPage, el.gamesPage, el.musicPage, el.youtubePage, el.docsPage, el.contactPage, ...Object.values(soonPane), ...Object.values(appPane), ...tabs.map(t => t.frame).filter(Boolean), ...tabs.map(t => t.errNode).filter(Boolean)].forEach(pn => {
+  [el.start, el.settingsPage, el.aboutPage, el.aiPage, el.musicPage, el.youtubePage, el.docsPage, el.contactPage, ...Object.values(soonPane), ...Object.values(appPane), ...tabs.map(t => t.frame).filter(Boolean), ...tabs.map(t => t.errNode).filter(Boolean)].forEach(pn => {
     const sd = seen.get(pn); pn.classList.toggle('show', sd !== undefined);
     if (sd) pn.dataset.side = sd; else delete pn.dataset.side;
   });
@@ -236,9 +236,6 @@ function render() {
   if (split) [el.splHl, el.splHr].forEach((h, i) => { const t = split[i], te = t.entries[t.i]; h.lastChild.textContent = te.url ? te.label || hostOf(te.url) : 'New Tab'; setIcon(h.firstChild, tabIcon(te)); h.setAttribute('aria-pressed', t === cur); });
   if (visUrl(AI_URL)) aiShow();
   aiWas = visUrl(AI_URL);
-  const gUrl = vis.map(t => t.entries[t.i].url).find(isGamesPane);
-  if (gUrl) { gamesShow(); gmSync(gUrl); }
-  else { gmSeen = false; if (!tabs.some(t => isGamesPane(t.entries[t.i].url))) { if (!el.gmPlay.hidden) gmClose(true); else if (gmReady && (gmGenre !== 'all' || el.gmQ.value)) gmClose(true); } }
   if (visUrl(MUSIC_URL)) musicShow();
   if (visUrl(YOUTUBE_URL)) youtubeShow();
   if (!tabs.some(t => t.entries[t.i].url === YOUTUBE_URL)) ytStop();

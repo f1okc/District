@@ -4,7 +4,7 @@ How to run District on a Chromebook, check that it works, and fix the usual prob
 
 District is a real website with a small server behind it. You start the server in a Terminal, then open District in Chrome.
 
-Contents: [Get it running](#get-it-running) · [Start and stop](#start-and-stop) · [Update it](#update-it) · [Check it works](#check-it-works) · [Music with yt-dlp](#music-with-yt-dlp) · [Console games](#console-games) · [Hosted AI](#hosted-ai-optional) · [Put it online](#put-it-online-optional) · [Codespaces](#no-linux-use-codespaces) · [Troubleshooting](#troubleshooting)
+Contents: [Get it running](#get-it-running) · [Start and stop](#start-and-stop) · [Update it](#update-it) · [Check it works](#check-it-works) · [Music with yt-dlp](#music-with-yt-dlp) · [Hosted AI](#hosted-ai-optional) · [Put it online](#put-it-online-optional) · [Codespaces](#no-linux-use-codespaces) · [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -81,11 +81,10 @@ Try these in order. Each one tests a different part.
 | Type `wikipedia.org` in the address bar | Wikipedia opens **inside** District. |
 | In **Settings → Privacy → Proxy Engine**, pick another engine and open a page again | It still loads. Some sites work better in one engine than another. |
 | Search for something in the address bar | Results open in the same tab. The small icon on the left switches search engine. |
-| Open **Games** | A maintenance notice shows. Games are off for now. |
 | Open **Music**, search for a song and click it | It plays. Drag the progress bar to skip. |
 | In **Extensions → Discover**, search `dark reader` and press **Add** | Its icon appears on the toolbar. It works on pages opened in a **new tab**. |
 | Open **Soundboard** and tap a pad | The sound plays. The first tap on each sound loads it, so give it a second. |
-| Press **Ctrl + K** and type `games` | A box opens with Games first. Enter opens it. |
+| Press **Ctrl + K** and type `music` | A box opens with Music first. Enter opens it. |
 | Open **Contact → Status and team** | Green ticks. Red means something District needs isn't working. Yellow means an optional extra is off (hosted AI shows yellow until it is set up). |
 
 The same **Status and team** tab has **Test websites**, which tries a list of real sites through each proxy engine and says which ones work.
@@ -117,24 +116,6 @@ cd ~/District && printf '\nYT_DLP_COOKIES=%s\n' "$PWD/cookies.txt" >> .env
 ```
 
 Keep your music use personal: YouTube's rules limit using its content outside its own apps. Online hosts often can't use yt-dlp at all, because YouTube blocks most hosting companies, so it works best on your own computer.
-
----
-
-## Console games
-
-**Games are under maintenance for now.** This section applies once they're back on (`gamesOff: false` in `public/js/01-config.js`).
-
-The **Console Games** source in Games holds 66 free Game Boy, Game Boy Advance and NES games, plus **Freedoom**, two complete free first-person shooters. The emulator that plays them is downloaded by `npm install`.
-
-- Press **Play** inside a game to start it.
-- Add a console game file of your own in **Settings → Games**. It stays in your browser.
-- Only games that are free to share are included: no commercial games and no BIOS files.
-
-If the source is missing, the download didn't finish. Stop District, then:
-
-```bash
-cd ~/District && npm run emulator:install && npm start
-```
 
 ---
 
@@ -259,9 +240,8 @@ cd ~/District && npm run check
 | `localhost:3000` won't open | Press **Ctrl + C**, run `HOST=0.0.0.0 npm start`, and open it again. |
 | "This needs the District server" | The page was opened without the server. Run `npm start` and use `http://localhost:3000`. |
 | A site loads blank or broken | Try another **Proxy Engine** in Settings → Privacy. Some sites block proxies, and some only work in one engine. |
-| A game stays on a loading screen | The ad blocker may be blocking an ad the game waits for. In **Settings → Privacy → Ad blocker**, press **Let through** next to that ad server, or switch the blocker off. |
+| A site stays on a loading screen | The ad blocker may be blocking an ad the site waits for. In **Settings → Privacy → Ad blocker**, press **Let through** next to that ad server, or switch the blocker off. |
 | An extension does nothing | Extensions only run on pages opened with **Scramjet**, and only in tabs opened after you added them. |
 | "The extension engine is not installed" | Run `npm install` again. |
 | Music says yt-dlp isn't installed | See [Music with yt-dlp](#music-with-yt-dlp). |
-| Console games are missing | See [Console games](#console-games). |
 | `git pull` says your local changes would be overwritten | A file in the folder was edited. Run `git stash`, then update again. |

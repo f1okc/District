@@ -31,7 +31,7 @@ async function artistImg(name) {
   muArt[k] = u; const ks = Object.keys(muArt); if (ks.length > 400) delete muArt[ks[0]]; muSave('artists', muArt); return u;
 }
 function artImg(box, name, fallback) {
-  box.dataset.i = name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?'; box.style.setProperty('--h', gmHue(name.toLowerCase()));
+  box.dataset.i = name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?'; box.style.setProperty('--h', hueOf(name.toLowerCase()));
   const put = u => { const im = mk('img'); im.alt = ''; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; im.onerror = () => { im.remove(); box.classList.add('nothumb'); }; DP.src(im, u); box.classList.remove('nothumb'); box.append(im); };
   box.classList.add('nothumb');
   artistImg(name).then(u => { if (u) put(u); else if (fallback) put(fallback); });

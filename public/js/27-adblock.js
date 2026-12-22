@@ -102,7 +102,7 @@ function adblockRows() {
 
   box.append(note, recentUl, allowUl);
   adPaintNow(); adblockPull();
-  const r1 = row('Blocked Requests', 'What the ad blocker stopped, newest first. Some games and sites wait for an ad before they start. If one gets stuck, press Let through next to the ad server it was waiting for, then reload it.', refresh);
+  const r1 = row('Blocked Requests', 'What the ad blocker stopped, newest first. Some sites wait for an ad before they carry on. If one gets stuck, press Let through next to the ad server it was waiting for, then reload it.', refresh);
   const r2 = row('Let These Through', 'Ad servers the blocker should leave alone. Type a name like ads.example.com. It covers every address under that name too.', add);
   [r1, r2].forEach(r => { r.dataset.s += ' ad blocker ads block tracker allow whitelist'; });
   return [r1, r2, box];

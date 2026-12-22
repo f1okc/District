@@ -22,7 +22,7 @@ const TB_BUILT = [
 ];
 const tbPage = (u, label) => () => openInternal(u);
 /* Extra buttons that start switched off */
-const TB_PAGES = [['district:games', 'Games', 's-games'], ['district:music', 'Music', 's-music'], ['district:youtube', 'YouTube', 's-youtube'], ['district:ai', 'AI', 's-ai'], ['district:extensions', 'Extensions', 'i-puzzle'], ['district:docs', 'Docs', 'i-book-open'], ['district:contact', 'Contact', 'i-mail'], ['district:settings', 'Settings', 's-gear'], ['district:about', 'About', 's-info']];
+const TB_PAGES = [['district:music', 'Music', 's-music'], ['district:youtube', 'YouTube', 's-youtube'], ['district:ai', 'AI', 's-ai'], ['district:extensions', 'Extensions', 'i-puzzle'], ['district:docs', 'Docs', 'i-book-open'], ['district:contact', 'Contact', 'i-mail'], ['district:settings', 'Settings', 's-gear'], ['district:about', 'About', 's-info']];
 const TB_EXTRA = [
   { id: 'newtab', name: 'New tab', desc: 'Open a fresh tab.', icon: 'i-plus', run: () => prefs.tabsBar ? newTab() : goHome() },
   { id: 'dup', name: 'Duplicate tab', desc: 'Open a copy of this tab.', icon: 'i-copy', run: () => dupTab() },
@@ -152,7 +152,7 @@ function tbCustomForm(c, done) {
   const kind = pick([['url', 'Open a website'], ['page', 'Open a District page'], ['js', 'Run a script on the page']], c.kind, () => sync(), 'What the button does');
   const url = mk('input', 'txt'); url.type = 'text'; url.placeholder = 'https://example.com'; url.value = c.kind === 'url' ? c.value : '';
   const where = pick([['tab', 'A new tab'], ['here', 'This tab']], c.where || 'tab', null, 'Where it opens');
-  const page = pick(TB_PAGES, c.kind === 'page' ? c.value : 'district:games', null, 'Which District page');
+  const page = pick(TB_PAGES, c.kind === 'page' ? c.value : 'district:music', null, 'Which District page');
   const js = mk('textarea', 'txt'); js.rows = 5; js.spellcheck = false; js.placeholder = "document.body.style.background = 'black';"; js.value = c.kind === 'js' ? c.value : '';
   const rUrl = field('Address', url), rWhere = field('Open it in', where), rPage = field('Page', page), rJs = field('Script', js, 'It runs on the website in the tab you are looking at, like a bookmarklet. Only paste scripts you trust.');
   const sync = () => { rUrl.hidden = rWhere.hidden = kind.value !== 'url'; rPage.hidden = kind.value !== 'page'; rJs.hidden = kind.value !== 'js'; }; sync();

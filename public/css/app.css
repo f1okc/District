@@ -666,7 +666,6 @@ button.xp-main:disabled{cursor:default}
 .ti-pv{width:34px;height:34px;border-radius:calc(9px*var(--rk,1));border:var(--bw,1px) solid var(--line);background:var(--surface);display:grid;place-items:center;flex:none;overflow:hidden}
 .ti-pv img{width:22px;height:22px;object-fit:contain;display:block}
 
-
 /* ---------- + button on the home search bar ---------- */
 .bar .plusbtn{width:44px;height:44px;flex:none;margin-right:-2px;color:var(--muted)}
 .bar .plusbtn svg{width:22px;height:22px;transition:transform .18s var(--ease)}

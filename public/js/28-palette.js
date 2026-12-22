@@ -1,5 +1,5 @@
 /* Command palette. Ctrl+K opens one box that jumps to an open tab, a page, a setting, a bookmark,
-   a game, a music control or an action. Whatever you type that matches nothing is searched or opened,
+   a music control or an action. Whatever you type that matches nothing is searched or opened,
    exactly as if you had typed it in the address bar. Nothing here is stored or sent anywhere. */
 const Palette = (() => {
   const MAX = 12;
@@ -26,7 +26,7 @@ const Palette = (() => {
   const fixed = () => {
     const a = [];
     const page = (url, title, icon, kw) => a.push(item('Page', title, 'Open ' + title, icon, () => openInternal(url), kw));
-    page(GAMES_URL, 'Games', 's-games', 'play arcade'); page(MUSIC_URL, 'Music', 's-music', 'songs player');
+    page(MUSIC_URL, 'Music', 's-music', 'songs player');
     page('district:youtube', 'YouTube', 's-youtube', 'videos watch'); page(AI_URL, 'AI', 's-ai', 'chat assistant');
     page(DOCS_URL, 'Docs', 's-bookopen', 'help guide how to'); page(CONTACT_URL, 'Contact', 's-mail', 'support message report status checks');
     page('district:extensions', 'Extensions', 's-puzzle', 'addons plugins sapphire'); page('district:soundboard', 'Soundboard', 'i-audio-lines', 'sounds effects');
@@ -34,7 +34,7 @@ const Palette = (() => {
     [['customize', 'Customize', 's-palette', 'look theme color font start page layout performance'], ['skins', 'Skins', 'i-layout-panel-left', 'layout look'],
       ['toolbar', 'Toolbar', 'i-panel-top', 'buttons'], ['privacy', 'Privacy', 's-shield', 'incognito disguise cloak panic ad blocker identity proxy engine'],
       ['ai', 'AI', 's-ai', 'models servers'], ['music', 'Music', 's-music', 'source yt-dlp'], ['youtube', 'YouTube', 's-youtube', 'player region'],
-      ['games', 'Games', 's-games', 'sources libraries'], ['experiments', 'Experiments', 's-flask', 'light mode'], ['history', 'History', 's-history', 'recent pages'],
+      ['experiments', 'Experiments', 's-flask', 'light mode'], ['history', 'History', 's-history', 'recent pages'],
       ['credits', 'Credits', 's-heart', 'thanks projects'], ['advanced', 'Advanced', 's-tool', 'backup export import reset']
     ].forEach(([id, n, ic, kw]) => a.push(item('Setting', 'Settings: ' + n, 'Open the ' + n + ' settings', ic, () => openSettings(id), kw)));
 
@@ -76,11 +76,6 @@ const Palette = (() => {
     const all = [...tabItems(), ...fixed()];
     if (q) {
       if (typeof bms !== 'undefined') bms.forEach(b => all.push(item('Bookmark', b.name || hostOf(b.url), hostOf(b.url), b.icon || 's-bookmark', () => goTo({ url: b.url, label: b.name || hostOf(b.url), q: b.q, engine: b.engine, icon: b.icon }), b.url)));
-      if (q.length >= 2 && typeof gmList !== 'undefined') {
-        const g = [];
-        for (const G of gmList) { const s = score(G.name, q); if (s) g.push([s, G]); }
-        g.sort((x, y) => y[0] - x[0] || x[1].name.length - y[1].name.length).slice(0, 6).forEach(([, G]) => all.push(item('Game', G.name, 'Play on the Games page', 's-games', () => paletteGame(G), G.name)));
-      }
       if (q.length >= 2 && typeof pageLog !== 'undefined') {
         const seen = new Set(all.map(x => x.kw));
         let n = 0;
@@ -98,12 +93,6 @@ const Palette = (() => {
     if (parseDistrict(raw) || toUrl(raw.trim())) out.unshift(go); else out.push(go);
     return out;
   };
-
-  /* a game from the palette: show the Games page first so the game has somewhere to play */
-  function paletteGame(G) {
-    if (!isGamesPane(entry().url)) openInternal(GAMES_URL);
-    setTimeout(() => gmGo(G, typeof gmVerFor === 'function' ? gmVerFor(G) : 0), 40);
-  }
 
   const paint = () => {
     const frag = document.createDocumentFragment();
@@ -138,7 +127,7 @@ const Palette = (() => {
     prev = document.activeElement; isOpen = true;
     if (!back) {
       back = mk('div', 'pal'); const card = mk('div', 'pal-card'), top = mk('div', 'pal-top'); list = mk('ul', 'pal-list'); note = mk('p', 'pal-note');
-      input = mk('input', 'pal-in'); input.type = 'text'; input.placeholder = 'Type to find a tab, page, setting, game or action…'; input.autocomplete = 'off'; input.spellcheck = false;
+      input = mk('input', 'pal-in'); input.type = 'text'; input.placeholder = 'Type to find a tab, page, setting or action…'; input.autocomplete = 'off'; input.spellcheck = false;
       input.setAttribute('role', 'combobox'); input.setAttribute('aria-expanded', 'true'); input.setAttribute('aria-controls', 'pal-list'); input.setAttribute('aria-label', 'Command palette');
       list.id = 'pal-list'; list.setAttribute('role', 'listbox'); list.setAttribute('aria-label', 'Results');
       note.textContent = 'Nothing matches yet.'; note.hidden = true;

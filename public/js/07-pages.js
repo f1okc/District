@@ -23,7 +23,6 @@ function ctWay(w) {
 let ctPrefill = null;
 const CT_KINDS = [['question', 'Question', 'i-circle-help'], ['bug', 'Bug report', 'i-bug'], ['idea', 'Idea', 'i-lightbulb'], ['other', 'Something else', 'i-message-circle']];
 const CT_FAQ = [
-  ['A game won’t load', 'If the Games page says it’s under maintenance, games are off for now. Otherwise: games that open in their own tab load like any website, so try reloading or switching the proxy engine in Settings. If a game has a globe button above it, press it to load the game through the proxy. The puzzles and console games come from your own District server. If nothing loads, check the Status tab here.', ['Open Games', 'district:games']],
   ['A website is blank or won’t open', 'Some sites block proxies. Switch the proxy engine in Settings, under Privacy, and try again. Scramjet is the best first choice. Ultraviolet and Dynamo are the others to try.', ['Open Settings', 'district:settings']],
   ['How do I add a Chrome extension?', 'Open the Extensions page, search for it, and press Add. You can also drop a .crx or .zip file there. Its button shows up on the toolbar, and you can pin or hide it from the puzzle menu. Some extensions need browser features District doesn’t have and won’t work.', ['Open Extensions', 'district:extensions']],
   ['Does District keep my data on a server?', 'Very little. Your settings, bookmarks and history stay in this browser, and the server passes your requests along. It does hold a few things in memory, not on disk: your ad blocker switch and “let these through” list, so it can apply them, and a tally of requests by network address, to stop abuse and enforce the daily AI limit. The tally is only numbers, never what you typed. If the home page shows a user count, this browser adds one to it the first time. The contact form doesn’t send anything itself: it opens your own email app with the message filled in. There are no accounts. AI keys you type into Settings are saved in this browser only.', null],
@@ -165,10 +164,6 @@ function buildSettings() {
       row('Clear Watch History', 'Forget the videos you watched.', btn('Clear', () => { yv.hist = []; ytSave(); if (yv.built) { ytPaintTabs(); if (yv.mode === 'history') ytRender(true); } toast('Watch history cleared.'); })),
       row('Clear Saved Videos', 'Remove every video from Saved.', btn('Clear', () => { yv.saved = []; ytSave(); if (yv.built) { ytPaintTabs(); if (yv.mode === 'saved') ytRender(true); } toast('Saved videos cleared.'); }, true))
     ]),
-    sec('games', 'Games', 's-games', 'Your game sources, your own games, and what District remembers.', [lbl('Playing'), ...rows(SCHEMA.games), lbl('Your games and sources'), ...cgGamesCards(), lbl('Libraries'),
-      row('Refresh Game Libraries', 'Load the Game Boy list and your own game sources again. The source menu on the Games page shows how many games each one has.', btn('Refresh', () => { gmRefresh(); toast('Refreshing the game libraries…'); })),
-      row('Clear Recently Played', 'Forget the games you played recently.', btn('Clear', () => { gmRecent = []; store.set('district.games.recent', []); if (gmReady) gmRows(); toast('Recently played cleared.'); })),
-      row('Clear Favorite Games', 'Remove every game from your saved list.', btn('Clear', () => { gmFav.clear(); store.set('district.games.fav', []); if (gmReady) { gmBuildChips(); gmApply(true); } toast('Favorites cleared.'); }, true))]),
     sec('experiments', 'Experiments', 's-flask', 'Things that are still being tried out. Each one starts off, and they can change.', [
       para('Switch these on whenever you like. They may look odd on some content.'),
       ...pickRows('experiments', ['lightMode']),
@@ -185,7 +180,7 @@ function buildSettings() {
       row('Check Now', 'Run the checks again and see the results on the Contact page.', btn('Check', () => { openInternal(CONTACT_URL); setTimeout(() => { const b = document.querySelector('#ct-app .exa-nav[data-id=status]'); if (b) b.click(); if (typeof Checks !== 'undefined') Checks.run().catch(() => {}); }, 60); })),
       lbl('Your data'),
       row('Clear All Tabs', 'Close all open tabs and return to the new tab page.', btn('Clear Tabs', clearTabs)),
-      row('Export Data', 'Download your settings, shortcuts, bookmarks, history, playlists and saved chats as a file. It also holds any AI keys you added, so keep it private. Uploaded games and sound clips are not included.', btn('Export', exportData)),
+      row('Export Data', 'Download your settings, shortcuts, bookmarks, history, playlists and saved chats as a file. It also holds any AI keys you added, so keep it private. Sound clips are not included.', btn('Export', exportData)),
       row('Import Data', 'Restore from a District export file. The page reloads afterwards.', btn('Import', () => el.acFile.click())),
       row('Reset Shortcuts', 'Restore the default sidebar and shortcuts bar.', btn('Reset', () => { sc = { side: DEFAULT_SC(), tiles: DEFAULT_SC() }; saveSc(); renderShortcuts(); toast('Shortcuts reset.'); }, true)),
       row('Clear Bookmarks', 'Remove every bookmark from the bookmarks bar.', btn('Clear', () => { bms = []; commitBms(); toast('Bookmarks cleared.'); }, true)),
@@ -299,9 +294,9 @@ function copyLink() {
 }
 function paneOf(t) {
   const u = t.entries[t.i].url;
-  return !u ? el.start : u === INTERNAL ? el.settingsPage : u === ABOUT ? el.aboutPage : u === AI_URL ? el.aiPage : isGamesPane(u) ? el.gamesPage : u === MUSIC_URL ? el.musicPage : u === YOUTUBE_URL ? el.youtubePage : u === DOCS_URL ? el.docsPage : u === CONTACT_URL ? el.contactPage : isAppUrl(u) ? appPaneFor(u.slice(9)) : isSoonUrl(u) ? soonPaneFor(u.slice(9)) : t.err && t.errNode ? t.errNode : t.frame;
+  return !u ? el.start : u === INTERNAL ? el.settingsPage : u === ABOUT ? el.aboutPage : u === AI_URL ? el.aiPage : u === MUSIC_URL ? el.musicPage : u === YOUTUBE_URL ? el.youtubePage : u === DOCS_URL ? el.docsPage : u === CONTACT_URL ? el.contactPage : isAppUrl(u) ? appPaneFor(u.slice(9)) : isSoonUrl(u) ? soonPaneFor(u.slice(9)) : t.err && t.errNode ? t.errNode : t.frame;
 }
-const paneKey = t => { const u = t.entries[t.i].url; return !u || isInternal(u) ? 'i:' + (isGameUrl(u) ? GAMES_URL : u) : 't:' + t.id; };
+const paneKey = t => { const u = t.entries[t.i].url; return !u || isInternal(u) ? 'i:' + u : 't:' + t.id; };
 function openSplit() {
   if (split) { split = null; render(); return; }
   if (innerWidth < 700) { toast('Split view needs a wider window.'); return; }
@@ -350,14 +345,14 @@ el.selpop.addEventListener('click', () => {
 });
 
 /* internal pages, split-view resizing */
-const INTERNALS = { 'district:settings': ['Settings', 's-gear'], 'district:about': ['About', 's-info'], 'district:ai': ['AI', 's-ai'], 'district:games': ['Games', 's-games'], 'district:music': ['Music', 's-music'], 'district:youtube': ['YouTube', 's-youtube'], 'district:docs': ['Docs', 's-bookopen'], 'district:contact': ['Contact', 's-mail'] };
+const INTERNALS = { 'district:settings': ['Settings', 's-gear'], 'district:about': ['About', 's-info'], 'district:ai': ['AI', 's-ai'], 'district:music': ['Music', 's-music'], 'district:youtube': ['YouTube', 's-youtube'], 'district:docs': ['Docs', 's-bookopen'], 'district:contact': ['Contact', 's-mail'] };
 Object.entries(APP).forEach(([k, v]) => { INTERNALS['district:' + k] = [v[0], v[1]]; });
 Object.entries(SOON).forEach(([k, v]) => { INTERNALS['district:' + k] = [v[0], v[1]]; });
 function openInternal(u) {
-  const info = INTERNALS[u] || (isGameUrl(u) ? ['Games', 's-games'] : null); if (!info) return;
-  const t = tabs.find(x => x.entries[x.i].url === u) || (isGamesPane(u) ? tabs.find(x => isGamesPane(x.entries[x.i].url)) : null);
-  if (t) { if (t !== cur) select(t); if (t.entries[t.i].url === u) return; }
-  else if (entry().url && prefs.tabsBar) newTab(true);
+  const info = INTERNALS[u]; if (!info) return;
+  const t = tabs.find(x => x.entries[x.i].url === u);
+  if (t) { if (t !== cur) select(t); return; }
+  if (entry().url && prefs.tabsBar) newTab(true);
   goTo({ url: u, label: info[0], icon: info[1] });
 }
 const QUICK = [['extensions', 'i-puzzle'], ['soundboard', 'i-audio-lines'], ['settings', 'i-settings'], ['contact', 'i-mail'], ['docs', 'i-book-open']];

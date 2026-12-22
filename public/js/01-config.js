@@ -5,8 +5,10 @@ const IN_CLOAK = window.name === 'district-cloaked' || window.self !== window.to
 /* 5. SEARCH-ENGINE CONFIGURATION
    name: product name (change it here only). Search results open through the proxy like any other site.
    The engines are controlled by their providers and can change or show consent/CAPTCHA pages. */
-/* gamesOff: true shows a maintenance notice on the Games page and hides every game. Set it to false to bring them back. */
-const CONFIG = { name: 'District', historyLimit: 8, maxTabs: 20, maxShortcuts: 10, gamesOff: true };
+const APP_VERSION = '1.0.0';
+const CONFIG = { name: 'District', historyLimit: 8, maxTabs: 20, maxShortcuts: 10 };
+/* a steady colour for a name, used behind pictures that have not loaded */
+const hueOf = k => { let h = 0; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) % 360; return h; };
 const enc = encodeURIComponent;
 /* web: the results page. hint: the engine's own suggestion service (hintFrom reads its reply). Startpage shows Google's results, so it asks Google for hints.
    Every one of these requests goes through the proxy tunnel.
@@ -21,7 +23,6 @@ const ENGINES = {
   ecosia: { label: 'Ecosia', sub: 'Plants Trees', logo: 'l-ecosia', host: 'www.ecosia.org', ai: { label: 'Ecosia AI', url: q => q ? 'https://www.ecosia.org/search?q=' + enc(q) : 'https://www.ecosia.org/' }, web: q => 'https://www.ecosia.org/search?q=' + enc(q), hint: q => 'https://ac.ecosia.org/autocomplete?type=list&q=' + enc(q) }
 };
 const DEFAULT_SC = () => [
-  { name: 'Games', url: 'district:games', icon: 's-games' },
   { name: 'Music', url: 'district:music', icon: 's-music' },
   { name: 'YouTube', url: 'district:youtube', icon: 's-youtube' },
   { name: 'AI', url: 'district:ai', icon: 's-ai' }

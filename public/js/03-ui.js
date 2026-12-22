@@ -191,7 +191,7 @@ function cloak() {
 el.cloak.addEventListener('click', cloak);
 
 /* Shortcuts: the sidebar and the shortcuts bar each keep their own list */
-function loadSc(k) { const v = store.get('district.sc.' + k, null); return Array.isArray(v) ? v.filter(s => s && typeof s.name === 'string' && typeof s.url === 'string' && isIcon(s.icon)).slice(0, CONFIG.maxShortcuts).map(s => s.url === 'https://www.google.com/search?q=best+AI+tools' ? { ...s, url: 'district:ai' } : s.url === 'https://www.google.com/search?q=free+online+games' ? { ...s, url: 'district:games' } : s.url === 'https://www.google.com/search?q=music+streaming' ? { ...s, url: 'district:music' } : s.url === 'https://www.google.com/search?q=YouTube' ? { ...s, url: 'district:youtube' } : s) : DEFAULT_SC(); }
+function loadSc(k) { const v = store.get('district.sc.' + k, null); return Array.isArray(v) ? v.filter(s => s && typeof s.name === 'string' && typeof s.url === 'string' && !s.url.startsWith('district:games') && isIcon(s.icon)).slice(0, CONFIG.maxShortcuts).map(s => s.url === 'https://www.google.com/search?q=best+AI+tools' ? { ...s, url: 'district:ai' } : s.url === 'https://www.google.com/search?q=free+online+games' ? { ...s, url: 'district:games' } : s.url === 'https://www.google.com/search?q=music+streaming' ? { ...s, url: 'district:music' } : s.url === 'https://www.google.com/search?q=YouTube' ? { ...s, url: 'district:youtube' } : s) : DEFAULT_SC(); }
 let sc = { side: loadSc('side'), tiles: loadSc('tiles') }, scKind = 'tiles';
 if (store.get('district.sc.ver', 0) < 3) {
   /* older saved lists get YouTube and Chat, and lists still in the old default order move to the new one */
@@ -237,7 +237,7 @@ function flip(box, mutate) {
 }
 function paintSideCurrent() {
   if (!cur) return;
-  const u = isGameUrl(entry().url) ? GAMES_URL : entry().url;
+  const u = entry().url;
   el.sideList.querySelectorAll('.sc-item').forEach(w => { const b = w.firstElementChild; if (b && w._s) b.setAttribute('aria-current', !!u && w._s.url === u ? 'page' : 'false'); });
 }
 function wireReorder(box, kind) {
@@ -328,7 +328,7 @@ el.scForm.addEventListener('submit', e => {
 });
 
 /* Bookmarks */
-let bms = store.get('district.bm', []).filter(b => b && typeof b.url === 'string' && typeof b.name === 'string' && isIcon(b.icon)), popBm = null, popAnchor = null;
+let bms = store.get('district.bm', []).filter(b => b && typeof b.url === 'string' && !b.url.startsWith('district:games') && typeof b.name === 'string' && isIcon(b.icon)), popBm = null, popAnchor = null;
 function commitBms() { store.set('district.bm', bms); renderBms(); syncStar(); }
 function renderBms() {
   el.bmbar.hidden = !bms.length;

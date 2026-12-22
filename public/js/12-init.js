@@ -21,7 +21,6 @@ document.addEventListener('keydown', e => {
     if (!el.appMenu.hidden) el.menuBtn.focus();
     const dd = document.activeElement;
     if (dd && dd.classList.contains('dd-opt')) dd.closest('.dd').querySelector('.dd-btn').focus();
-    if (!el.gmPlay.hidden && !document.querySelector('dialog[open]')) gmLeave();
     closeCtx(); closeFind();
     closeAppMenu(); closeMenus(); closeDd(); closeAiMenus(); closeExtPanel(); hideSugg(); showChip(false); closePop();
   }
@@ -70,6 +69,5 @@ voiceAttach(el.omni);
 voiceAttach(el.q, { after: el.q.closest('.field') });
 voiceAttach(el.muQ);
 voiceAttach(el.ytQ);
-voiceAttach(el.gmQ, { submit: false });
 voiceAttach(el.docFilter, { submit: false });
 voiceAttach(el.spFilter, { submit: false });

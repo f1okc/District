@@ -78,7 +78,7 @@ function muCard(o) {
   if (!o.round) { const pl = mk('span', 'mu-cplay'); pl.append(svg('s-play')); im.append(pl); }
   if (o.name) artImg(im, o.name, o.img);
   else {
-    im.dataset.i = (o.title || '?').replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2).toUpperCase() || '?'; im.style.setProperty('--h', gmHue((o.title || '').toLowerCase()));
+    im.dataset.i = (o.title || '?').replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2).toUpperCase() || '?'; im.style.setProperty('--h', hueOf((o.title || '').toLowerCase()));
     if (o.img) { const x = mk('img'); x.alt = ''; x.loading = 'lazy'; x.referrerPolicy = 'no-referrer'; x.onerror = () => { x.remove(); im.classList.add('nothumb'); }; DP.src(x, o.img); im.append(x); } else im.classList.add('nothumb');
   }
   c.addEventListener('click', o.go); return c;
@@ -130,7 +130,7 @@ function muPlayHero(title, sub, list, o = {}) {
   const h = mk('div', 'mu-hero'), im = mk('div', 'mu-himg' + (o.round ? ' round' : '')), tx = mk('div', 'mu-htx'), k = mk('small'), t = mk('h1'), s = mk('p'), a = mk('div', 'mu-hact');
   k.textContent = o.kind || ''; t.textContent = title; s.textContent = sub || '';
   if (o.name) artImg(im, o.name, o.img);
-  else if (o.img) { im.dataset.i = (title || '?').replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2).toUpperCase() || '?'; im.style.setProperty('--h', gmHue((title || '').toLowerCase())); const x = mk('img'); x.alt = ''; x.onerror = () => { x.remove(); im.classList.add('nothumb'); }; DP.src(x, o.img); x.referrerPolicy = 'no-referrer'; im.append(x); }
+  else if (o.img) { im.dataset.i = (title || '?').replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2).toUpperCase() || '?'; im.style.setProperty('--h', hueOf((title || '').toLowerCase())); const x = mk('img'); x.alt = ''; x.onerror = () => { x.remove(); im.classList.add('nothumb'); }; DP.src(x, o.img); x.referrerPolicy = 'no-referrer'; im.append(x); }
   else if (o.icon) { im.classList.add('ico'); im.append(svg(o.icon)); }
   const pb = mk('button', 'mu-bigplay'); pb.type = 'button'; pb.setAttribute('aria-label', 'Play'); pb.append(svg('s-play')); pb.addEventListener('click', () => list.length && mpPlay(list, 0));
   const sb = mk('button', 'btn'); sb.type = 'button'; sb.append(svg('i-shuffle'), 'Shuffle'); sb.addEventListener('click', () => { if (!list.length) return; mp.shuffle = true; muSave('shuffle', true); mpPlay(list, Math.random() * list.length | 0); });

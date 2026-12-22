@@ -56,14 +56,14 @@ function openWelcome(fromStart) {
     const bar = mk('div', 'wl-pvb'), cr = svg('s-crown'), nm = mk('div', 'wl-pvn'), q = mk('div', 'wl-pvq'), tl = mk('div', 'wl-pvt');
     [0, 1, 2].forEach(() => bar.append(mk('i'))); cr.setAttribute('class', 'i s wl-pvc'); nm.textContent = CONFIG.name;
     q.append(svg('i-search'), Object.assign(mk('span'), { textContent: 'Search or type a web address' }));
-    ['gamepad-2', 'music', 'puzzle', 'bookmark'].forEach(n => { luSym(n); const t = mk('span', 'wl-pvi'); t.append(svg('i-' + n)); tl.append(t); });
+    ['sparkles', 'music', 'puzzle', 'bookmark'].forEach(n => { luSym(n); const t = mk('span', 'wl-pvi'); t.append(svg('i-' + n)); tl.append(t); });
     pv.append(bar, cr, nm, q, tl); pvPaint(); const wrap = mk('div', 'wl-pvw'); wrap.append(pv); return wrap;
   };
 
   const steps = [
     { name: 'Welcome', sub: 'A minute to set up', icon: 'i-sparkles', build: () => {
       const h = mk('div', 'wl-hero'), g = mk('div', 'wl-logo'), t = mk('h1'), p = mk('p'), ft = mk('div', 'wl-feats');
-      g.append(svg('s-crown')); t.textContent = 'Welcome to ' + CONFIG.name; p.textContent = 'One tab for search, games, music, video and AI. Take a minute to make it yours. You can change every choice later in Settings.';
+      g.append(svg('s-crown')); t.textContent = 'Welcome to ' + CONFIG.name; p.textContent = 'One tab for search, music, video and AI. Take a minute to make it yours. You can change every choice later in Settings.';
       [['i-palette', 'Make it yours', 'Pick a color, a background and how round things are.'], ['i-toggle-right', 'Choose features', 'Keep what you use. Hide what you don’t.'], ['i-map', 'See where things are', 'A short tour of the toolbar, tabs and shortcuts.']].forEach(([ic, a, b]) => {
         const c = mk('div', 'wl-f'), i = mk('span', 'wl-fi'), x = mk('div'), s = mk('b'), d = mk('span'); i.append(svg(ic)); s.textContent = a; d.textContent = b; x.append(s, d); c.append(i, x); ft.append(c);
       });
@@ -91,9 +91,9 @@ function openWelcome(fromStart) {
     { name: 'Tour', sub: 'Where things are', icon: 'i-map', build: () => {
       const g = mk('div', 'wl-tours');
       g.append(
-        tour('i-search', 'The address bar', 'Type a search or a web address. Press / from anywhere to jump to it, or Ctrl+K to open the command palette and find any tab, page, setting or game. The button on its left picks the search engine, and the microphone on its right lets you search by voice.'),
-        tour('i-layout-grid', 'Tabs and the side bar', 'Open up to 20 tabs. The side bar on the left opens Home, Games, Music, YouTube and AI.'),
-        tour('i-gamepad-2', 'Games, Music and YouTube', 'Play thousands of games, listen to anything, and watch videos, all inside District.'),
+        tour('i-search', 'The address bar', 'Type a search or a web address. Press / from anywhere to jump to it, or Ctrl+K to open the command palette and find any tab, page or setting. The button on its left picks the search engine, and the microphone on its right lets you search by voice.'),
+        tour('i-layout-grid', 'Tabs and the side bar', 'Open up to 20 tabs. The side bar on the left opens Home, Music, YouTube and AI.'),
+        tour('i-music', 'Music and YouTube', 'Listen to anything and watch videos, all inside District.'),
         tour('i-puzzle', 'Extensions', 'The puzzle button next to the menu opens your extensions. Add real Chrome extensions from the Extensions page.'),
         tour('i-keyboard', 'Shortcuts', 'Alt+T opens a tab, Alt+W closes one, and Alt+Shift+T brings it back. The Docs page lists them all.'),
         tour('i-music', 'Soundboard', 'Tap a pad to play a sound, or add clips of your own. It is under the search bar on the home page.')
