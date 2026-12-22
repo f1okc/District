@@ -159,7 +159,7 @@ The **hosted** models (Groq, Cloudflare, NVIDIA) are different. They run on thre
 
 **Keep strangers off the Workers.** A line such as `AI_WORKER_KEY=make-up-a-long-secret` in `.env` makes District send that secret with each request (as `Authorization: Bearer …`), so a Worker can be set to refuse any request without it.
 
-**The daily count.** The bar at the top of the AI page counts the hosted AI requests of everyone together and resets at 00:00 UTC. It stops at 1,000 a day. To pick another number, add a line such as `AI_DAILY_LIMIT=500` to `.env` (`0` means no limit), then restart District. The count is kept in the `data` folder.
+**The daily count.** The bar at the top of the AI page counts the hosted AI requests of everyone together and resets at 00:00 UTC. It stops at 5,000 a day, and one visitor can send 750 of those. To pick other numbers, add lines such as `AI_DAILY_LIMIT=3000` or `AI_PERSON_LIMIT=300` to `.env` (`0` means no limit), then restart District. The count is kept in the `data` folder.
 
 **Running your own copy without those Workers?** If the code has a front door address built in, the hosted models work with no setup. On-device models and your own AI sources always work. To use a different AI service, point the third address, `AI_WORKER_NVIDIA`, at any OpenAI-style service and put that service's key in `AI_WORKER_KEY`. Fill in only that address, so the key goes to no other. Its models appear on the AI page under **NVIDIA**, and the key stays on your server.
 
@@ -169,8 +169,10 @@ Never put `.env` on GitHub. It is already on the "do not upload" list, so `git` 
 
 This is for whoever owns the three AI Workers. A **front door** is a fourth, small Worker. Copies of District talk only to it, and it talks to your three privately. It stops anyone using more than you allow:
 
-- **1,000 chats a day in total**, for every site together. This can't be passed.
-- **200 a day for each outside site or program**, so one of them can't take everything.
+- **5,000 chats a day in total**, for every site together. This can't be passed.
+- **750 a day for each outside site or person**, so one of them can't take everything.
+
+It also counts how many people use District on all sites together, which the home page shows under the app shortcuts.
 
 Set it up in the [Cloudflare dashboard](https://dash.cloudflare.com):
 
@@ -179,11 +181,11 @@ Set it up in the [Cloudflare dashboard](https://dash.cloudflare.com):
 3. In that Worker's **Settings → Bindings**, add three **Service bindings** named `GROQ`, `CLOUDFLARE` and `NVIDIA`, each pointing at the matching AI Worker.
 4. Under **Storage & Databases → D1**, create a database (any name). Back in the front door's **Settings → Bindings**, add it as a **D1 database** named `DB`.
 5. In **Settings → Variables and Secrets**, add a **Secret** named `MY_SITE_KEY`: a long password you make up. If your `.env` has an `AI_WORKER_KEY` line, add its value as a Secret named `WORKER_KEY` too.
-6. Open the front door's address in your browser. `groq`, `cloudflare`, `nvidia` and `database` should all say `ok`.
+6. Open the front door's address in your browser. `groq`, `cloudflare`, `nvidia` and `database` should all say `ok`, and `limits` shows the two numbers above.
 
 Then use it:
 
-- Put the front door's address in `FRONT_DOOR` near the top of `server/ai.js`, so every copy uses it.
+- Put the front door's address in `FRONT_DOOR` near the top of `server/front.js`, so every copy uses it.
 - On your own site, remove the `AI_WORKER_…` lines from `.env` and add `AI_FRONT_KEY=` followed by the password from step 5.
 - **Last, switch off the three AI Workers' public addresses:** on each one, **Settings → Domains & Routes → workers.dev → Disable** (and **Preview URLs**, if that's on). Now only the front door can reach them, even for someone who guesses their names. Don't do this if something else of yours uses those addresses.
 

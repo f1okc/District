@@ -112,6 +112,8 @@ const breakers = createBreakers();   // one shared memory of which outside servi
 const music = registerMusic(app, { env, root: ROOT, breakers });
 const { registerAI } = await import('./server/ai.js');   // the hosted AI: the Workers' addresses stay in .env, the browser only talks to this server
 const ai = registerAI(app, { env, breakers, guard });
+const { registerUsers } = await import('./server/users.js');   // the user count on the home page, kept by the front door
+registerUsers(app, { env, guard });
 app.get('/api/status', async () => ({
   ok: true,
   name: 'District',

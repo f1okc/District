@@ -122,7 +122,7 @@ function DOCS() {
           ['[[overview|Docs]]', docAddr('district://docs'), 'These pages.']
         ]),
         docH2('Your data stays on this device'),
-        docP('None of it needs an account. Your tabs, shortcuts, playlists, bookmarks, history and settings are all saved on this device, inside this browser’s own storage, so they’re still here the next time you open District here. The one exception is the ad blocker: its switch and “let these through” list are sent to the District server, which holds them in memory only (not on disk) so it can apply them.'),
+        docP('None of it needs an account. Your tabs, shortcuts, playlists, bookmarks, history and settings are all saved on this device, inside this browser’s own storage, so they’re still here the next time you open District here. There are two exceptions. The ad blocker’s switch and “let these through” list are sent to the District server, which holds them in memory only (not on disk) so it can apply them. And where the home page shows a user count, this browser adds one to it the first time, without sending anything about you.'),
         docNote('That storage is local to this browser on this device. Opening District somewhere else starts fresh, unless you export your data first and import it there. See [[data|Your data]].'),
         docH2('Where to next'),
         docCards([
@@ -348,8 +348,8 @@ function DOCS() {
         docP('It can answer from three hosted providers (Groq, Cloudflare and NVIDIA) or from a small model running entirely on your own device through transformers.js. The hosted models run on Workers that only District’s server talks to, so your browser never sees where they are. The on-device option is slower to start and smaller in scope, but it needs no server once it’s downloaded.'),
         docH2('The daily count'),
         docP('The hosted models are shared by everyone who uses this District. The bar at the top of the AI page shows how many requests they have all sent today, and when the count goes back to zero. A new day starts at 00:00 UTC, and the bar shows that moment in your own time.'),
-        docP('Each message to a hosted model is one request, and so is asking for a new reply. A request that gets no answer isn’t counted, and neither are on-device models or your own AI sources. When the day’s limit is reached (1,000 unless whoever runs this District has changed it), the hosted models stop answering until the count resets. One network address can also only send 40 messages in 10 minutes, unless that number has been changed.'),
-        docP('Copies of District can share these models without knowing where they are, through a small “front door” Worker. It keeps one daily total for all of them, and gives each outside site a smaller share of it (200 a day unless changed), so one site can’t use it all.'),
+        docP('Each message to a hosted model is one request, and so is asking for a new reply. A request that gets no answer isn’t counted, and neither are on-device models or your own AI sources. When the day’s limit is reached (5,000 unless whoever runs this District has changed it), the hosted models stop answering until the count resets. One network address can also only send 40 messages in 10 minutes and 750 in a day, unless those numbers have been changed.'),
+        docP('Copies of District can share these models without knowing where they are, through a small “front door” Worker. It keeps one daily total for all of them, and gives each outside site a smaller share of it (750 a day unless changed), so one site can’t use it all.'),
         docH2('Your own AI sources'),
         docP('**Settings → AI → Your own AI sources** adds any service that speaks the same language as OpenAI: OpenAI itself, Ollama, LM Studio, OpenRouter, Together, Mistral and many others. Give it a name and the address (for example `https://api.openai.com/v1`), and an API key if it needs one. District asks the service for its models, or you can type the model names. They then get their own tab in the model picker.'),
         docP('A service on the internet is reached **through District’s tunnel**. A service on your own computer or network (such as Ollama at `http://localhost:11434/v1`) is reached **straight from your browser**, and it has to allow that. For Ollama, start it with `OLLAMA_ORIGINS` set to this site’s address.'),
@@ -569,7 +569,7 @@ function DOCS() {
     { id: 'data', g: 'Customize and privacy', t: 'Your data', icon: 's-folder',
       lede: 'Where District keeps things, and how to back up, move or clear them.',
       body: () => [
-        docCall('note', 'What District saves stays in this browser’s own storage. The one thing sent to the server is the ad blocker setting (see [[start|Getting started]]).'),
+        docCall('note', 'What District saves stays in this browser’s own storage. The only things sent to the server for it are the ad blocker setting and, once, a plus one for the user count on the home page (see [[start|Getting started]]).'),
         docH2('Advanced actions'),
         docP('Settings → Advanced is where the bigger, device-wide actions live.'),
         docTable(['Action', 'What it does'], [

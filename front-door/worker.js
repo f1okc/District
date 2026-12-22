@@ -3,16 +3,17 @@
 
   It passes each chat on to the three AI Workers over private "service bindings", so a copy never learns where those
   are. It also means they can be switched off the public internet: only this Worker can still reach them.
-  It keeps the shared daily count. Nothing in this file is secret, and it holds no addresses.
+  It keeps the shared daily count, and the number of people who use District on all sites together.
+  Nothing in this file is secret, and it holds no addresses.
 
   Against abuse: there is a daily total that can never be passed, and each outside site or program only gets a part of
   it. Your own site can be let through that smaller limit with a secret key (MY_SITE_KEY here, AI_FRONT_KEY in .env).
 
   Set it up in the Cloudflare dashboard (GUIDE.md has the steps):
     Service bindings   GROQ, CLOUDFLARE, NVIDIA       your three AI Workers
-    D1 database        DB                             a new, empty database, for the count
-    Variables          DAILY_LIMIT (optional)         chats a day for everyone together; 1000 if not set, 0 = no limit
-                       SITE_LIMIT (optional)          chats a day for one outside site; 200 if not set, 0 = no limit
+    D1 database        DB                             a new, empty database, for the counts
+    Variables          DAILY_LIMIT (optional)         chats a day for everyone together; 5000 if not set, 0 = no limit
+                       SITE_LIMIT (optional)          chats a day for one outside site; 750 if not set, 0 = no limit
                        MY_SITE_KEY (optional, Secret)  a long made-up password that only your own site knows
                        WORKER_KEY (optional, Secret)  sent to the AI Workers as "Authorization: Bearer ..."
 
@@ -39,7 +40,8 @@ const ask = (env, p, path, init) => env[p.binding].fetch('https://ai' + path, { 
 
 /* ---------- the daily counts (a day is a UTC day) ---------- */
 const number = (v, otherwise) => { const n = String(v ?? '').trim() === '' ? NaN : Number(v); return Number.isFinite(n) && n >= 0 ? Math.floor(n) : otherwise; };
-const dailyLimit = (env) => number(env.DAILY_LIMIT, 1000), siteLimit = (env) => number(env.SITE_LIMIT, 200);
+const dailyLimit = (env) => number(env.DAILY_LIMIT, 5000), siteLimit = (env) => number(env.SITE_LIMIT, 750);
+const isOwner = (request, env) => !!env.MY_SITE_KEY && request.headers.get('x-district-key') === env.MY_SITE_KEY;
 const today = () => new Date().toISOString().slice(0, 10);
 const nextReset = () => { const d = new Date(); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1); };
 let table = null;
@@ -74,6 +76,31 @@ function usedUp(code, what) {
   return fail(429, `${what} It resets in ${hours > 1 ? 'about ' + hours + ' hours' : 'under an hour'}. On-device models and your own AI sources still work.`, code, { 'retry-after': String(seconds) });
 }
 
+/* ---------- how many people use District, on every site together ----------
+   A browser says hello once, the first time. Nothing about the person is sent or kept: a number goes up. */
+const NEW_PER_CALLER = 1000, NEW_PER_DAY = 10_000;   // new people counted in one day: from one outside site, and in all
+let counts = null;
+const readyCounts = (env) => counts || (counts = env.DB.prepare('CREATE TABLE IF NOT EXISTS district_count (name TEXT PRIMARY KEY, n INTEGER NOT NULL)').run()
+  .catch((e) => { counts = null; throw e; }));
+const add = (env, name, limit) => env.DB.prepare('INSERT INTO district_count (name, n) VALUES (?1, 1) ON CONFLICT (name) DO UPDATE SET n = n + 1 WHERE ?2 = 0 OR n < ?2 RETURNING n')
+  .bind(name, limit).first();
+async function users(env) {
+  await readyCounts(env);
+  const row = await env.DB.prepare("SELECT n FROM district_count WHERE name = 'users'").first();
+  return row ? row.n : 0;
+}
+async function hello(request, env) {
+  if (!/^application\/json/i.test(request.headers.get('content-type') || '')) return fail(415, 'Send JSON.');
+  await readyCounts(env);
+  const day = today();
+  if (!isOwner(request, env) && !(await add(env, `new:${day}:${await callerOf(request, day)}`, NEW_PER_CALLER))) return json({ users: await users(env), counted: false });
+  const fresh = await add(env, `new:${day}`, NEW_PER_DAY);
+  if (!fresh) return json({ users: await users(env), counted: false });
+  if (fresh.n === 1) await env.DB.prepare("DELETE FROM district_count WHERE name >= 'new:' AND name < 'new:' || ?1").bind(day).run();   // old days are not kept
+  const total = await add(env, 'users', 0);
+  return json({ users: total.n, counted: true });
+}
+
 /* ---------- the routes ---------- */
 const lists = new Map();
 async function setupCheck(env) {
@@ -84,6 +111,7 @@ async function setupCheck(env) {
     catch { out[name] = 'connected, but it did not answer'; }
   }
   try { await usage(env); out.database = 'ok'; } catch { out.database = 'not connected: add a D1 database binding named DB'; }
+  out.limits = `${siteLimit(env)} a day for each outside site or person, ${dailyLimit(env)} a day in total`;
   return json({ district: 'front door', ...out });
 }
 
@@ -115,8 +143,7 @@ async function chat(request, env, p) {
 
   const day = today();
   await ready(env);
-  const mine = !!env.MY_SITE_KEY && request.headers.get('x-district-key') === env.MY_SITE_KEY;
-  const who = mine ? '' : await callerOf(request, day);
+  const who = isOwner(request, env) ? '' : await callerOf(request, day);
   if (who && !(await bump(env, day, who, siteLimit(env)))) return usedUp('site_limit', 'This site has used its share of District’s shared AI for today.');
   const total = await bump(env, day, '', dailyLimit(env));
   if (!total) {
@@ -149,6 +176,8 @@ export default {
     try {
       if (request.method === 'GET' && !first) return await setupCheck(env);
       if (request.method === 'GET' && first === 'usage') return json(await usage(env));
+      if (first === 'users' && request.method === 'GET') return json({ users: await users(env) });
+      if (first === 'users' && request.method === 'POST') return await hello(request, env);
       const p = Object.hasOwn(AI, first) ? AI[first] : null;
       if (!p) return fail(404, 'Not found.');
       if (!env[p.binding]) return fail(404, 'That AI service is not set up.');

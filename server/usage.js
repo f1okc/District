@@ -9,10 +9,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const DEFAULT_DAILY_LIMIT = 1000;
-export const dailyLimit = (value) => {
+export const DEFAULT_DAILY_LIMIT = 5000;
+export const dailyLimit = (value, otherwise = DEFAULT_DAILY_LIMIT) => {
   const n = String(value ?? '').trim() === '' ? NaN : Number(value);
-  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : DEFAULT_DAILY_LIMIT;
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : otherwise;
 };
 
 export function createUsage({ file, limit = DEFAULT_DAILY_LIMIT, now = Date.now }) {

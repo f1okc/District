@@ -373,7 +373,7 @@ async function apiError(r) {
 }
 function friendly(e, model) {
   const name = model ? prettyModel(model) : 'This model';
-  if (e.code === 'daily_limit' || e.code === 'site_limit' || e.code === 'visitor_limit') return e.message;
+  if (['daily_limit', 'site_limit', 'person_limit', 'visitor_limit'].includes(e.code)) return e.message;
   if (e.status === 429) return name + ' is busy right now. Wait a moment or pick another model.';
   if (e.status === 403 || e.status === 404 || /decommission|not found|terms/i.test(e.message)) return name + ' isn’t available on this key right now. ' + e.message;
   if (e.name === 'TypeError') return 'Couldn’t reach the AI servers. Check your connection and try again.';

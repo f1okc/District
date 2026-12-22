@@ -15,8 +15,8 @@
   reaches the three privately and keeps one daily count for every copy.
 
   Who may use it: only pages on this site (the guard's Sec-Fetch-Site / Origin check), at most AI_RATE_LIMIT chats per
-  visitor per 10 minutes, at most AI_DAILY_LIMIT chats a day for everyone together (usage.js), with a size limit on
-  every chat. A Worker that keeps failing is paused for a minute (breaker.js).
+  visitor per 10 minutes and AI_PERSON_LIMIT a day, at most AI_DAILY_LIMIT chats a day for everyone together
+  (usage.js), with a size limit on every chat. A Worker that keeps failing is paused for a minute (breaker.js).
   Nothing the Worker says is passed on unchecked: its address is scrubbed from every message.
 */
 import path from 'node:path';
@@ -24,10 +24,7 @@ import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { createBreakers } from './breaker.js';
 import { createUsage, dailyLimit } from './usage.js';
-
-/* The front door's address. It is not secret. Put it here to have every copy use it, or set AI_FRONT in .env
-   (AI_FRONT=off switches it off). */
-const FRONT_DOOR = '';
+import { frontDoor, webAddress } from './front.js';
 
 const HOSTED = {
   groq: { label: 'Groq', env: 'AI_WORKER_GROQ', path: '/chat' },
@@ -51,8 +48,7 @@ function limited(ip) {
 }
 
 export function registerAI(app, { env, breakers, guard, usageFile }) {
-  const webAddress = (value) => { const v = String(value || '').trim().replace(/\/+$/, ''); return /^https?:\/\/[^\s]+$/i.test(v) ? v : ''; };
-  const front = /^(off|0|no)$/i.test(env('AI_FRONT')) ? '' : webAddress(env('AI_FRONT') || FRONT_DOOR);
+  const door = frontDoor(env), front = door.url;
   /* where a provider's requests go: this District's own Worker when .env has one, else the front door, else nowhere */
   const sourceOf = (k) => {
     const p = HOSTED[k]; if (!p) return null;
@@ -61,10 +57,9 @@ export function registerAI(app, { env, breakers, guard, usageFile }) {
     return front ? { base: `${front}/${k}`, chat: `${front}/${k}/chat`, own: false } : null;
   };
   const headersFor = (src) => {
-    const h = { 'content-type': 'application/json', 'user-agent': 'District', accept: 'application/json, text/event-stream' };
-    if (src && src.own) { const key = env('AI_WORKER_KEY'); if (key) h.authorization = `Bearer ${key}`; }   // for your own Workers only
-    else if (env('AI_FRONT_KEY')) h['x-district-key'] = env('AI_FRONT_KEY');   // lets the owner's site past the per-site share
-    return h;
+    if (!src || !src.own) return door.headers();
+    const key = env('AI_WORKER_KEY');   // for your own Workers only
+    return { 'content-type': 'application/json', 'user-agent': 'District', accept: 'application/json, text/event-stream', ...(key ? { authorization: `Bearer ${key}` } : {}) };
   };
   /* take the Worker's address (and anything that looks like a Worker address) out of a message before it reaches a browser */
   const scrub = (text, base) => {
@@ -78,9 +73,22 @@ export function registerAI(app, { env, breakers, guard, usageFile }) {
   };
 
   const usage = createUsage({ file: usageFile || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'ai-usage.json'), limit: dailyLimit(env('AI_DAILY_LIMIT')) });
-  const usedUp = (reply) => {
+  const usedUp = (reply, what = 'District’s shared AI is used up for today.', code = 'daily_limit') => {
     const ms = usage.resetsIn(), hours = Math.ceil(ms / 3600_000);
-    return send(reply, 429, `District’s shared AI is used up for today. It resets in ${hours > 1 ? 'about ' + hours + ' hours' : 'under an hour'}. On-device models and your own AI sources still work.`, ms, 'daily_limit');
+    return send(reply, 429, `${what} It resets in ${hours > 1 ? 'about ' + hours + ' hours' : 'under an hour'}. On-device models and your own AI sources still work.`, ms, code);
+  };
+
+  /* what one visitor (one network address) may send in a day; kept in memory */
+  const personLimit = dailyLimit(env('AI_PERSON_LIMIT'), 750);
+  let peopleDay = '', people = new Map();
+  const personTake = (ip) => {
+    const day = new Date().toISOString().slice(0, 10);
+    if (day !== peopleDay) { peopleDay = day; people = new Map(); }
+    const n = people.get(ip) || 0;
+    if (personLimit && n >= personLimit) return null;
+    people.set(ip, n + 1);
+    if (people.size > 20_000) people.delete(people.keys().next().value);
+    return () => { if (peopleDay === day && people.get(ip) > 0) people.set(ip, people.get(ip) - 1); };
   };
   /* the count shown on the AI page: the front door's when this District uses it, else its own */
   let shared = { at: 0, view: null };
@@ -168,9 +176,12 @@ export function registerAI(app, { env, breakers, guard, usageFile }) {
     const g = br.allow(BR(k));
     if (!g.ok) return send(reply, 503, pausedMessage(p, g.retryIn), g.retryIn);
     /* counted now, so two requests at once can't both take the last place; given back if no answer comes.
-       (A chat sent to the front door is counted there.) */
-    const giveBack = src.own ? usage.take() : () => {};
-    if (!giveBack) return usedUp(reply);
+       (The site's total for a chat sent to the front door is counted there.) */
+    const personBack = personTake(ip);
+    if (!personBack) { br.neutral(BR(k)); return usedUp(reply, `You’ve used today’s ${personLimit} AI messages.`, 'person_limit'); }
+    const siteBack = src.own ? usage.take() : () => {};
+    if (!siteBack) { br.neutral(BR(k)); personBack(); return usedUp(reply); }
+    const giveBack = () => { siteBack(); personBack(); };
     if (!src.own) shared.at = 0;   // the count is about to change
 
     const ac = new AbortController();
