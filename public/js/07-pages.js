@@ -26,7 +26,7 @@ const CT_FAQ = [
   ['A game won’t load', 'Try another source from the source menu at the top of the Games page. Some games only work in one source. If none load, check the Status tab here: it shows if the game library or the tunnel is down.', ['Open Games', 'district:games']],
   ['A website is blank or won’t open', 'Some sites block proxies. Switch the proxy engine in Settings, under Privacy, and try again. Scramjet is the best first choice. Ultraviolet and Dynamo are the others to try.', ['Open Settings', 'district:settings']],
   ['How do I add a Chrome extension?', 'Open the Extensions page, search for it, and press Add. You can also drop a .crx or .zip file there. Its button shows up on the toolbar, and you can pin or hide it from the puzzle menu. Some extensions need browser features District doesn’t have and won’t work.', ['Open Extensions', 'district:extensions']],
-  ['Does District keep my data on a server?', 'Very little. Your settings, bookmarks and history stay in this browser, and the server only passes your requests along. The one exception is the ad blocker: its on/off switch and your “let these through” list are sent to the server, which keeps them in memory only (not on disk) so it can apply them. The contact form doesn’t send anything itself: it opens your own email app with the message filled in. There are no accounts. AI keys you type into Settings are saved in this browser only.', null],
+  ['Does District keep my data on a server?', 'Very little. Your settings, bookmarks and history stay in this browser, and the server passes your requests along. It does hold a few things in memory, not on disk: your ad blocker switch and “let these through” list, so it can apply them, and a tally of requests by network address, to stop abuse and enforce the daily AI limit. The tally is only numbers, never what you typed. If the home page shows a user count, this browser adds one to it the first time. The contact form doesn’t send anything itself: it opens your own email app with the message filled in. There are no accounts. AI keys you type into Settings are saved in this browser only.', null],
   ['How do I start over?', 'In Settings, open Advanced and press Reset All Settings. It clears everything District saved in this browser and reloads the page. You can run the Welcome Tour again from the same place.', ['Open Settings', 'district:settings']],
   ['Where can I find out how things work?', 'The docs explain every page, shortcut and setting, and they have a search box at the top of the side list.', ['Open the docs', DOCS_URL]]
 ];
@@ -134,7 +134,7 @@ function buildSettings() {
     ]),
     sec('skins', 'Skins', 'i-layout-panel-left', 'A skin rewrites how the browser itself is laid out. Your theme and accent color still apply on top.', [lbl('Browser skin'), skinCards()]),
     sec('toolbar', 'Toolbar', 'i-panel-top', 'Pick which buttons show in the toolbar, and add your own.', [toolbarCards()]),
-    sec('privacy', 'Privacy', 's-shield', 'Useful on shared or school computers. Everything here stays on this device.', [
+    sec('privacy', 'Privacy', 's-shield', 'Useful on shared or school computers. These settings are saved on this device.', [
       lbl('Browsing'), ...pickRows('privacy', ['incognito', 'proxyOn', 'proxyEngine']),
       lbl('Browser identity'), ...pickRows('privacy', ['identity', 'rtcGuard']),
       lbl('Ad blocker'), ...pickRows('privacy', ['adblock']), ...adblockRows(),
