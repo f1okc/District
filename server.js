@@ -110,6 +110,8 @@ const env = (k) => (process.env[k] || '').trim();
 const { registerMusic } = await import('./server/music.js');
 const breakers = createBreakers();   // one shared memory of which outside services are failing (server/breaker.js)
 const music = registerMusic(app, { env, root: ROOT, breakers });
+const { registerAI } = await import('./server/ai.js');   // the hosted AI: the Workers' addresses stay in .env, the browser only talks to this server
+const ai = registerAI(app, { env, breakers, guard });
 app.get('/api/status', async () => ({
   ok: true,
   name: 'District',
@@ -118,7 +120,7 @@ app.get('/api/status', async () => ({
     ultraviolet: true,
     dynamo: !!dynamoServer
   },
-  ai: { groq: !!env('GROQ_API_KEY'), gemini: !!env('GEMINI_API_KEY'), openrouter: !!env('OPENROUTER_API_KEY') },
+  ai: ai.status(),
   adblock: { available: adblock.enabled, listed: adblock.view('').listed },
   tunnel: guard.view(),
   paused: breakers.view(),
@@ -126,8 +128,6 @@ app.get('/api/status', async () => ({
   homebrew: homebrew.status()
 }));
 
-const { registerAI } = await import('./server/ai.js');
-registerAI(app, { env, breakers });
 const { registerHomebrew } = await import('./server/homebrew.js');   // console games (EmulatorJS); does nothing if its optional packages aren't installed
 const homebrew = await registerHomebrew(app, { env, root: ROOT, breakers });
 adblock.register(app);

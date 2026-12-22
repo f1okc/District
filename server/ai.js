@@ -1,29 +1,33 @@
 /*
-  AI chat through official, free-tier APIs: Groq, Google Gemini and OpenRouter.
+  AI chat through District's hosted models (Cloudflare Workers), relayed by the server.
 
-  You put your own API key in the .env file (see .env.example). The key stays on the server and is never sent to the browser.
+  The browser only ever talks to District itself. The addresses of the Workers live in the server's private .env file,
+  so they are never sent to a browser, never shown in the page's code and never stored in the repository:
 
-    GET  /api/ai/models   -> { models: [{ provider, id, name, owner }] }   (only providers that have a key)
-    POST /api/ai/chat     -> streams the answer back ({ provider, model, messages })
+    GET  /api/ai/w/:provider/models   -> the model list of that provider
+    POST /api/ai/w/:provider/chat     -> the answer ({ model, messages }), streamed when the provider streams
 
-  All three services speak the same "OpenAI-style" chat format, so one code path handles them.
-  Note: anyone who can open your site can use your key's free quota, so there is a small per-visitor limit below.
+  Providers: groq, cloudflare, nvidia. Each one is switched on by its address in .env (AI_WORKER_GROQ, ...).
+  AI_WORKER_KEY (optional) is sent to the Workers as "Authorization: Bearer ..." so a Worker can refuse everyone else.
+
+  Who may use it: only pages on this site (the guard's Sec-Fetch-Site / Origin check), at most AI_RATE_LIMIT chats per
+  visitor per 10 minutes, with a size limit on every chat. A Worker that keeps failing is paused for a minute (breaker.js).
+  Nothing the Worker says is passed on unchecked: its address is scrubbed from every message.
 */
 import { Readable } from 'node:stream';
-import { createBreakers, UNREACHABLE } from './breaker.js';
+import { createBreakers } from './breaker.js';
 
-const PROVIDERS = {
-  groq: { label: 'Groq', keyEnv: 'GROQ_API_KEY', urlEnv: 'GROQ_API_URL', base: 'https://api.groq.com/openai/v1' },
-  gemini: { label: 'Gemini', keyEnv: 'GEMINI_API_KEY', urlEnv: 'GEMINI_API_URL', base: 'https://generativelanguage.googleapis.com/v1beta/openai' },
-  openrouter: { label: 'OpenRouter', keyEnv: 'OPENROUTER_API_KEY', urlEnv: 'OPENROUTER_API_URL', base: 'https://openrouter.ai/api/v1' }
+const HOSTED = {
+  groq: { label: 'Groq', env: 'AI_WORKER_GROQ', path: '/chat' },
+  cloudflare: { label: 'Cloudflare', env: 'AI_WORKER_CLOUDFLARE', path: '/' },
+  nvidia: { label: 'NVIDIA', env: 'AI_WORKER_NVIDIA', path: '/chat/completions', stream: true }
 };
 
-const NOT_CHAT = /whisper|tts|orpheus|playai|guard|safeguard|embed|moderation|rerank|stable-diffusion|flux|imagen|aqa|learnlm|veo|lyria/i;
 const MAX_MESSAGES = 60;
 const MAX_CHARS = 40_000;
+const MAX_REPLY = 4 * 1024 * 1024;     // a non-streamed answer or model list is never bigger than this
 const LIMIT = { per: 10 * 60_000, max: Number(process.env.AI_RATE_LIMIT || 40) }; // chats per visitor per 10 minutes
 
-const baseOf = (p, env) => (env(p.urlEnv) || p.base).replace(/\/+$/, '');
 const hits = new Map();
 function limited(ip) {
   const now = Date.now();
@@ -34,101 +38,136 @@ function limited(ip) {
   return false;
 }
 
-async function listModels(key, p, env) {
-  const r = await fetch(`${baseOf(p, env)}/models`, { headers: { authorization: `Bearer ${env(p.keyEnv)}` }, signal: AbortSignal.timeout(9000) });
-  if (!r.ok) throw new Error(`${p.label} answered ${r.status}`);
-  const j = await r.json();
-  const rows = Array.isArray(j.data) ? j.data : Array.isArray(j.models) ? j.models : [];
-  let out = rows.map((m) => ({ id: String(m.id || m.name || '').replace(/^models\//, ''), owner: m.owned_by || '', raw: m }))
-    .filter((m) => m.id && !NOT_CHAT.test(m.id));
-  if (key === 'groq') out = out.filter((m) => m.raw.active !== false);
-  if (key === 'gemini') out = out.filter((m) => /^gemini-[\d.]+-(flash|pro)/.test(m.id) && !/preview|exp|thinking|8b|live/.test(m.id));
-  if (key === 'openrouter') out = out.filter((m) => m.id.endsWith(':free') && (!m.raw.architecture || (m.raw.architecture.output_modalities || ['text']).includes('text'))).slice(0, 24);
-  return out.map((m) => ({ provider: key, id: m.id, name: (m.raw.name && key === 'openrouter' ? String(m.raw.name).replace(/\s*\(free\)\s*$/i, '') : ''), owner: key === 'gemini' ? 'Google' : m.owner }));
-}
+export function registerAI(app, { env, breakers, guard }) {
+  /* the address of a provider's Worker, from .env; '' when it is not set (or is not a web address) */
+  const baseOf = (p) => { const v = env(p.env).replace(/\/+$/, ''); return /^https?:\/\/[^\s]+$/i.test(v) ? v : ''; };
+  const headersFor = () => {
+    const h = { 'content-type': 'application/json', 'user-agent': 'District', accept: 'application/json, text/event-stream' };
+    const key = env('AI_WORKER_KEY'); if (key) h.authorization = `Bearer ${key}`;
+    return h;
+  };
+  /* take the Worker's address (and anything that looks like a Worker address) out of a message before it reaches a browser */
+  const scrub = (text, base) => {
+    let t = String(text || '');
+    if (base) t = t.split(base).join('').split(new URL(base).host).join('');
+    return t.replace(/https?:\/\/[^\s"'<>]*workers\.dev[^\s"'<>]*/gi, '').replace(/[\w.-]+\.workers\.dev/gi, '').trim().slice(0, 300);
+  };
+  const send = (reply, code, message, retryIn) => {
+    if (retryIn) reply.header('retry-after', String(Math.ceil(retryIn / 1000)));
+    return reply.code(code).type('application/json; charset=utf-8').send({ error: { message } });
+  };
 
-export function registerAI(app, { env, breakers }) {
-  let modelCache = { at: 0, list: null };
-  /* An AI service that keeps failing is paused for a minute (five when it can't be reached or turns the key down), see breaker.js. */
+  /* A Worker that keeps failing is paused for a minute (five when it can't be reached or turns District away). */
   const br = breakers || createBreakers();
   const BR = (k) => 'ai:' + k;
-  for (const [k, p] of Object.entries(PROVIDERS)) br.config(BR(k), { label: p.label });
+  for (const [k, p] of Object.entries(HOSTED)) br.config(BR(k), { label: p.label });
   const pausedMessage = (p, retryIn) => `${p.label} has been failing, so District is giving it a rest. Try again in about ${Math.max(5, Math.ceil(retryIn / 5000) * 5)} seconds.`;
 
-  app.get('/api/ai/models', async () => {
-    if (modelCache.list && Date.now() - modelCache.at < 10 * 60_000) return { models: modelCache.list };
-    const on = Object.entries(PROVIDERS).filter(([, p]) => env(p.keyEnv));
-    const results = await Promise.allSettled(on.map(async ([k, p]) => {
-      if (!br.allow(BR(k)).ok) throw new Error(`${p.label} is paused`);
-      try { const out = await listModels(k, p, env); br.ok(BR(k)); return out; }
-      catch (e) { const m = String((e && e.message) || e); const status = /answered (\d+)/.exec(m); br.bad(BR(k), m, { long: !status || status[1] === '401' || status[1] === '403' || UNREACHABLE.test(m) }); throw e; }
-    }));
-    const list = results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
-    if (list.length || !on.length) modelCache = { at: Date.now(), list };
-    return { models: list, providers: on.map(([k]) => k) };
+  /* the same checks for every route: a page on this site, a provider that is set up */
+  const gate = (req, reply) => {
+    if (guard && !guard.sameSite(req)) { if (guard.noteOrigin) guard.noteOrigin(); send(reply, 403, 'The AI only works from District’s own pages.'); return null; }
+    const p = HOSTED[req.params.provider];
+    if (!p || !baseOf(p)) { send(reply, 404, 'That AI service is not set up on this server.'); return null; }
+    return p;
+  };
+  const failed = (k, message, long) => br.bad(BR(k), message, { long });
+
+  const modelCache = new Map();
+  app.get('/api/ai/w/:provider/models', async (req, reply) => {
+    const p = gate(req, reply); if (!p) return reply;
+    const k = req.params.provider, base = baseOf(p);
+    const hit = modelCache.get(k);
+    if (hit && Date.now() - hit.at < 10 * 60_000) return reply.header('cache-control', 'no-store').type('application/json').send(hit.body);
+    const g = br.allow(BR(k));
+    if (!g.ok) return send(reply, 503, pausedMessage(p, g.retryIn), g.retryIn);
+    try {
+      const r = await fetch(`${base}/models`, { headers: headersFor(), signal: AbortSignal.timeout(9000) });
+      if (!r.ok) { failed(k, `${p.label} answered ${r.status}`, r.status === 401 || r.status === 403); return send(reply, 502, `${p.label} could not list its models.`); }
+      const text = await r.text();
+      if (text.length > MAX_REPLY) throw new Error('too big');
+      const body = JSON.stringify(JSON.parse(text));   // must be JSON; sent on exactly as the Worker made it
+      br.ok(BR(k));
+      modelCache.set(k, { at: Date.now(), body });
+      return reply.header('cache-control', 'no-store').type('application/json; charset=utf-8').send(body);
+    } catch {
+      failed(k, `${p.label} did not answer`, true);
+      return send(reply, 502, `${p.label} did not answer. Try again in a moment.`);
+    }
   });
 
-  app.post('/api/ai/chat', { bodyLimit: 6 * 1024 * 1024 }, async (req, reply) => {
-    const { provider, model, messages } = req.body || {};
-    const p = PROVIDERS[provider];
-    if (!p || !env(p.keyEnv)) return reply.code(400).send({ error: { message: 'That AI service is not set up on this server.' } });
-    if (typeof model !== 'string' || !/^[\w./:@-]{1,120}$/.test(model)) return reply.code(400).send({ error: { message: 'Bad model name.' } });
-    if (!Array.isArray(messages) || !messages.length || messages.length > MAX_MESSAGES) return reply.code(400).send({ error: { message: 'Bad message list.' } });
+  app.post('/api/ai/w/:provider/chat', { bodyLimit: 6 * 1024 * 1024 }, async (req, reply) => {
+    const p = gate(req, reply); if (!p) return reply;
+    const k = req.params.provider, base = baseOf(p);
+    const { model, messages } = req.body || {};
+    if (typeof model !== 'string' || !/^[\w./:@+-]{1,120}$/.test(model)) return send(reply, 400, 'Bad model name.');
+    if (!Array.isArray(messages) || !messages.length || messages.length > MAX_MESSAGES) return send(reply, 400, 'Bad message list.');
     let chars = 0, images = 0;
     const clean = [];
     for (const m of messages) {
-      if (!m || !['system', 'user', 'assistant'].includes(m.role)) return reply.code(400).send({ error: { message: 'Bad message.' } });
+      if (!m || !['system', 'user', 'assistant'].includes(m.role)) return send(reply, 400, 'Bad message.');
       if (typeof m.content === 'string') { chars += m.content.length; clean.push({ role: m.role, content: m.content }); continue; }
       /* a user message may carry pictures: a list of text parts and small image parts sent as data: addresses */
-      if (m.role !== 'user' || !Array.isArray(m.content) || !m.content.length || m.content.length > 8) return reply.code(400).send({ error: { message: 'Bad message.' } });
+      if (m.role !== 'user' || !Array.isArray(m.content) || !m.content.length || m.content.length > 8) return send(reply, 400, 'Bad message.');
       const parts = [];
       for (const c of m.content) {
         if (c && c.type === 'text' && typeof c.text === 'string') { chars += c.text.length; parts.push({ type: 'text', text: c.text }); }
         else if (c && c.type === 'image_url' && c.image_url && typeof c.image_url.url === 'string' && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(c.image_url.url) && c.image_url.url.length <= 1_500_000) {
-          if (++images > 4) return reply.code(400).send({ error: { message: 'You can send up to 4 pictures at a time.' } });
+          if (++images > 4) return send(reply, 400, 'You can send up to 4 pictures at a time.');
           parts.push({ type: 'image_url', image_url: { url: c.image_url.url } });
-        } else return reply.code(400).send({ error: { message: 'Bad message.' } });
+        } else return send(reply, 400, 'Bad message.');
       }
       clean.push({ role: m.role, content: parts });
     }
-    if (chars > MAX_CHARS) return reply.code(413).send({ error: { message: 'That chat is too long. Start a new one.' } });
-    if (limited(req.ip)) return reply.code(429).send({ error: { message: 'You are sending messages very quickly. Wait a few minutes.' } });
-
-    const gate = br.allow(BR(provider));
-    if (!gate.ok) return reply.code(503).header('retry-after', String(Math.ceil(gate.retryIn / 1000))).send({ error: { message: pausedMessage(p, gate.retryIn) } });
+    if (chars > MAX_CHARS) return send(reply, 413, 'That chat is too long. Start a new one.');
+    const ip = guard ? guard.ipOf(req) : req.ip;
+    if (limited(ip)) return send(reply, 429, 'You are sending messages very quickly. Wait a few minutes.');
+    const g = br.allow(BR(k));
+    if (!g.ok) return send(reply, 503, pausedMessage(p, g.retryIn), g.retryIn);
 
     const ac = new AbortController();
-    // Stop asking the AI service if the visitor closes the page or presses Stop. (Watch the response, not the request:
+    // Stop asking the Worker if the visitor closes the page or presses Stop. (Watch the response, not the request:
     // the request "closes" as soon as its body has been read.)
     reply.raw.on('close', () => { if (!reply.raw.writableFinished) ac.abort(); });
+    const body = p.stream ? { model, messages: clean, stream: true, temperature: 0.7, max_tokens: 2048 } : { model, messages: clean };
     let upstream;
     try {
-      upstream = await fetch(`${baseOf(p, env)}/chat/completions`, {
-        method: 'POST',
-        headers: { authorization: `Bearer ${env(p.keyEnv)}`, 'content-type': 'application/json', 'x-title': 'District' },
-        body: JSON.stringify({ model, messages: clean, stream: true, temperature: 0.7, max_tokens: 2048 }),
-        signal: AbortSignal.any([ac.signal, AbortSignal.timeout(120_000)])
-      });
+      upstream = await fetch(base + p.path, { method: 'POST', headers: headersFor(), body: JSON.stringify(body), signal: AbortSignal.any([ac.signal, AbortSignal.timeout(120_000)]) });
     } catch {
       if (ac.signal.aborted) return reply.hijack();
-      br.bad(BR(provider), 'no answer', { long: true });
-      return reply.code(502).send({ error: { message: `${p.label} did not answer. Try again in a moment.` } });
+      failed(k, `${p.label} did not answer`, true);
+      return send(reply, 502, `${p.label} did not answer. Try again in a moment.`);
     }
-    if (!upstream.ok || !upstream.body) {
-      let message = '';
-      try { const j = await upstream.json(); message = (j.error && j.error.message) || (Array.isArray(j) && j[0] && j[0].error && j[0].error.message) || ''; } catch { /* no body */ }
+    const type = String(upstream.headers.get('content-type') || '');
+    if (upstream.ok && upstream.body && /event-stream/i.test(type)) {
+      br.ok(BR(k));
+      reply.hijack();
+      reply.raw.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache, no-transform', connection: 'keep-alive', 'x-accel-buffering': 'no' });
+      const stream = Readable.fromWeb(upstream.body);
+      stream.on('error', () => reply.raw.end());
+      stream.pipe(reply.raw);
+      return reply;
+    }
+    /* an ordinary answer, or an error: read it (never more than MAX_REPLY), then pass on only what is safe */
+    let text = '';
+    try {
+      text = await upstream.text();
+      if (text.length > MAX_REPLY) throw new Error('too big');
+    } catch { failed(k, `${p.label} sent a broken answer`); return send(reply, 502, `${p.label} sent a broken answer.`); }
+    let json = null; try { json = JSON.parse(text); } catch { /* not JSON */ }
+    if (!upstream.ok) {
+      const raw = json && (typeof json.error === 'string' ? json.error : json.error && json.error.message) || (json && json.message) || '';
+      const message = scrub(raw, base) || `${p.label} said no (${upstream.status}).`;
       const status = upstream.status === 429 ? 429 : upstream.status === 404 ? 404 : 502;
-      /* a bad model name or message is the visitor's doing; busy servers, rate limits and a refused key are the service's */
-      if (upstream.status >= 500 || upstream.status === 429) br.bad(BR(provider), `${upstream.status} ${message}`);
-      else if (upstream.status === 401 || upstream.status === 403) br.bad(BR(provider), `${upstream.status} ${message}`, { long: true });
-      else br.neutral(BR(provider));
-      return reply.code(status).send({ error: { message: message || `${p.label} said no (${upstream.status}).` } });
+      /* a bad model name or message is the visitor's doing; busy servers, rate limits and a refused key are the Worker's */
+      if (upstream.status >= 500 || upstream.status === 429) failed(k, `${p.label} answered ${upstream.status}`);
+      else if (upstream.status === 401 || upstream.status === 403) failed(k, `${p.label} answered ${upstream.status}`, true);
+      else br.neutral(BR(k));
+      return send(reply, status, message);
     }
-    br.ok(BR(provider));
-    reply.hijack();
-    reply.raw.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache, no-transform', connection: 'keep-alive', 'x-accel-buffering': 'no' });
-    const body = Readable.fromWeb(upstream.body);
-    body.on('error', () => reply.raw.end());
-    body.pipe(reply.raw);
+    if (!json) { failed(k, `${p.label} sent a broken answer`); return send(reply, 502, `${p.label} sent a broken answer.`); }
+    br.ok(BR(k));
+    return reply.type('application/json; charset=utf-8').send(JSON.stringify(json));
   });
+
+  return { status: () => Object.fromEntries(Object.entries(HOSTED).map(([k, p]) => [k, !!baseOf(p)])) };
 }
