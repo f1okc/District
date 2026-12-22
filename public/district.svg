@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <!-- District as an SVG page. Open /district.svg on your District server; it shows the same site from that server. -->
+  <title>District</title>
+  <foreignObject x="0" y="0" width="100%" height="100%">
+    <body xmlns="http://www.w3.org/1999/xhtml" style="margin:0;overflow:hidden;background:#1d1e20">
+      <iframe src="./" title="District" allow="fullscreen; autoplay; clipboard-write; microphone; camera"
+              style="display:block;border:0;width:100vw;height:100vh"></iframe>
+    </body>
+  </foreignObject>
+</svg>
