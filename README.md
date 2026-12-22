@@ -55,7 +55,7 @@ git pull && npm install && npm start
 
 ## Host your own copy
 
-Anyone may run their own District, on as many sites as they like, under the [license](#license) below. Each copy has its own settings and its own AI count. [Put it online](GUIDE.md#put-it-online-optional) in the guide has the steps.
+Anyone may run their own District, on as many sites as they like, under the [license](#license) below. Each copy has its own settings. Copies can share one set of hosted AI models through a [front door](GUIDE.md#letting-other-copies-use-your-ai-the-front-door), which keeps the AI Workers hidden and limits how much each site can use. [Put it online](GUIDE.md#put-it-online-optional) in the guide has the steps.
 
 ## Server settings
 
@@ -68,6 +68,8 @@ Every setting is optional. Copy `.env.example` to `.env`, edit it, and restart.
 | `AI_WORKER_KEY` | An optional secret sent to those Workers, so they can refuse everyone else. |
 | `AI_RATE_LIMIT` | AI chats one visitor may start in 10 minutes (default 40). |
 | `AI_DAILY_LIMIT` | AI chats everyone together may send in one day (default 1000, `0` for no limit). The count resets at 00:00 UTC. |
+| `AI_FRONT` | Address of a front door, used for any AI Worker address left empty. `off` uses none. |
+| `AI_FRONT_KEY` | For the front door owner's own site, so it isn't held to a per-site share. |
 | `YT_DLP_PATH`, `YT_DLP_COOKIES`, `YT_DLP_CLIENTS`, `YT_DLP_ARGS`, `YT_DLP_MAX_JOBS` | How yt-dlp runs. `.env.example` explains each one. |
 | `MUSIC_RATE_LIMIT` | Songs and searches one visitor may ask for in 10 minutes (default 150). |
 | `ADBLOCK`, `ADBLOCK_EXTRA` | `ADBLOCK=0` turns the ad blocker off for everyone. `ADBLOCK_EXTRA` adds names to block. |
@@ -92,6 +94,7 @@ Every setting is optional. Copy `.env.example` to `.env`, edit it, and restart.
 ```
 server.js      the web server, the proxy tunnel (/wisp/) and the API routes
 server/        AI, music, ad blocker, console games, tunnel lock and automatic pauses
+front-door/    an optional Cloudflare Worker that lets copies use the hosted AI without knowing where it is
 public/        the website: index.html, css/, js/ (loaded in number order), data/, emu/
 scripts/       installers and tools
 emulatorjs/    created by npm install: the emulator, its cores and Freedoom (not in git)

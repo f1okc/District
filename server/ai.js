@@ -11,6 +11,8 @@
 
   Providers: groq, cloudflare, nvidia. Each one is switched on by its address in .env (AI_WORKER_GROQ, ...).
   AI_WORKER_KEY (optional) is sent to the Workers as "Authorization: Bearer ..." so a Worker can refuse everyone else.
+  A copy with no Worker addresses of its own uses the front door instead (front-door/worker.js): a public Worker that
+  reaches the three privately and keeps one daily count for every copy.
 
   Who may use it: only pages on this site (the guard's Sec-Fetch-Site / Origin check), at most AI_RATE_LIMIT chats per
   visitor per 10 minutes, at most AI_DAILY_LIMIT chats a day for everyone together (usage.js), with a size limit on
@@ -22,6 +24,10 @@ import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { createBreakers } from './breaker.js';
 import { createUsage, dailyLimit } from './usage.js';
+
+/* The front door's address. It is not secret. Put it here to have every copy use it, or set AI_FRONT in .env
+   (AI_FRONT=off switches it off). */
+const FRONT_DOOR = '';
 
 const HOSTED = {
   groq: { label: 'Groq', env: 'AI_WORKER_GROQ', path: '/chat' },
@@ -45,11 +51,19 @@ function limited(ip) {
 }
 
 export function registerAI(app, { env, breakers, guard, usageFile }) {
-  /* the address of a provider's Worker, from .env; '' when it is not set (or is not a web address) */
-  const baseOf = (p) => { const v = env(p.env).replace(/\/+$/, ''); return /^https?:\/\/[^\s]+$/i.test(v) ? v : ''; };
-  const headersFor = () => {
+  const webAddress = (value) => { const v = String(value || '').trim().replace(/\/+$/, ''); return /^https?:\/\/[^\s]+$/i.test(v) ? v : ''; };
+  const front = /^(off|0|no)$/i.test(env('AI_FRONT')) ? '' : webAddress(env('AI_FRONT') || FRONT_DOOR);
+  /* where a provider's requests go: this District's own Worker when .env has one, else the front door, else nowhere */
+  const sourceOf = (k) => {
+    const p = HOSTED[k]; if (!p) return null;
+    const own = webAddress(env(p.env));
+    if (own) return { base: own, chat: own + p.path, stream: p.stream, own: true };
+    return front ? { base: `${front}/${k}`, chat: `${front}/${k}/chat`, own: false } : null;
+  };
+  const headersFor = (src) => {
     const h = { 'content-type': 'application/json', 'user-agent': 'District', accept: 'application/json, text/event-stream' };
-    const key = env('AI_WORKER_KEY'); if (key) h.authorization = `Bearer ${key}`;
+    if (src && src.own) { const key = env('AI_WORKER_KEY'); if (key) h.authorization = `Bearer ${key}`; }   // for your own Workers only
+    else if (env('AI_FRONT_KEY')) h['x-district-key'] = env('AI_FRONT_KEY');   // lets the owner's site past the per-site share
     return h;
   };
   /* take the Worker's address (and anything that looks like a Worker address) out of a message before it reaches a browser */
@@ -64,12 +78,27 @@ export function registerAI(app, { env, breakers, guard, usageFile }) {
   };
 
   const usage = createUsage({ file: usageFile || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'ai-usage.json'), limit: dailyLimit(env('AI_DAILY_LIMIT')) });
-  const anyOn = () => Object.values(HOSTED).some((p) => !!baseOf(p));
   const usedUp = (reply) => {
     const ms = usage.resetsIn(), hours = Math.ceil(ms / 3600_000);
     return send(reply, 429, `District’s shared AI is used up for today. It resets in ${hours > 1 ? 'about ' + hours + ' hours' : 'under an hour'}. On-device models and your own AI sources still work.`, ms, 'daily_limit');
   };
-  app.get('/api/ai/usage', async (req, reply) => reply.header('cache-control', 'no-store').send({ enabled: anyOn(), ...usage.view() }));
+  /* the count shown on the AI page: the front door's when this District uses it, else its own */
+  let shared = { at: 0, view: null };
+  app.get('/api/ai/usage', async (req, reply) => {
+    reply.header('cache-control', 'no-store');
+    const sources = Object.keys(HOSTED).map(sourceOf).filter(Boolean);
+    if (!sources.some((s) => !s.own)) return reply.send({ enabled: sources.length > 0, ...usage.view() });
+    if (Date.now() - shared.at > 10_000) {
+      let view = null;
+      try {
+        const r = await fetch(`${front}/usage`, { headers: headersFor(), signal: AbortSignal.timeout(6000) });
+        const j = await r.json();
+        if (r.ok && Number.isFinite(j.used) && Number.isFinite(j.limit)) view = { used: j.used, limit: j.limit, resetsAt: String(j.resetsAt) };
+      } catch { /* no count to show */ }
+      shared = { at: Date.now(), view };
+    }
+    return reply.send(shared.view ? { enabled: true, ...shared.view, now: new Date().toISOString() } : { enabled: false });
+  });
 
   /* A Worker that keeps failing is paused for a minute (five when it can't be reached or turns District away). */
   const br = breakers || createBreakers();
@@ -80,22 +109,22 @@ export function registerAI(app, { env, breakers, guard, usageFile }) {
   /* the same checks for every route: a page on this site, a provider that is set up */
   const gate = (req, reply) => {
     if (guard && !guard.sameSite(req)) { if (guard.noteOrigin) guard.noteOrigin(); send(reply, 403, 'The AI only works from District’s own pages.'); return null; }
-    const p = HOSTED[req.params.provider];
-    if (!p || !baseOf(p)) { send(reply, 404, 'That AI service is not set up on this server.'); return null; }
-    return p;
+    const src = sourceOf(req.params.provider);
+    if (!src) { send(reply, 404, 'That AI service is not set up on this server.'); return null; }
+    return { p: HOSTED[req.params.provider], src };
   };
   const failed = (k, message, long) => br.bad(BR(k), message, { long });
 
   const modelCache = new Map();
   app.get('/api/ai/w/:provider/models', async (req, reply) => {
-    const p = gate(req, reply); if (!p) return reply;
-    const k = req.params.provider, base = baseOf(p);
+    const got = gate(req, reply); if (!got) return reply;
+    const { p, src } = got, k = req.params.provider;
     const hit = modelCache.get(k);
     if (hit && Date.now() - hit.at < 10 * 60_000) return reply.header('cache-control', 'no-store').type('application/json').send(hit.body);
     const g = br.allow(BR(k));
     if (!g.ok) return send(reply, 503, pausedMessage(p, g.retryIn), g.retryIn);
     try {
-      const r = await fetch(`${base}/models`, { headers: headersFor(), signal: AbortSignal.timeout(9000) });
+      const r = await fetch(`${src.base}/models`, { headers: headersFor(src), signal: AbortSignal.timeout(9000) });
       if (!r.ok) { failed(k, `${p.label} answered ${r.status}`, r.status === 401 || r.status === 403); return send(reply, 502, `${p.label} could not list its models.`); }
       const text = await r.text();
       if (text.length > MAX_REPLY) throw new Error('too big');
@@ -110,8 +139,8 @@ export function registerAI(app, { env, breakers, guard, usageFile }) {
   });
 
   app.post('/api/ai/w/:provider/chat', { bodyLimit: 6 * 1024 * 1024 }, async (req, reply) => {
-    const p = gate(req, reply); if (!p) return reply;
-    const k = req.params.provider, base = baseOf(p);
+    const got = gate(req, reply); if (!got) return reply;
+    const { p, src } = got, k = req.params.provider;
     const { model, messages } = req.body || {};
     if (typeof model !== 'string' || !/^[\w./:@+-]{1,120}$/.test(model)) return send(reply, 400, 'Bad model name.');
     if (!Array.isArray(messages) || !messages.length || messages.length > MAX_MESSAGES) return send(reply, 400, 'Bad message list.');
@@ -133,23 +162,25 @@ export function registerAI(app, { env, breakers, guard, usageFile }) {
       clean.push({ role: m.role, content: parts });
     }
     if (chars > MAX_CHARS) return send(reply, 413, 'That chat is too long. Start a new one.');
-    if (usage.full()) return usedUp(reply);
+    if (src.own && usage.full()) return usedUp(reply);
     const ip = guard ? guard.ipOf(req) : req.ip;
     if (limited(ip)) return send(reply, 429, 'You are sending messages very quickly. Wait a few minutes.', 0, 'visitor_limit');
     const g = br.allow(BR(k));
     if (!g.ok) return send(reply, 503, pausedMessage(p, g.retryIn), g.retryIn);
-    /* counted now, so two requests at once can't both take the last place; given back if no answer comes */
-    const giveBack = usage.take();
+    /* counted now, so two requests at once can't both take the last place; given back if no answer comes.
+       (A chat sent to the front door is counted there.) */
+    const giveBack = src.own ? usage.take() : () => {};
     if (!giveBack) return usedUp(reply);
+    if (!src.own) shared.at = 0;   // the count is about to change
 
     const ac = new AbortController();
     // Stop asking the Worker if the visitor closes the page or presses Stop. (Watch the response, not the request:
     // the request "closes" as soon as its body has been read.)
     reply.raw.on('close', () => { if (!reply.raw.writableFinished) ac.abort(); });
-    const body = p.stream ? { model, messages: clean, stream: true, temperature: 0.7, max_tokens: 2048 } : { model, messages: clean };
+    const body = src.stream ? { model, messages: clean, stream: true, temperature: 0.7, max_tokens: 2048 } : { model, messages: clean };
     let upstream;
     try {
-      upstream = await fetch(base + p.path, { method: 'POST', headers: headersFor(), body: JSON.stringify(body), signal: AbortSignal.any([ac.signal, AbortSignal.timeout(120_000)]) });
+      upstream = await fetch(src.chat, { method: 'POST', headers: headersFor(src), body: JSON.stringify(body), signal: AbortSignal.any([ac.signal, AbortSignal.timeout(120_000)]) });
     } catch {
       if (ac.signal.aborted) return reply.hijack();
       giveBack();
@@ -176,7 +207,12 @@ export function registerAI(app, { env, breakers, guard, usageFile }) {
     if (!upstream.ok) {
       giveBack();
       const raw = json && (typeof json.error === 'string' ? json.error : json.error && json.error.message) || (json && json.message) || '';
-      const message = scrub(raw, base) || `${p.label} said no (${upstream.status}).`;
+      const message = scrub(raw, src.base) || `${p.label} said no (${upstream.status}).`;
+      const full = !src.own && json && json.error && json.error.code;
+      if (full === 'daily_limit' || full === 'site_limit') {   // a limit was reached: nothing is wrong with the service
+        br.neutral(BR(k));
+        return send(reply, 429, message, (Number(upstream.headers.get('retry-after')) || 0) * 1000, full);
+      }
       const status = upstream.status === 429 ? 429 : upstream.status === 404 ? 404 : 502;
       /* a bad model name or message is the visitor's doing; busy servers, rate limits and a refused key are the Worker's */
       if (upstream.status >= 500 || upstream.status === 429) failed(k, `${p.label} answered ${upstream.status}`);
@@ -189,5 +225,5 @@ export function registerAI(app, { env, breakers, guard, usageFile }) {
     return reply.type('application/json; charset=utf-8').send(JSON.stringify(json));
   });
 
-  return { status: () => Object.fromEntries(Object.entries(HOSTED).map(([k, p]) => [k, !!baseOf(p)])) };
+  return { status: () => Object.fromEntries(Object.keys(HOSTED).map((k) => [k, !!sourceOf(k)])) };
 }
