@@ -31,12 +31,14 @@ function tabIconUrl() {
   const custom = (prefs.favIcon || '').trim();   /* an uploaded or typed icon wins over the preset */
   return custom || tabPresetIcon(TAB_PRESETS[prefs.favPreset] || TAB_PRESETS.notes);
 }
-let tabIconLast = null;
+let tabIconLast = null, ownIcons = null;
 function applyTabCloak() {
   const u = tabIconUrl();
   if (u === tabIconLast) return; tabIconLast = u;
   let l = document.getElementById('tab-icon');
-  if (!u) { if (l) l.remove(); return; }
+  const own = ownIcons || (ownIcons = [...document.querySelectorAll('link[data-district-icon]')]);   // District's own icon (index.html); the disguise replaces it
+  if (!u) { if (l) l.remove(); own.forEach(x => { if (!x.isConnected) document.head.append(x); }); return; }
+  own.forEach(x => x.remove());
   if (!l) { l = document.createElement('link'); l.id = 'tab-icon'; l.rel = 'icon'; document.head.append(l); }
   l.removeAttribute('type'); l.href = u;
 }

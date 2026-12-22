@@ -82,6 +82,24 @@ const DP = (() => {
       };
     } catch { /* read-only window */ }
   }
+  /* Where a page really is. Every engine codes the address of the page it shows into the address of its iframe, and a page
+     can move by itself (a link, a redirect, a script), so District reads the frame's address and decodes it again.
+     where(frame) returns the real address ('' while nothing is loaded yet). The address bar and the tab follow it. */
+  const sjReal = (prefix, h) => {
+    const i = h.indexOf(prefix); if (i < 0) return '';
+    let rest = h.slice(i + prefix.length), hash = '';
+    const k = rest.indexOf('#'); if (k >= 0) { hash = rest.slice(k); rest = rest.slice(0, k); }
+    rest = rest.split('?')[0];   // after a bare "?" comes Scramjet's own bookkeeping; the page's own "?" is coded as %3F
+    try { return decodeURIComponent(rest) + hash; } catch { return ''; }
+  };
+  const uvReal = h => { try { const i = h.indexOf(__uv$config.prefix); return i < 0 ? '' : __uv$config.decodeUrl(h.slice(i + __uv$config.prefix.length)); } catch { return ''; } };
+  function where(f) {
+    try {
+      const h = f && f._dpWhere && f.contentWindow ? f.contentWindow.location.href : '';
+      const u = h && h !== 'about:blank' ? f._dpWhere(h) : '';
+      return /^https?:\/\//i.test(u || '') ? u : '';
+    } catch { return ''; }   // not readable (a page outside the proxy) or already gone
+  }
   /* Scramjet */
   let controller = null;
   const scramjetInit = once(async () => {
@@ -115,6 +133,7 @@ const DP = (() => {
     const c = await scramjetInit(); f.removeAttribute('sandbox');
     f._sjP = f._sjP || (async () => c.createFrame(f, { plugins: [makeLinkPlugin(c), ...(await Promise.all(sjPlugins.map(fn => fn(f)))).flat()].filter(Boolean) }))();
     f._sj = await f._sjP;
+    f._dpWhere = h => sjReal(f._sj.prefix, h);
     f._sj.go(url);
   }
 
@@ -130,10 +149,10 @@ const DP = (() => {
     await within(activated(reg), 15000, 'The Ultraviolet service worker did not start.');
   });
   async function uvLoad(f, url) {
-    await uvInit(); f.removeAttribute('sandbox');
+    await uvInit(); f.removeAttribute('sandbox'); f._dpWhere = uvReal;
     if (!f._uvTame) {
       f._uvTame = true;
-      const decode = h => { try { const i = h.indexOf(__uv$config.prefix); return i < 0 ? h : __uv$config.decodeUrl(h.slice(i + __uv$config.prefix.length)); } catch { return h; } };
+      const decode = h => uvReal(h) || h;
       f.addEventListener('load', () => { try { tame(f.contentWindow, decode); } catch { /* cross-origin or gone */ } });
     }
     f.src = __uv$config.prefix + __uv$config.encodeUrl(url);
@@ -150,7 +169,7 @@ const DP = (() => {
     return dyHost;
   });
   async function dynamoLoad(f, url) {
-    const dy = await dynamoInit(); f.removeAttribute('sandbox'); f._dy = dy;
+    const dy = await dynamoInit(); f.removeAttribute('sandbox'); f._dy = dy; f._dpWhere = h => { try { return dy.decode(h) || ''; } catch { return ''; } };
     if (!f._dyTame) {
       f._dyTame = true;
       f.addEventListener('load', () => { try { tame(f.contentWindow, h => { try { return dy.decode(h) || h; } catch { return h; } }); } catch { /* cross-origin or gone */ } });
@@ -190,6 +209,7 @@ const DP = (() => {
   /* Opens `url` in iframe `f` using the engine named by `pref` ('auto', 'scramjet', 'ultraviolet' or 'dynamo'). */
   async function load(f, pref, url) {
     await detect();
+    f._dpWhere = null;   // until the engine has the page, there is nothing to read
     const eng = /\.sapphire-extension\.invalid(\/|$)/.test(url.split('/')[2] || '') ? 'scramjet' : pick(pref);   // extension pages only work on Scramjet
     if (!status.ok) throw needServer();
     if (eng === 'scramjet') await scramjetLoad(f, url);
@@ -204,5 +224,5 @@ const DP = (() => {
   /* Gets an engine ready in the background so the first page opens faster. Never throws. */
   const warm = pref => detect().then(() => { if (!status.ok) return; const e = pick(pref); if (e === 'scramjet') return scramjetInit(); if (e === 'ultraviolet') return uvInit(); if (e === 'dynamo' && status.engines && status.engines.dynamo) return dynamoInit(); }).catch(() => {});
 
-  return { detect, load, pick, warm, onOpen: fn => { openHandler = fn; }, fetch: pfetch, url: purl, src: psrc, ready: svcInit, external, sjPlugins, scramjet: scramjetInit, script: addScript, get status() { return status; }, get controller() { return controller; }, wispUrl };
+  return { detect, load, pick, warm, where, onOpen: fn => { openHandler = fn; }, fetch: pfetch, url: purl, src: psrc, ready: svcInit, external, sjPlugins, scramjet: scramjetInit, script: addScript, get status() { return status; }, get controller() { return controller; }, wispUrl };
 })();

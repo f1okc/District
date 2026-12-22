@@ -123,12 +123,61 @@ el.aiMode.addEventListener('click', () => {
 function goHome() { goTo({ url: '' }); if (finePointer()) el.q.focus({ preventScroll: true }); }
 function step(d) { const i = cur.i + d; if (i >= 0 && i < cur.entries.length) { cur.i = i; render(); } }
 
+/* Following the page. A proxied page can move by itself: you click a link, a site redirects you, a script changes the address.
+   follow() reads where the frame really is (DP.where) and brings the address bar, tab and history along:
+     - the first time an address finishes loading, a different final address (a redirect) replaces it in place
+     - after that, a new address is a new history step (so Back works). Small changes replace the step instead of adding one:
+       only the #part, only the ?query of the same page, a script that moves the page on without any click or key press since it loaded, and a page that
+       rewrites its address again and again (a map being dragged).
+   A frame that is still loading something else is not read: until it loads, its old page's address would look like a move. */
+const stripHash = u => { try { const x = new URL(u); x.hash = ''; return x.href.replace(/\/$/, ''); } catch { return u; } };
+const sameAddress = (a, b) => stripHash(a) === stripHash(b);
+const pathOf = u => { try { const x = new URL(u); return x.origin + x.pathname; } catch { return u; } };
+/* When did the visitor last click or press a key in the page? (A page that moves on with none of that is a script redirecting.) */
+function watchGestures(f) {
+  try {
+    const d = f.contentDocument; if (!d || d.__dpGest) return; d.__dpGest = true;
+    ['pointerdown', 'keydown', 'click', 'submit'].forEach(n => d.addEventListener(n, () => { f._dpGesture = Date.now(); }, true));
+  } catch { /* a page outside the proxy */ }
+}
+function follow(t, onLoad) {
+  const f = t.frame, e = t.entries[t.i];
+  if (!f || !e || !e.url || t.err || isInternal(e.url) || !/^px:/.test(f.dataset.u || '')) return;
+  const real = DP.where(f); if (!real) return;
+  watchGestures(f);
+  if (t.fe !== e) { t.fe = e; t.fl = false; t.fu = ''; }        // a different history entry: nothing seen yet
+  if (!t.fl && !onLoad) return;                                   // wait for the page to finish loading first
+  if (real === t.fu && t.fl) return;
+  t.fu = real;
+  const now = Date.now();
+  const replace = () => {                                         // this history step now stands for another address
+    const old = e.url; e.url = real; if (!e.q) e.label = hostOf(real);
+    if (!sameAddress(real, old)) { pageLog = pageLog.filter(p => p.url !== old); logPage(e); }
+    f.dataset.u = frameUrl(real, e.direct, e.px); render();       // (the frame is already there: render() must not load it again)
+  };
+  if (!t.fl) {                                                    // first load of this entry
+    t.fl = true; t.ft = now;
+    if (real !== e.url && !sameAddress(real, e.url)) replace();
+    return;
+  }
+  if (real === e.url) return;
+  const script = !(f._dpGesture > t.ft);                          // nobody clicked or typed since this page loaded: it moved by itself
+  if (sameAddress(real, e.url) || script || (!onLoad && (now - (t.fp || 0) < 1500 || pathOf(real) === pathOf(e.url)))) { replace(); return; }
+  const ne = { url: real, label: hostOf(real) }; if (e.px) ne.px = e.px;
+  t.entries = t.entries.slice(0, t.i + 1); t.entries.push(ne); t.i++;
+  t.fe = ne; t.fl = true; t.fu = real; t.ft = now; if (!onLoad) t.fp = now;
+  f.dataset.u = frameUrl(real, false, ne.px);
+  logPage(ne); render();
+}
+setInterval(() => { if (document.hidden || !cur) return; for (const t of (split || [cur])) { try { follow(t, false); } catch { /* a frame that is closing */ } } }, 500);
+
 function frameFor(t) {
   if (t.frame) return t.frame;
   const f = document.createElement('iframe'); f.className = 'pane'; f.title = 'Page';
   f.addEventListener('load', () => {
     t.loading = false; clearTimeout(t.wt);
     if (t.err && t.err.kind === 'timeout') { t.err = null; render(); } else if (t === cur) syncProgress();
+    try { follow(t, true); } catch { /* never let this break a page */ }
   });
   t.asleep = false; el.panes.append(f); return t.frame = f;
 }
@@ -164,7 +213,7 @@ function render() {
   if (!start && !internal) {
     if (e.engine) cur.engine = e.engine;
     const f = frameFor(cur), url = frameUrl(e.url, e.direct, e.px);
-    if (f.dataset.u !== url) { f.dataset.u = url; loadFrame(f, url, cur, e); cur.loading = true; fresh = true; watchLoad(cur, e, url); }
+    if (f.dataset.u !== url) { f.dataset.u = url; cur.fe = e; cur.fl = false; cur.fu = ''; loadFrame(f, url, cur, e); cur.loading = true; fresh = true; watchLoad(cur, e, url); }
     el.chipLink.href = e.url;
   }
   tabs.forEach(t => {
