@@ -5,6 +5,14 @@
   "type": "module",
   "private": true,
   "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/f1okc/District.git"
+  },
+  "homepage": "https://github.com/f1okc/District",
+  "bugs": {
+    "url": "https://github.com/f1okc/District/issues"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",

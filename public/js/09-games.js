@@ -244,10 +244,10 @@ async function gmRefresh() {
   Object.keys(GLOAD).forEach(id => { try { localStorage.removeItem(gmCacheKey(id)); } catch { /* ignore */ } gmDropSource(id); gmStat[id] = ''; });
   if (gmReady) { gmCount(); gmAfter(); } gmRemote();
 }
-/* ---- Scratch Views: a CDN of Scratch games (github.com/nineloavesstudios-hash/Scratch-Views-CDN).
+/* ---- Scratch Views: a CDN of Scratch games (github.com/f1okc/Scratch-Views-CDN).
    The list is built in (data/scratch-games.js). Game files and cover pictures are always fetched through the
    District tunnel, never straight from the CDN. Each game is one big HTML file (10 to 20 MB). ---- */
-const SCRATCH = { repo: 'nineloavesstudios-hash/Scratch-Views-CDN', branch: 'main' };
+const SCRATCH = { repo: 'f1okc/Scratch-Views-CDN', branch: 'main' };
 function scratchBases() {
   const own = store.get('district.scratch.base', '');   // advanced: point this at your own copy of the CDN
   if (typeof own === 'string' && /^https?:\/\//.test(own)) return [own.replace(/\/?$/, '/')];

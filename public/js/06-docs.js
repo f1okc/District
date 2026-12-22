@@ -170,6 +170,7 @@ function DOCS() {
         docH2('Tabs'),
         docP('The tabs bar can hold up to ' + tabs + ' tabs at once. It can also be turned off entirely in Settings → Customize, so District behaves like a single page.'),
         docP('Right-click a tab for **Reload**, **Duplicate**, **Close**, or **Close other tabs**.'),
+        docP('The address bar, the tab’s name and its icon follow the page. Click a link, follow a redirect, or let a site move you along, and they change to the new address. Back and Forward step through the pages you really visited.'),
         docH2('Split view'),
         docP('Split view puts two tabs side by side.'),
         docSteps([
@@ -249,7 +250,7 @@ function DOCS() {
         docH2('Game links'),
         docP('Every game has its own address, such as `district://games/alpha/slope.html`, so a specific game can be bookmarked, shared, or typed straight into the address bar. The **Copy link** button in the player copies that address.'),
         docH2('Scratch Views'),
-        docP('One of the sources is **Scratch Views**: about 1,400 Scratch games kept in a GitHub repository (`nineloavesstudios-hash/Scratch-Views-CDN`) and served from a CDN. District’s copy of the list is built in, so the games show up straight away. The game files themselves are big (10 to 20 MB each), so they are downloaded **through the proxy tunnel**, with a progress bar, and the cover pictures go through it too. If the first CDN doesn’t answer, District tries the next one.'),
+        docP('One of the sources is **Scratch Views**: about 1,400 Scratch games kept in a GitHub repository (`f1okc/Scratch-Views-CDN`) and served from a CDN. District’s copy of the list is built in, so the games show up straight away. The game files themselves are big (10 to 20 MB each), so they are downloaded **through the proxy tunnel**, with a progress bar, and the cover pictures go through it too. If the first CDN doesn’t answer, District tries the next one.'),
         docCall('note', 'District also checks the repository in the background (at most every 6 hours) for games added after this copy was built. To refresh the built-in list itself, run `npm run games:scratch` on the server. Scratch games need to run with their own storage, so this source skips the extra sandbox the other sources get.'),
         docH2('Mirror'),
         docP('**Mirror** is a source built from three public lists of browser ports and unofficial PC ports: the Ultimate Catalog of Web Game Ports, the Browser Games Directory and Awesome Unofficial PC Ports. District reads those lists through the tunnel when the Games page opens and adds around 790 entries. Adult titles are left out. Mirror games **play inside the Games page**, loaded through the proxy, so you stay in the same tab. When a game also comes from other sources, Mirror is listed last in its Source menu.'),
@@ -346,8 +347,7 @@ function DOCS() {
         docP('The **+** at the left of the home page search bar opens a small menu. **Add image** lets you pick (or drop, or paste) up to four pictures, and **AI model** lets you choose which model will answer. Press Enter and District opens the AI page with the pictures attached to a new chat.'),
         docCall('note', 'Search engines can’t take a picture from District, so images always go to District’s own AI. The Add image item is greyed out unless a model that can read pictures is available (the model list marks them **Sees images**). Pictures are shrunk before they are sent, and they are only kept for the chat.'),
         docH2('Models'),
-        docP('It can answer from three hosted providers (Groq, Cloudflare and NVIDIA, reached through the proxy) or from a small model running entirely on your own device through transformers.js. The on-device option is slower to start and smaller in scope, but it needs no server once it’s downloaded.'),
-        docP('If you run your own District server and put a free API key for **Groq**, **Google Gemini** or **OpenRouter** in its `.env` file, those models show up under the **My Groq**, **My Gemini** and **My OpenRouter** tabs of the model picker and are chosen first. The key stays on the server.'),
+        docP('It can answer from three hosted providers (Groq, Cloudflare and NVIDIA) or from a small model running entirely on your own device through transformers.js. The hosted models run on Workers that only District’s server talks to, so your browser never sees where they are. The on-device option is slower to start and smaller in scope, but it needs no server once it’s downloaded.'),
         docH2('Your own AI sources'),
         docP('**Settings → AI → Your own AI sources** adds any service that speaks the same language as OpenAI: OpenAI itself, Ollama, LM Studio, OpenRouter, Together, Mistral and many others. Give it a name and the address (for example `https://api.openai.com/v1`), and an API key if it needs one. District asks the service for its models, or you can type the model names. They then get their own tab in the model picker.'),
         docP('A service on the internet is reached **through District’s tunnel**. A service on your own computer or network (such as Ollama at `http://localhost:11434/v1`) is reached **straight from your browser**, and it has to allow that. For Ollama, start it with `OLLAMA_ORIGINS` set to this site’s address.'),
@@ -819,7 +819,7 @@ function buildDocs() {
   el.docMenu.addEventListener('click', () => { const on = el.docNav.classList.toggle('open'); el.docMenu.setAttribute('aria-expanded', on); });
   el.docContact.addEventListener('click', () => openInternal(CONTACT_URL));
   el.docAsk.addEventListener('click', () => { ctPrefill = { kind: 'question', text: cur ? 'About the docs page “' + cur.t + '”: ' : '' }; openInternal(CONTACT_URL); });
-  el.docEdit.prepend(svg('i-pencil')); el.docEdit.addEventListener('click', () => openLinkInTab('https://github.com/nineloavesstudios-hash/District/blob/main/public/js/06-docs.js'));
+  el.docEdit.prepend(svg('i-pencil')); el.docEdit.addEventListener('click', () => openLinkInTab('https://github.com/f1okc/District/blob/main/public/js/06-docs.js'));
   el.docAsk.prepend(svg('i-message-circle'));
 
   go('overview');

@@ -10,7 +10,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-const REPO = 'nineloavesstudios-hash/Scratch-Views-CDN', BRANCH = 'main';
+const REPO = 'f1okc/Scratch-Views-CDN', BRANCH = 'main';
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'data', 'scratch-games.js');
 
 async function names() {

@@ -501,7 +501,7 @@ const CREDITS = [
     ['CKV and Truffled', 'gmshelf/ckv and gmshelf/truffled, loaded from the CDN with their images.', ['GitHub'], 'b-github'],
     ['UG-CDN', 'swarmintelli/Unblocked-Games-CDN, a catalog of hosted games with icons.', ['GitHub'], 'b-github'],
     ['3kh0, X8rr, gfiles', 'GalacticNetwork/3kh0-assets, x8rr/games and HTML5GameArchive/gfiles, read from their full file lists.', ['GitHub', 'raw.githack'], 'b-github'],
-    ['Scratch Views', 'nineloavesstudios-hash/Scratch-Views-CDN, an archive of Scratch Views games, downloaded through the tunnel.', ['GitHub'], 'b-github'],
+    ['Scratch Views', 'f1okc/Scratch-Views-CDN, an archive of Scratch Views games, downloaded through the tunnel.', ['GitHub'], 'b-github'],
     ['ChiliBowl, FGD, Offline HTML', 'CBGamesdev/chilibowlflash, AmmarSAA/Flash-Games-Directory and CoolDude2349/Offline-HTML-Games-Pack.', ['GitHub'], 'b-github'],
     ['Ruffle', 'The Flash emulator that runs .swf games in the browser.', ['MIT', 'Apache 2.0'], 'i-zap'],
     ['EmulatorJS', 'The emulator behind Homebrew Consoles and your own console game files. It runs from your District server (npm run emulator:install) and never contacts another site.', ['GPL-3.0'], 'b-github'],
@@ -519,8 +519,7 @@ const CREDITS = [
     ['Chrome Web Store', 'Where the Discover tab finds Chrome extensions. Every extension belongs to its makers.', ['Google'], 'b-google']
   ] },
   { t: 'AI', i: 'i-sparkles', c: [
-    ['Groq, Cloudflare Workers AI, NVIDIA', 'Host the models you chat with, through District’s own Workers. Requests reach them through the proxy.', ['Hosted'], 'l-groq'],
-    ['Groq, Google Gemini, OpenRouter', 'Chat through your own free API keys, kept on the District server.', ['Your keys'], 'l-groq'],
+    ['Groq, Cloudflare Workers AI, NVIDIA', 'Host the models you chat with, on District’s own Workers. Only District’s server talks to them.', ['Hosted'], 'l-groq'],
     ['Transformers.js', 'Runs the small on-device models in your browser.', ['Apache 2.0'], 'l-hf'],
     ['Open models', 'Llama (Meta), GPT-OSS (OpenAI), Qwen (Alibaba Cloud), Gemma (Google), SmolLM and others, each under its creator’s license.', ['Various'], 'l-meta']
   ] },

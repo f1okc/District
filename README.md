@@ -11,7 +11,7 @@ Everything runs from one `npm start`. There are no accounts: your tabs, bookmark
 You need [Node.js](https://nodejs.org) 20 or newer and [git](https://git-scm.com).
 
 ```bash
-git clone https://github.com/nineloavesstudios-hash/District.git
+git clone https://github.com/f1okc/District.git
 cd District
 npm install
 npm start
@@ -36,7 +36,7 @@ Open **http://localhost:3000**. To update later: stop the server, then `git pull
 - **Console games:** about 430 free homebrew games for NES, SNES, Game Boy, Game Boy Advance, Genesis, Master System, Atari 2600, Commodore 64 and ZX Spectrum, plus **Freedoom**, two complete free first-person shooters. They play with [EmulatorJS](https://github.com/EmulatorJS/EmulatorJS), and you can add game files of your own.
 - **Music:** songs, albums and artists from YouTube Music, played through yt-dlp from YouTube Music or SoundCloud, with lyrics.
 - **YouTube:** trending, search, watch history and saved videos.
-- **AI:** chat with Groq, Gemini or OpenRouter, on-device models, pictures and voice input.
+- **AI:** chat with hosted models (Groq, Cloudflare, NVIDIA) or small models on your own device, add any OpenAI-style service of your own in Settings, send pictures and use voice input.
 - **Soundboard:** pads for hand-picked sounds, favorites, and your own clips.
 - **Docs and Contact:** a full help site at `district://docs`, and a contact form that opens your email app.
 
@@ -51,7 +51,7 @@ Everything is optional. Copy `.env.example` to `.env`, edit it, and restart.
 | Setting | What it does |
 | --- | --- |
 | `PORT`, `HOST` | The port (default 3000) and address the server listens on. |
-| `GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY` | Your own free AI keys. They stay on the server. |
+| `AI_WORKER_GROQ`, `AI_WORKER_CLOUDFLARE`, `AI_WORKER_NVIDIA`, `AI_WORKER_KEY` | The addresses of the Workers that run the hosted AI models, and an optional secret sent to them. They stay on the server and are never sent to a browser. |
 | `AI_RATE_LIMIT` | AI chats one visitor may start in 10 minutes (default 40). |
 | `YT_DLP_PATH`, `YT_DLP_COOKIES`, `YT_DLP_CLIENTS`, `YT_DLP_ARGS`, `YT_DLP_MAX_JOBS` | How yt-dlp runs. See [GUIDE.md](GUIDE.md#music-with-yt-dlp). |
 | `MUSIC_RATE_LIMIT` | Songs and searches one visitor may ask for in 10 minutes (default 150). |
@@ -76,7 +76,7 @@ emulatorjs/         made by npm install: the emulator, its cores and Freedoom (n
 
 - **This server is a proxy.** Anyone who can open your site can send web traffic through it. On your own computer that is only you. If you put it online, keep the link to people you trust, and check that your host allows proxy sites.
 - **Extensions and add-ons can read and change the pages they run on.** Only add ones you trust. Extensions work on pages opened with Scramjet, and ones that block network requests (most ad blockers) won't fully work.
-- **Pages opened through the proxy share District's address**, so a page there could read keys you type into Settings. Keep AI keys in `.env` when you can.
+- **Pages opened through the proxy share District's address**, so a page there could read a key you type into Settings (for example one for your own AI source). Use keys made for this, with a spending limit.
 - **Only free homebrew and Freedoom are included for console games.** There are no commercial games and no BIOS files, so consoles that need a BIOS (such as the ColecoVision) aren't supported.
 - **Sapphire has no license file.** It is installed from npm and built on your machine, and nothing of it is copied into this repository. Ask its author before relying on it for anything public.
 - **Music is not stored.** If yt-dlp has to download a song first, the copy is deleted after about 20 minutes.

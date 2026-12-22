@@ -2,7 +2,7 @@
 const TEAM = [{ name: 'BreadCat', role: 'Owner' }];
 const CONTACT_WAYS = [
   { icon: 's-mail', label: 'Email', blurb: 'Send a message straight to the inbox.', handle: 'nineloavesstudios@gmail.com', href: 'mailto:nineloavesstudios@gmail.com', copy: 'nineloavesstudios@gmail.com', done: 'Email address copied.' },
-  { icon: 'b-github', label: 'GitHub', blurb: 'Browse the code and projects.', handle: 'nineloavesstudios-hash', href: 'https://github.com/nineloavesstudios-hash', copy: 'https://github.com/nineloavesstudios-hash', done: 'GitHub link copied.' },
+  { icon: 'b-github', label: 'GitHub', blurb: 'Browse the code and projects.', handle: 'f1okc', href: 'https://github.com/f1okc', copy: 'https://github.com/f1okc', done: 'GitHub link copied.' },
   { icon: 'b-youtube', label: 'YouTube', blurb: 'Watch videos from the channel.', handle: '@BredCatYT', href: 'https://www.youtube.com/@BredCatYT', copy: 'https://www.youtube.com/@BredCatYT', done: 'YouTube link copied.' }
 ];
 function ctCopyBtn(text, done, label) {

@@ -2,7 +2,7 @@
 
 How to run District on a Chromebook, check that it works, and fix the usual problems. Copy each command exactly, one block at a time. District is a real website with a small server behind it, so you start the server in a Terminal and open it in Chrome.
 
-Contents: [Get it running](#get-it-running) · [Update it](#update-it) · [Check it works](#check-it-works) · [AI keys](#ai-keys-optional) · [Music with yt-dlp](#music-with-yt-dlp) · [Console games](#console-games) · [Put it online](#put-it-online-optional) · [Troubleshooting](#troubleshooting)
+Contents: [Get it running](#get-it-running) · [Update it](#update-it) · [Check it works](#check-it-works) · [Hosted AI](#hosted-ai-optional) · [Music with yt-dlp](#music-with-yt-dlp) · [Console games](#console-games) · [Put it online](#put-it-online-optional) · [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -23,7 +23,7 @@ Check it with `node --version`. Anything `v20` or higher is fine.
 **3. Download District and install it.**
 
 ```bash
-git clone https://github.com/nineloavesstudios-hash/District.git
+git clone https://github.com/f1okc/District.git
 cd District
 npm install
 ```
@@ -77,32 +77,29 @@ If something fails, see [Troubleshooting](#troubleshooting). **Contact → Statu
 
 ---
 
-## AI keys (optional)
+## Hosted AI (optional)
 
-AI chat works with your own free keys. Get one (or all three):
-
-| Service | Where to get a key |
-| --- | --- |
-| Groq | https://console.groq.com/keys |
-| Google Gemini | https://aistudio.google.com/apikey |
-| OpenRouter | https://openrouter.ai/keys |
+The **AI** page always has small on-device models, and **Settings → AI → Your own AI sources** takes any OpenAI-style service with your own key (saved only in your browser). The hosted models (Groq, Cloudflare, NVIDIA) run on three Cloudflare Workers. District's server talks to them for you, so their addresses are never sent to a browser or stored in the repository. You tell the server where they are in `.env`:
 
 1. Make your settings file:
 
    ```bash
-   cd ~/District && cp .env.example .env
+   cd ~/District && cp -n .env.example .env
    ```
 
-2. Put a key in it. Replace `your-key-here` with your key and use `GROQ_API_KEY`, `GEMINI_API_KEY` or `OPENROUTER_API_KEY`:
+2. Put each Worker's address in it. Replace the three addresses with yours:
 
    ```bash
-   sed -i 's/^GROQ_API_KEY=.*/GROQ_API_KEY=your-key-here/' .env
+   sed -i 's#^AI_WORKER_GROQ=.*#AI_WORKER_GROQ=https://your-groq-worker.workers.dev#' .env
+   sed -i 's#^AI_WORKER_CLOUDFLARE=.*#AI_WORKER_CLOUDFLARE=https://your-cloudflare-worker.workers.dev#' .env
+   sed -i 's#^AI_WORKER_NVIDIA=.*#AI_WORKER_NVIDIA=https://your-nvidia-worker.workers.dev#' .env
    ```
 
-3. Stop the server (**Ctrl + C**) and run `npm start` again.
-4. Open the **AI** page. Your models appear under **My Groq**, **My Gemini** or **My OpenRouter** in the model picker.
+3. Stop the server (**Ctrl + C**) and run `npm start` again. A model list that shows up on the **AI** page means it works.
 
-Never put keys on GitHub. `.env` is already on the "do not upload" list, so `git` skips it.
+**Keep strangers off your Workers.** Add a line like `AI_WORKER_KEY=make-up-a-long-secret` to `.env`. District sends it to the Workers as `Authorization: Bearer …`, so each Worker can refuse any request that doesn't carry it.
+
+Never put these on GitHub. `.env` is already on the "do not upload" list, so `git` skips it.
 
 ---
 
@@ -140,7 +137,7 @@ The **Homebrew Consoles** source in Games holds about 430 free games for NES, SN
 
 District needs a host that runs a Node.js server all the time. GitHub Pages, Netlify (static) and Vercel will not work.
 
-**Render** is the easiest: create a **Web Service** from this repository, with **Build command** `npm install` and **Start command** `npm start`, and add your AI keys under **Environment**. When it finishes, Render gives you an `https://` link, which the proxy engines need.
+**Render** is the easiest: create a **Web Service** from this repository, with **Build command** `npm install` and **Start command** `npm start`, and add the `AI_WORKER_…` settings under **Environment**. When it finishes, Render gives you an `https://` link, which the proxy engines need.
 
 Before you do:
 
