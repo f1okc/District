@@ -5,7 +5,8 @@ const IN_CLOAK = window.name === 'district-cloaked' || window.self !== window.to
 /* 5. SEARCH-ENGINE CONFIGURATION
    name: product name (change it here only). Search results open through the proxy like any other site.
    The engines are controlled by their providers and can change or show consent/CAPTCHA pages. */
-const CONFIG = { name: 'District', historyLimit: 8, maxTabs: 20, maxShortcuts: 10 };
+/* gamesOff: true shows a maintenance notice on the Games page and hides every game. Set it to false to bring them back. */
+const CONFIG = { name: 'District', historyLimit: 8, maxTabs: 20, maxShortcuts: 10, gamesOff: true };
 const enc = encodeURIComponent;
 /* web: the results page. hint: the engine's own suggestion service (hintFrom reads its reply). Startpage shows Google's results, so it asks Google for hints.
    Every one of these requests goes through the proxy tunnel.

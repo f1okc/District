@@ -308,7 +308,7 @@ function ytCloseWatch(quiet) {
 }
 function ytStop() { if (yv.built && !el.ytWatch.hidden) ytCloseWatch(true); }
 function youtubeShow() { if (!yv.built) ytBuild(); }
-function gamesShow() { if (!gmReady) gmInit(); else if (!gmSeen) { gmSeen = true; if (gmSort === 'rnd') { gmShuffle(); gmApply(); } } gmSeen = true; if (typeof Play !== 'undefined' && Play.showed) Play.showed(); }
+function gamesShow() { if (CONFIG.gamesOff) return; if (!gmReady) gmInit(); else if (!gmSeen) { gmSeen = true; if (gmSort === 'rnd') { gmShuffle(); gmApply(); } } gmSeen = true; if (typeof Play !== 'undefined' && Play.showed) Play.showed(); }
 const paintFav = () => { const on = gmCur && gmFav.has(gmCur.k); el.gmPfav.classList.toggle('on', !!on); el.gmPfav.setAttribute('aria-pressed', !!on); };
 const paintSave = () => el.gmPsave.setAttribute('aria-pressed', !!prefs.gamesSaves);
 function gmVers() {
@@ -442,6 +442,10 @@ function aboutShow() {
   el.abV.textContent = 'Version ' + APP_VERSION; el.abGamesP.textContent = 'Official game sites, contest games and free homebrew, plus your own.';
   el.abG.textContent = Math.max(gmList.length, GM_TOTAL).toLocaleString() + '+ games'; el.abM.textContent = (aiModels.length || '10+') + ' AI models';
   const nums = [['abNGames', Math.max(gmList.length, GM_TOTAL)], ['abNSrc', Object.keys(GSRC).length], ['abNAi', aiModels.length || 10], ['abNIcons', Object.keys(LUCIDE).length]], key = nums.map(x => x[1]).join(',');
+  if (CONFIG.gamesOff) {
+    el.abGamesP.textContent = 'Games are under maintenance and will be back soon.'; el.abG.textContent = 'Games back soon';
+    el.abNGames.parentNode.hidden = el.abNSrc.parentNode.hidden = true; el.abGamesLi.innerHTML = '<b>Games.</b> Under maintenance for now.';
+  }
   if (abKey !== key) { abKey = key; nums.forEach(([id, n]) => { const e = el[id], t0 = performance.now(); const tick = t => { const k = Math.min(1, (t - t0) / 900); e.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))).toLocaleString(); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }); }
   if (abObs) return;
   abObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); abObs.unobserve(e.target); } }), { root: el.abMain, threshold: .1 });

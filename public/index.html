@@ -301,7 +301,7 @@ if(p&&p.preCloak&&!sessionStorage.getItem('district.in')&&window.name!=='distric
           <div class="ab-two">
             <section class="ab-card"><h2>Highlights</h2>
               <ol class="ab-time">
-                <li><b>Thousands of games.</b> Popular official sites, js13kGames entries, console homebrew, puzzles and Freedoom.</li>
+                <li id="ab-games-li"><b>Thousands of games.</b> Popular official sites, js13kGames entries, console homebrew, puzzles and Freedoom.</li>
                 <li><b>Your own games.</b> Add a game file, a link or a whole list of your own in Settings.</li>
                 <li><b>Extensions.</b> Add Chrome extensions from the Extensions page and pin them to the toolbar.</li>
                 <li><b>Soundboard.</b> A simple board of pads with favorites and room for your own clips.</li>
@@ -417,6 +417,7 @@ if(p&&p.preCloak&&!sessionStorage.getItem('district.in')&&window.name!=='distric
       </div>
 
       <div class="pane" id="games-page" aria-label="Games">
+        <div class="gm-maint" role="status"><svg class="i s" aria-hidden="true"><use href="#s-games"/></svg><h1>Games are under maintenance</h1><p>We’re working on the game library, so every game is off for now. Please check back soon.</p></div>
         <div class="gm-scroll" id="gm-scroll"><div class="gm-inner">
           <header class="gm-head">
             <div><h1>Games</h1><p id="gm-count">Loading games…</p></div>

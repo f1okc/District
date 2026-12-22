@@ -228,6 +228,7 @@ function DOCS() {
     { id: 'games', g: 'Apps', t: 'Games', icon: 's-games',
       lede: 'Thousands of games in one searchable library, with a link for every one.',
       body: () => [
+        ...(CONFIG.gamesOff ? [docCall('warn', 'The Games page is under maintenance, so no games can be played right now. The rest of this page describes how it works when it’s on.', 'Under maintenance')] : []),
         docP('Next to the search bar on the Games page there is a small square button. Hover over it to see what it does and click it to switch the page between **Web games** (the library below) and **District Games** (small games that run inside District itself, see [[playables|District Games]]).'),
         docH2('Finding games'),
         docP('District doesn’t pass around other people’s games. Each one is either opened on its maker’s own site (or the contest site it was entered on), or is free software or Creative Commons. Search by name, filter by genre, or use the **Source** dropdown on the right of the search row to see one group at a time.'),

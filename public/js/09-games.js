@@ -230,6 +230,7 @@ function gmGo(G, ver) {
   openInternal(url);
 }
 function gmSync(url) {
+  if (CONFIG.gamesOff) return;
   if (url === GAMES_URL) { gmWant = ''; if (!el.gmPlay.hidden) gmClose(false); return; }
   if (gmWant === url && !el.gmPlay.hidden) return;
   gmWant = url; gmOpenLink(url);
@@ -290,6 +291,7 @@ function gmRows(hide) {
   pop.sort((a, b) => !!b.thumb - !!a.thumb);
   el.gmPopSec.hidden = filtered || !pop.length; el.gmPop.replaceChildren(...pop.slice(0, 14).map(G => gmCard(G, 0, true)));
 }
+if (CONFIG.gamesOff) el.gamesPage.classList.add('off');   // maintenance: the page shows only the notice
 function gmInit() {
   gmReady = true;
   const ws = dropdown({ k: 'gmsort', t: 'Sort', o: [['rnd', 'Featured'], ['az', 'A to Z'], ['za', 'Z to A']], onPick: v => { gmSort = v; gmApply(); } });

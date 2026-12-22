@@ -610,6 +610,12 @@ kbd{padding:2px 8px;border:var(--bw,1px) solid var(--line-2);border-bottom-width
 .gfav[aria-pressed=true] svg{fill:currentColor}
 .gfav svg{width:16px;height:16px}
 .gm-empty{padding:60px 0;text-align:center;color:var(--muted)}
+.gm-maint{display:none}
+#games-page.off>:not(.gm-maint){display:none!important}
+#games-page.off>.gm-maint{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;height:100%;padding:24px;text-align:center}
+#games-page.off>.gm-maint svg{width:56px;height:56px;color:var(--acc)}
+.gm-maint h1{margin:0;font-size:1.8rem}
+.gm-maint p{margin:0;max-width:440px;color:var(--muted)}
 .gm-more{height:1px}
 .gm-play{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;background:var(--bg);animation:gmUp .3s var(--ease)}
 @keyframes gmUp{from{opacity:0;transform:translateY(18px)}}

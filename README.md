@@ -40,7 +40,7 @@ git pull && npm install && npm start
 - Seven skins, a customizable toolbar, tab disguises, a panic key, a browser identity switch and a performance mode for slow computers.
 
 **Apps**
-- **Games:** over 2,000 of them: popular games on their makers' own sites (Cookie Clicker, Minecraft Classic, Slither.io, Tetris and more), thousands of [js13kGames](https://js13kgames.com) contest entries, open-source browser games, eight puzzles from [Simon Tatham's collection](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/), and your own games and sources. District doesn't copy or re-host anyone's game unless its license allows it.
+- **Games:** under maintenance for now (the page shows a notice; `gamesOff` in `public/js/01-config.js` turns it back on). The library has over 2,000: popular games on their makers' own sites (Cookie Clicker, Minecraft Classic, Slither.io, Tetris and more), thousands of [js13kGames](https://js13kgames.com) contest entries, open-source browser games, eight puzzles from [Simon Tatham's collection](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/), and your own games and sources. District doesn't copy or re-host anyone's game unless its license allows it.
 - **District Games:** 33 small games built into District.
 - **Console games and Doom:** 66 free Game Boy, Game Boy Advance and NES games made by fans and small studios, plus **Freedoom**, two complete free first-person shooters. They run on [EmulatorJS](https://github.com/EmulatorJS/EmulatorJS), which also plays console game files of your own.
 - **Music:** songs, albums and artists from YouTube Music, with lyrics and playlists. Audio comes from YouTube Music or SoundCloud through yt-dlp, with backups if that fails.

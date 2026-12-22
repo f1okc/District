@@ -81,8 +81,7 @@ Try these in order. Each one tests a different part.
 | Type `wikipedia.org` in the address bar | Wikipedia opens **inside** District. |
 | In **Settings → Privacy → Proxy Engine**, pick another engine and open a page again | It still loads. Some sites work better in one engine than another. |
 | Search for something in the address bar | Results open in the same tab. The small icon on the left switches search engine. |
-| Open **Games**, then any game | It plays. Games from other websites open in their own tab. |
-| In **Games → Source → Console Games**, open a game and press **Play** inside it | An old handheld game starts, with sound. The arrow keys, Z and X are the buttons. |
+| Open **Games** | A maintenance notice shows. Games are off for now. |
 | Open **Music**, search for a song and click it | It plays. Drag the progress bar to skip. |
 | In **Extensions → Discover**, search `dark reader` and press **Add** | Its icon appears on the toolbar. It works on pages opened in a **new tab**. |
 | Open **Soundboard** and tap a pad | The sound plays. The first tap on each sound loads it, so give it a second. |
@@ -122,6 +121,8 @@ Keep your music use personal: YouTube's rules limit using its content outside it
 ---
 
 ## Console games
+
+**Games are under maintenance for now.** This section applies once they're back on (`gamesOff: false` in `public/js/01-config.js`).
 
 The **Console Games** source in Games holds 66 free Game Boy, Game Boy Advance and NES games, plus **Freedoom**, two complete free first-person shooters. The emulator that plays them is downloaded by `npm install`.
 
