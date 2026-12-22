@@ -159,6 +159,10 @@ The **hosted** models (Groq, Cloudflare, NVIDIA) are different. They run on thre
 
 **Keep strangers off the Workers.** A line such as `AI_WORKER_KEY=make-up-a-long-secret` in `.env` makes District send that secret with each request (as `Authorization: Bearer …`), so a Worker can be set to refuse any request without it.
 
+**The daily count.** The bar at the top of the AI page counts the hosted AI requests of everyone together and resets at 00:00 UTC. It stops at 1,000 a day. To pick another number, add a line such as `AI_DAILY_LIMIT=500` to `.env` (`0` means no limit), then restart District. The count is kept in the `data` folder.
+
+**Running your own copy without those Workers?** On-device models and your own AI sources still work. To offer hosted models to visitors, point the third address, `AI_WORKER_NVIDIA`, at any OpenAI-style service and put that service's key in `AI_WORKER_KEY`. Fill in only that address, so the key goes to no other. Its models appear on the AI page under **NVIDIA**, and the key stays on your server.
+
 Never put `.env` on GitHub. It is already on the "do not upload" list, so `git` skips it.
 
 ---
@@ -167,13 +171,29 @@ Never put `.env` on GitHub. It is already on the "do not upload" list, so `git` 
 
 District needs a host that keeps a Node.js server running. GitHub Pages, Netlify and Vercel will not work.
 
-**Render** is one easy choice: create a **Web Service** from your copy of this repository, set **Build command** to `npm install` and **Start command** to `npm start`, and add any settings from `.env` under **Environment**. When it finishes, Render gives you an `https://` link.
+Before you start, know that:
 
-Before you do:
-
+- There is no password. Anyone with the link can use the proxy and the hosted AI, and that traffic comes from your server.
 - Some hosts don't allow proxy sites and may remove yours, so check their rules.
-- Free hosts go to sleep when nobody visits, so the first load is slow.
-- Anyone with the link can use the proxy and the hosted AI. Share it only with people you trust.
+
+**On Render**
+
+1. Sign in at [render.com](https://render.com) and choose **New → Web Service**.
+2. Connect this repository (or your own copy of it): `https://github.com/f1okc/District`
+3. Set **Build command** to `npm install` and **Start command** to `npm start`.
+4. Add any settings from your `.env` under **Environment**.
+5. Press the button to create the service. When it finishes, Render gives you an `https://` link.
+
+Render's free plan has limits that matter here: the site goes to sleep after 15 minutes without visitors, its files are wiped when it does (so the daily AI count starts again), and Render may suspend a free service that sends unusually large amounts of traffic.
+
+**On your own server or another host**
+
+- Run `npm install`, then `npm start`. Node.js 22 or newer is needed.
+- If the host doesn't set `PORT` itself, add `HOST=0.0.0.0` to `.env` so other computers can reach the site.
+- Visitors must open it with `https://`. Browsers won't run the proxy on a plain `http://` address (except `localhost`).
+- If something like nginx sits in front of District, let it pass WebSocket connections through.
+
+**More than one site:** repeat the steps for each. Every copy keeps its own settings and its own AI count.
 
 ---
 

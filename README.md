@@ -45,13 +45,17 @@ git pull && npm install && npm start
 - **Console games:** about 430 free homebrew games for NES, SNES, Game Boy, Game Boy Advance, Genesis, Master System, Atari 2600, Commodore 64 and ZX Spectrum, plus **Freedoom**, two complete free first-person shooters. They run on [EmulatorJS](https://github.com/EmulatorJS/EmulatorJS).
 - **Music:** songs, albums and artists from YouTube Music, with lyrics and playlists. Audio comes from YouTube Music or SoundCloud through yt-dlp, with backups if that fails.
 - **YouTube:** trending, search, watch history and saved videos.
-- **AI:** chat with hosted models (Groq, Cloudflare, NVIDIA) or small models on your own device, add any OpenAI-style service of your own, send pictures and use voice input.
+- **AI:** chat with hosted models (Groq, Cloudflare, NVIDIA) or small models on your own device, add any OpenAI-style service of your own, send pictures and use voice input. A bar at the top of the page shows how much the hosted models have been used today by everyone, and when that count resets.
 - **Soundboard:** hand-picked sounds, favorites and your own clips.
 - **Docs and Contact:** a full help site at `district://docs` and a contact form that opens your email app.
 
 **Reliability**
 - Start-up and server checks, short error codes (such as DS06) with a suggested fix, a website test, and automatic pauses when an outside service keeps failing.
 - A tunnel lock, so other websites can't use the District server as their proxy.
+
+## Host your own copy
+
+Anyone may run their own District, on as many sites as they like, under the [license](#license) below. Each copy has its own settings and its own AI count. [Put it online](GUIDE.md#put-it-online-optional) in the guide has the steps.
 
 ## Server settings
 
@@ -63,6 +67,7 @@ Every setting is optional. Copy `.env.example` to `.env`, edit it, and restart.
 | `AI_WORKER_GROQ`, `AI_WORKER_CLOUDFLARE`, `AI_WORKER_NVIDIA` | Addresses of the Cloudflare Workers that run the hosted AI models. They stay on the server and are never sent to a browser. |
 | `AI_WORKER_KEY` | An optional secret sent to those Workers, so they can refuse everyone else. |
 | `AI_RATE_LIMIT` | AI chats one visitor may start in 10 minutes (default 40). |
+| `AI_DAILY_LIMIT` | AI chats everyone together may send in one day (default 1000, `0` for no limit). The count resets at 00:00 UTC. |
 | `YT_DLP_PATH`, `YT_DLP_COOKIES`, `YT_DLP_CLIENTS`, `YT_DLP_ARGS`, `YT_DLP_MAX_JOBS` | How yt-dlp runs. `.env.example` explains each one. |
 | `MUSIC_RATE_LIMIT` | Songs and searches one visitor may ask for in 10 minutes (default 150). |
 | `ADBLOCK`, `ADBLOCK_EXTRA` | `ADBLOCK=0` turns the ad blocker off for everyone. `ADBLOCK_EXTRA` adds names to block. |
@@ -95,7 +100,7 @@ bin/           created by npm install: yt-dlp (not in git)
 
 ## Good to know
 
-- **This server is a proxy.** Anyone who can open the site can send web traffic through it. On your own computer that is only you. If you put it online, share the link only with people you trust, and check that your host allows proxy sites.
+- **This server is a proxy.** Anyone who can open the site can send web traffic through it, and use the hosted AI. On your own computer that is only you. Online there is no password, so that traffic comes from your server's address: check that your host allows proxy sites, and keep an eye on its usage.
 - **Extensions and add-ons can read and change the pages they run on.** Only add ones you trust. Extensions work on pages opened with Scramjet, and ones that block network requests (most ad blockers) won't fully work.
 - **A proxied page shares District's address**, so it could read what District stores, including an API key added for your own AI source. Use keys made for this, with a spending limit.
 - **Console games are free homebrew and Freedoom only.** There are no commercial games and no BIOS files, so consoles that need a BIOS (such as the ColecoVision) aren't supported.

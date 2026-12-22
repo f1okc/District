@@ -7,15 +7,21 @@
     GET  /api/ai/w/:provider/models   -> the model list of that provider
     POST /api/ai/w/:provider/chat     -> the answer ({ model, messages }), streamed when the provider streams
 
+    GET  /api/ai/usage                -> today's shared count ({ enabled, used, limit, resetsAt, now })
+
   Providers: groq, cloudflare, nvidia. Each one is switched on by its address in .env (AI_WORKER_GROQ, ...).
   AI_WORKER_KEY (optional) is sent to the Workers as "Authorization: Bearer ..." so a Worker can refuse everyone else.
 
   Who may use it: only pages on this site (the guard's Sec-Fetch-Site / Origin check), at most AI_RATE_LIMIT chats per
-  visitor per 10 minutes, with a size limit on every chat. A Worker that keeps failing is paused for a minute (breaker.js).
+  visitor per 10 minutes, at most AI_DAILY_LIMIT chats a day for everyone together (usage.js), with a size limit on
+  every chat. A Worker that keeps failing is paused for a minute (breaker.js).
   Nothing the Worker says is passed on unchecked: its address is scrubbed from every message.
 */
+import path from 'node:path';
 import { Readable } from 'node:stream';
+import { fileURLToPath } from 'node:url';
 import { createBreakers } from './breaker.js';
+import { createUsage, dailyLimit } from './usage.js';
 
 const HOSTED = {
   groq: { label: 'Groq', env: 'AI_WORKER_GROQ', path: '/chat' },
@@ -38,7 +44,7 @@ function limited(ip) {
   return false;
 }
 
-export function registerAI(app, { env, breakers, guard }) {
+export function registerAI(app, { env, breakers, guard, usageFile }) {
   /* the address of a provider's Worker, from .env; '' when it is not set (or is not a web address) */
   const baseOf = (p) => { const v = env(p.env).replace(/\/+$/, ''); return /^https?:\/\/[^\s]+$/i.test(v) ? v : ''; };
   const headersFor = () => {
@@ -52,10 +58,18 @@ export function registerAI(app, { env, breakers, guard }) {
     if (base) t = t.split(base).join('').split(new URL(base).host).join('');
     return t.replace(/https?:\/\/[^\s"'<>]*workers\.dev[^\s"'<>]*/gi, '').replace(/[\w.-]+\.workers\.dev/gi, '').trim().slice(0, 300);
   };
-  const send = (reply, code, message, retryIn) => {
+  const send = (reply, status, message, retryIn, code) => {
     if (retryIn) reply.header('retry-after', String(Math.ceil(retryIn / 1000)));
-    return reply.code(code).type('application/json; charset=utf-8').send({ error: { message } });
+    return reply.code(status).type('application/json; charset=utf-8').send({ error: code ? { message, code } : { message } });
   };
+
+  const usage = createUsage({ file: usageFile || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'ai-usage.json'), limit: dailyLimit(env('AI_DAILY_LIMIT')) });
+  const anyOn = () => Object.values(HOSTED).some((p) => !!baseOf(p));
+  const usedUp = (reply) => {
+    const ms = usage.resetsIn(), hours = Math.ceil(ms / 3600_000);
+    return send(reply, 429, `District’s shared AI is used up for today. It resets in ${hours > 1 ? 'about ' + hours + ' hours' : 'under an hour'}. On-device models and your own AI sources still work.`, ms, 'daily_limit');
+  };
+  app.get('/api/ai/usage', async (req, reply) => reply.header('cache-control', 'no-store').send({ enabled: anyOn(), ...usage.view() }));
 
   /* A Worker that keeps failing is paused for a minute (five when it can't be reached or turns District away). */
   const br = breakers || createBreakers();
@@ -119,10 +133,14 @@ export function registerAI(app, { env, breakers, guard }) {
       clean.push({ role: m.role, content: parts });
     }
     if (chars > MAX_CHARS) return send(reply, 413, 'That chat is too long. Start a new one.');
+    if (usage.full()) return usedUp(reply);
     const ip = guard ? guard.ipOf(req) : req.ip;
-    if (limited(ip)) return send(reply, 429, 'You are sending messages very quickly. Wait a few minutes.');
+    if (limited(ip)) return send(reply, 429, 'You are sending messages very quickly. Wait a few minutes.', 0, 'visitor_limit');
     const g = br.allow(BR(k));
     if (!g.ok) return send(reply, 503, pausedMessage(p, g.retryIn), g.retryIn);
+    /* counted now, so two requests at once can't both take the last place; given back if no answer comes */
+    const giveBack = usage.take();
+    if (!giveBack) return usedUp(reply);
 
     const ac = new AbortController();
     // Stop asking the Worker if the visitor closes the page or presses Stop. (Watch the response, not the request:
@@ -134,6 +152,7 @@ export function registerAI(app, { env, breakers, guard }) {
       upstream = await fetch(base + p.path, { method: 'POST', headers: headersFor(), body: JSON.stringify(body), signal: AbortSignal.any([ac.signal, AbortSignal.timeout(120_000)]) });
     } catch {
       if (ac.signal.aborted) return reply.hijack();
+      giveBack();
       failed(k, `${p.label} did not answer`, true);
       return send(reply, 502, `${p.label} did not answer. Try again in a moment.`);
     }
@@ -152,9 +171,10 @@ export function registerAI(app, { env, breakers, guard }) {
     try {
       text = await upstream.text();
       if (text.length > MAX_REPLY) throw new Error('too big');
-    } catch { failed(k, `${p.label} sent a broken answer`); return send(reply, 502, `${p.label} sent a broken answer.`); }
+    } catch { giveBack(); failed(k, `${p.label} sent a broken answer`); return send(reply, 502, `${p.label} sent a broken answer.`); }
     let json = null; try { json = JSON.parse(text); } catch { /* not JSON */ }
     if (!upstream.ok) {
+      giveBack();
       const raw = json && (typeof json.error === 'string' ? json.error : json.error && json.error.message) || (json && json.message) || '';
       const message = scrub(raw, base) || `${p.label} said no (${upstream.status}).`;
       const status = upstream.status === 429 ? 429 : upstream.status === 404 ? 404 : 502;
@@ -164,7 +184,7 @@ export function registerAI(app, { env, breakers, guard }) {
       else br.neutral(BR(k));
       return send(reply, status, message);
     }
-    if (!json) { failed(k, `${p.label} sent a broken answer`); return send(reply, 502, `${p.label} sent a broken answer.`); }
+    if (!json) { giveBack(); failed(k, `${p.label} sent a broken answer`); return send(reply, 502, `${p.label} sent a broken answer.`); }
     br.ok(BR(k));
     return reply.type('application/json; charset=utf-8').send(JSON.stringify(json));
   });

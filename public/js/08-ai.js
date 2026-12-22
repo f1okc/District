@@ -95,6 +95,30 @@ async function fetchProvider(p) {
   const j = await r.json(), arr = Array.isArray(j) ? j : j.models || j.data || j.result || [];
   return arr.map(x => normModel(x, p)).filter(Boolean);
 }
+/* The shared count: hosted AI requests made today by everyone who uses this District. The server keeps the number;
+   a day is a UTC day, and the time left is worked out from the server's clock, not this computer's. */
+let aiUse = null;
+const aiUsageSeen = () => !document.hidden && el.aiPage.classList.contains('show');
+async function aiUsageLoad() {
+  try {
+    const r = await fetch('/api/ai/usage', { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    aiUse = j.enabled ? { used: j.used, limit: j.limit, end: Date.parse(j.resetsAt), left: Date.parse(j.resetsAt) - Date.parse(j.now) } : null;
+  } catch { /* keep what is on screen */ }
+  aiUsagePaint();
+}
+function aiUsagePaint() {
+  el.aiUsage.hidden = !aiUse;
+  if (!aiUse) return;
+  const { used, limit, end, left } = aiUse, full = limit > 0 && used >= limit, mins = Math.max(1, Math.ceil(left / 60000)), n = v => v.toLocaleString();
+  el.aiUsageText.textContent = (full ? 'Used up for today: ' : 'Used today by everyone: ') + n(used) + (limit ? ' of ' + n(limit) : '') + (used === 1 && !limit ? ' request' : ' requests');
+  el.aiUsage.title = 'Requests to the hosted AI from everyone who uses this District. On-device models and your own AI sources are not counted.';
+  el.aiUsageBar.hidden = !limit;
+  el.aiUsageFill.style.width = limit ? Math.min(100, used / limit * 100) + '%' : '0';
+  el.aiUsage.dataset.s = full ? 'full' : limit && used >= limit * 0.8 ? 'low' : 'ok';
+  el.aiUsageReset.textContent = 'Resets in ' + (mins >= 60 ? Math.floor(mins / 60) + ' h ' : '') + mins % 60 + ' min, at ' + new Date(end).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
 const localInstalled = new Set(store.get('district.ai.local', []));
 function setModels(hosted) {
   aiRaw = hosted;
@@ -349,6 +373,7 @@ async function apiError(r) {
 }
 function friendly(e, model) {
   const name = model ? prettyModel(model) : 'This model';
+  if (e.code === 'daily_limit' || e.code === 'visitor_limit') return e.message;
   if (e.status === 429) return name + ' is busy right now. Wait a moment or pick another model.';
   if (e.status === 403 || e.status === 404 || /decommission|not found|terms/i.test(e.message)) return name + ' isn’t available on this key right now. ' + e.message;
   if (e.name === 'TypeError') return 'Couldn’t reach the AI servers. Check your connection and try again.';
@@ -445,6 +470,7 @@ async function aiRun(chat, back = 2) {
     if (e.name === 'AbortError' || sig.aborted) am.stopped = true; else am.error = friendly(e, model);
   } finally {
     am.status = ''; am.pending = false; am.ms = performance.now() - t0; aiBusy = false; aiAbort = null; aiLive = null; chat.t = Date.now();
+    if (AI_WORKERS[M.provider]) aiUsageLoad();
     saveChats(); if (aiCur === chat) { renderMsgs(); toBottom(); } renderList(); paintBusy(); paintTools();
   }
 }
@@ -488,6 +514,7 @@ function copyText(t, done) { (navigator.clipboard ? navigator.clipboard.writeTex
 /* wiring */
 function aiShow() {
   if (!aiReady) aiInit();
+  if (!aiWas) aiUsageLoad();
   if (!aiWas && finePointer()) setTimeout(() => el.aiInput.focus(), 60);
 }
 function aiInit() {
@@ -533,7 +560,10 @@ function aiInit() {
     else if (b.dataset.act === 'regen') aiRegen();
   });
   el.aiSub.textContent = 'Pick a model and ask anything.';
-  el.aiStatus.addEventListener('click', loadModels);
+  el.aiStatus.addEventListener('click', () => { loadModels(); aiUsageLoad(); });
+  /* other people use the shared AI too, so the count is read again while the page is open */
+  setInterval(() => { if (aiUsageSeen()) aiUsageLoad(); }, 30000);
+  document.addEventListener('visibilitychange', () => { if (aiUsageSeen()) aiUsageLoad(); });
   newChat(); loadModels();
 }
 

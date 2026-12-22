@@ -467,6 +467,11 @@ if(p&&p.preCloak&&!sessionStorage.getItem('district.in')&&window.name!=='distric
             <h2 class="ai-title" id="ai-title">New chat</h2>
             <button class="ai-status" id="ai-status" type="button" data-s="wait" title="Check connection"><i></i><span>Connecting…</span></button>
           </header>
+          <div class="ai-usage" id="ai-usage" data-s="ok" hidden>
+            <span id="ai-usage-text"></span>
+            <span class="ai-usage-bar" id="ai-usage-bar" aria-hidden="true"><i id="ai-usage-fill"></i></span>
+            <span class="ai-usage-reset" id="ai-usage-reset"></span>
+          </div>
           <div class="ai-scroll" id="ai-scroll">
             <div class="ai-empty" id="ai-empty">
               <div class="ai-orb" aria-hidden="true"><svg class="i s"><use href="#s-ai"/></svg></div>
