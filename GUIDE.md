@@ -200,9 +200,11 @@ District needs a host that keeps a Node.js server running. GitHub Pages, Netlify
 Before you start, know that:
 
 - There is no password. Anyone with the link can use the proxy and the hosted AI, and that traffic comes from your server.
-- Some hosts don't allow proxy sites and may remove yours, so check their rules.
+- Some hosts don't allow proxy sites. They may remove your site or suspend your whole account, so read their rules first.
 
 **On Render**
+
+> **Warning: your account could be suspended.** District includes a web proxy, and Render's [rules](https://render.com/acceptable-use) don't allow using its service to get past network blocks. Render can suspend an account without warning you first. If you can't afford to lose the account, don't put District there.
 
 1. Sign in at [render.com](https://render.com) and choose **New → Web Service**.
 2. Connect this repository (or your own copy of it): `https://github.com/f1okc/District`
