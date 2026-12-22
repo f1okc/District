@@ -221,8 +221,6 @@ Render's free plan has limits that matter here: the site goes to sleep after 15 
 
 **More than one site:** repeat the steps for each. Every copy keeps its own settings and its own AI count.
 
-**SVG page:** your server also shows District at `/district.svg`, for example `https://your-address/district.svg`. It is the same site from the same server, so the file only works when opened from there.
-
 ---
 
 ## No Linux? Use Codespaces
