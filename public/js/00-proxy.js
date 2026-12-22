@@ -112,8 +112,43 @@ const DP = (() => {
     const transport = Identity.wrap(await tunnel());   // adds the chosen browser identity to every request (00c-identity.js)
     controller = new $scramjetController.Controller({ serviceworker: navigator.serviceWorker.controller || reg.active, transport });
     await within(controller.wait(), 15000, 'Scramjet did not finish starting.');
+    /* Scramjet can also re-introduce the page when the worker wakes up, but 5 seconds after the page started it does so on top of
+       District's own re-introduction below. The second one replaces the connection while requests are already using the first, and those
+       requests never finish. So Scramjet's version stays off and District's runs once per worker start. */
+    try { Object.defineProperty(controller, 'guardServiceWorkerRevive', { get: () => true, set() {}, configurable: true }); } catch { /* an older Scramjet: nothing to turn off */ }
+    swWatch();
     return controller;
   });
+
+  /* The browser puts the service worker to sleep when the tab has been quiet for a while. A worker that wakes up has forgotten this page,
+     so covers, search results and YouTube would stop loading until a reload. Every start of the worker has its own id: when a new one shows
+     up, the page introduces itself again. A small ping every so often also keeps the worker from falling asleep while District is open. */
+  let swId = '', swTimer = 0;
+  function swKnows(id) {
+    if (!id || id === swId || !controller) return;
+    const first = !swId; swId = id;
+    if (first) return;   // the page started together with this worker: it already knows us
+    try {
+      const sw = navigator.serviceWorker.controller; if (sw) controller.serviceWorkerController = sw;
+      controller.setupMessagePort();
+    } catch { /* the next ping tries again */ }
+  }
+  function swPing() {
+    try {
+      const sw = navigator.serviceWorker.controller || (controller && controller.serviceWorkerController); if (!sw) return;
+      const ch = new MessageChannel();
+      ch.port1.onmessage = e => { try { ch.port1.close(); } catch {} swKnows(String(e.data || '')); };
+      sw.postMessage({ $district$hello: 1 }, [ch.port2]);
+    } catch { /* no worker right now */ }
+  }
+  function swWatch() {
+    if (swTimer) return;
+    navigator.serviceWorker.addEventListener('message', e => { const d = e.data; if (d && d.$district$awake) swKnows(String(d.$district$awake)); });
+    swTimer = setInterval(swPing, 20000);
+    const soon = () => { if (!document.hidden) swPing(); };
+    document.addEventListener('visibilitychange', soon); addEventListener('focus', soon); addEventListener('online', soon); addEventListener('pageshow', soon);
+    swPing();
+  }
   const sjPlugins = [];   // browser extensions add functions here: iframe => [plugin, ...] (they may be async)
   /* Runs inside every Scramjet page (and the frames inside it) before the page's own scripts. */
   let linkPlugin = null;
@@ -182,7 +217,10 @@ const DP = (() => {
   let svc = null;
   const svcInit = once(async () => {
     await detect(); if (!status.ok) throw needServer();
-    svc = (await scramjetInit()).createFrame(undefined, { plugins: [] });
+    const c = await scramjetInit();
+    /* On a very first visit the service worker may still be taking over the page. Addresses used before that point would go straight to the server. */
+    if (!navigator.serviceWorker.controller) await Promise.race([new Promise(r => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true })), sleep(5000)]);
+    svc = c.createFrame(undefined, { plugins: [] });
     return svc;
   });
   const external = u => { try { const x = new URL(u, location.href); return /^https?:$/.test(x.protocol) && x.origin !== location.origin; } catch { return false; } };
@@ -192,7 +230,18 @@ const DP = (() => {
     const u = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
     if (!external(u)) return fetch(input, init);
     await svcInit();
-    return fetch(twin(u), init);
+    /* If the worker had just woken up and did not know the page yet, the server answers 503 with a marker. Introduce the page and try again. */
+    const body = init && init.body, again = !(init && init.signal && init.signal.aborted) && !(body && typeof body === 'object' && typeof body.getReader === 'function');
+    for (let n = 0; ; n++) {
+      try {
+        const r = await fetch(twin(u), init);
+        if (n < 2 && again && r.status === 503 && r.headers.get('x-district-sw') === 'missing') { swPing(); await sleep(400); continue; }
+        return r;
+      } catch (e) {
+        if (n >= 2 || !again || (e && e.name === 'AbortError')) throw e;
+        swPing(); await sleep(400);
+      }
+    }
   }
   /* A proxied address for <img>, <audio> and <video>. Until the tunnel is ready it returns the address unchanged (call ready() first). */
   const purl = u => (svc && external(u) ? twin(u) : u);

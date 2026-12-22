@@ -140,6 +140,8 @@ app.addHook('onRequest', (req, reply, done) => {   // the start page hands out t
 
 app.setNotFoundHandler((req, reply) => {
   if (req.url.startsWith('/api/')) return reply.code(404).send({ error: 'Not found' });
+  /* A proxied address that reached the server was not picked up by the service worker (it was asleep and has not met the page again yet). The page retries on this marker. */
+  if (req.url.startsWith('/~/')) return reply.code(503).header('x-district-sw', 'missing').header('retry-after', '1').header('cache-control', 'no-store').type('text/plain').send('District is reconnecting. Try again in a moment.');
   return reply.code(404).type('text/plain').send('Not found');
 });
 
