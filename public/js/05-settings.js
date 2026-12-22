@@ -2,13 +2,11 @@
 const INTERNAL = 'district:settings', ABOUT = 'district:about', AI_URL = 'district:ai', GAMES_URL = 'district:games', MUSIC_URL = 'district:music', YOUTUBE_URL = 'district:youtube', SAFE_URL = 'https://classroom.google.com/';
 /* pages that aren't open yet, and the links to individual games */
 const GAMES_PFX = 'district:games/';
-const SOON = {
-  donations: ['Donations', 'i-hand-coins', 'Ways to support District will be listed here. This page isn’t open yet.']
-};
+const SOON = {};   // page name -> [title, icon, text]: a placeholder page for something that is not open yet
 /* pages District builds itself in JavaScript (see 13-extensions-page.js and 19-soundboard.js) */
 const APP = { extensions: ['Extensions', 'i-puzzle'], soundboard: ['Soundboard', 'i-audio-lines'] };
 const APP_PAGES = {};
-const QUICK_META = { extensions: 'Extensions', soundboard: 'Soundboard', donations: 'Donations', contact: 'Contact', docs: 'Docs' };
+const QUICK_META = { extensions: 'Extensions', soundboard: 'Soundboard', settings: 'Settings', contact: 'Contact', docs: 'Docs' };
 const DOCS_URL = 'district:docs', CONTACT_URL = 'district:contact';
 const DISTRICT_PAGES = ['settings', 'about', 'ai', 'games', 'music', 'youtube', 'docs', 'contact', ...Object.keys(APP), ...Object.keys(SOON)];
 const isGameUrl = u => typeof u === 'string' && u.startsWith(GAMES_PFX);
@@ -50,7 +48,7 @@ const SCHEMA = {
     { k: 'aiModeBtn', t: 'AI Button', d: 'Show an AI Mode button in the home page search bar. The label always says AI Mode, and it opens the AI of your selected search engine: Google AI Mode, Bing Copilot, Duck.ai, Ask Brave, Vanish or Ecosia AI.', type: 'toggle' },
     { k: 'aiBtn', t: 'AI Button Opens', d: 'Automatic follows your search engine. You can also pick one engine’s AI, District’s own AI page, or your own address.', type: 'select', o: [['auto', 'Automatic (selected engine)'], ...Object.entries(ENGINES).map(([k, g]) => [k, g.ai.label + ' (' + g.label + ')']), ['district', 'District AI page'], ['custom', 'My own address']] },
     { k: 'aiBtnUrl', t: 'AI Button Address', d: 'Used when the button opens “My own address”. Put {q} where the search words should go, for example https://example.com/ask?q={q}.', type: 'text', ph: 'https://example.com/ask?q={q}' },
-    { k: 'quickBar', t: 'Quick Links Bar', d: 'Show the Extensions, Soundboard, Donations, Contact and Docs links under the home page search bar.', type: 'toggle' },
+    { k: 'quickBar', t: 'Quick Links Bar', d: 'Show the Extensions, Soundboard, Settings, Contact and Docs links under the home page search bar.', type: 'toggle' },
     { k: 'userName', t: 'Your Name', d: 'Used in greetings, like on the Music page, and in some home page lines.', type: 'name', ph: 'Optional' },
     { k: 'navScale', t: 'Navigation Scale', d: 'Scale the tabs and toolbar size globally.', type: 'select', o: [['0.9', '90%'], ['1', '100%'], ['1.1', '110%'], ['1.25', '125%']] },
     { k: 'tabsBar', t: 'Tabs Bar', d: 'Show the tabs bar, allowing you to open multiple pages when browsing.', type: 'toggle' },

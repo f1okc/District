@@ -360,7 +360,7 @@ function openInternal(u) {
   else if (entry().url && prefs.tabsBar) newTab(true);
   goTo({ url: u, label: info[0], icon: info[1] });
 }
-const QUICK = [['extensions', 'i-puzzle'], ['soundboard', 'i-audio-lines'], ['donations', 'i-hand-coins'], ['contact', 'i-mail'], ['docs', 'i-book-open']];
+const QUICK = [['extensions', 'i-puzzle'], ['soundboard', 'i-audio-lines'], ['settings', 'i-settings'], ['contact', 'i-mail'], ['docs', 'i-book-open']];
 el.quick.replaceChildren(...QUICK.map(([pg, ic]) => {
   luSym(ic.slice(2)); const b = mk('button', 'ql'), sp = mk('span'); b.type = 'button'; sp.textContent = QUICK_META[pg]; b.title = QUICK_META[pg]; b.append(svg(ic), sp); b.addEventListener('click', () => openInternal('district:' + pg)); return b;
 }));

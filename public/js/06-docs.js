@@ -223,8 +223,7 @@ function DOCS() {
         ]),
         docP('Each list holds up to ' + CONFIG.maxShortcuts + ' shortcuts. **Reset Shortcuts** in Settings → Advanced puts both lists back to the defaults (Games, Music, YouTube, AI) without touching anything else.'),
         docH2('Quick links'),
-        docP('Under the home page’s search bar sits the quick links row: Extensions, Soundboard, Donations, Contact and Docs. It can be hidden with the **Quick Links Bar** toggle in Settings → Customize.'),
-        docCall('note', 'Donations is a coming-soon page for now, and says so when you open it. The Soundboard is ready to use.')
+        docP('Under the home page’s search bar sits the quick links row: Extensions, Soundboard, Settings, Contact and Docs. It can be hidden with the **Quick Links Bar** toggle in Settings → Customize.'),
       ] },
     { id: 'games', g: 'Apps', t: 'Games', icon: 's-games',
       lede: 'A searchable library of games, with a link for every one.',
@@ -629,7 +628,7 @@ function DOCS() {
           [docAddr('district://contact'), 'Contact'],
           [docAddr('district://soundboard'), 'Soundboard'],
           [docAddr('district://extensions'), 'Extensions'],
-          [docAddr('district://donations'), 'Donations (coming soon)']
+          [docAddr('district://settings'), 'Settings']
         ])
       ] },
     { id: 'faq', g: 'Reference', t: 'Troubleshooting', icon: 'i-life-buoy',
