@@ -57,7 +57,7 @@ const BX = (() => {
     return readyP || (readyP = (async () => {
       await DP.scramjet();
       await DP.script('/vendor/sapphire.js');
-      if (!window.SapphireLib) throw new Error('The extension engine is not installed on this server. Run: npm install');
+      if (!window.SapphireLib) throw new Error('The extension engine is not installed on this server. Running npm install there adds it.');
       sapphire = new SapphireLib.Sapphire({ host });
       sapphire.attachController(DP.controller);
       await sapphire.init();

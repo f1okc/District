@@ -75,7 +75,7 @@ const SCHEMA = {
     { k: 'panic', t: 'Panic Key', d: 'Enable a keyboard shortcut that instantly redirects to a safe page.', type: 'toggle' },
     { k: 'panicKey', t: 'Panic Shortcut', d: 'Click the box, then press the key that triggers the redirect. It works while focus is on District itself, not inside a loaded page.', type: 'key' },
     { k: 'panicUrl', t: 'Safe Page', d: 'Where the panic key sends you.', type: 'text', ph: SAFE_URL },
-    { k: 'serverChecks', t: 'Server Checks', d: 'When District opens, it checks in the background that everything it needs has loaded. If something is wrong, a pop-up tells you what and says a fix is in progress. See the results on the Contact page.', type: 'toggle' },
+    { k: 'serverChecks', t: 'Server Checks', d: 'When District opens, it checks in the background that everything it needs has loaded. If something is wrong, a pop-up tells you what. See the results on the Contact page.', type: 'toggle' },
     { k: 'adblock', t: 'Ad Blocker', d: 'Blocks ads and trackers in the sites you open through District, and hides the empty boxes ads leave behind. On YouTube it also skips video ads, which can stop working when YouTube changes. Some games wait for an ad before they start. If one gets stuck, turn this off or let that ad server through below.', type: 'toggle' },
     { k: 'proxyOn', t: 'Use Proxy for Sites', d: 'Sites you open or type in, and Google and Bing results, load through the proxy so more of them can show inside District. Turn this off only if you want pages to load directly.', type: 'toggle' },
     { k: 'proxyEngine', t: 'Proxy Engine', d: 'Which proxy opens sites, search results and links. Automatic uses Scramjet, which is the best on modern sites. Ultraviolet is older and its makers have retired it, so some big sites load slowly or break there. Dynamo is brand new, tiny and fast, but it is still in alpha, and browser extensions only work on Scramjet pages. If a site won’t load, try another engine.', type: 'select', o: [['auto', 'Automatic'], ['scramjet', 'Scramjet'], ['ultraviolet', 'Ultraviolet (older)'], ['dynamo', 'Dynamo (new, alpha)']] },
@@ -489,7 +489,7 @@ const CREDITS = [
     ['StevenBlack/hosts', 'The list of about 90,000 ad and tracker names the ad blocker starts with.', ['MIT'], 'b-github'],
     ['Wisp, libcurl.js and bare-mux', 'The tunnel that carries proxied traffic from the District server to the sites (wisp-js, libcurl-transport and bare-mux, from Mercury Workshop).', ['LGPL-3.0', 'AGPL-3.0', 'MIT'], 'b-github'],
     ['Sapphire', 'Runs Chrome extensions inside proxied pages, by x8rr. Installed from npm. It has no license file yet.', ['No license'], 'b-github'],
-    ['Cherri', 'Another proxy site (cherriunblocked/svg and x8rr/cherri-v3). Looking at what it does gave District ideas for the tunnel lock, the coded error messages, browser identity, the website test, the command palette, performance mode and console games. None of its code is used.', ['Ideas only'], 'b-github'],
+    ['Cherri', 'Another proxy site (cherriunblocked/svg and x8rr/cherri-v3). It inspired the tunnel lock, the coded error messages, browser identity, the website test, the command palette, performance mode and console games. None of its code is used.', ['Ideas only'], 'b-github'],
     ['Fastify', 'The small web server that runs District.', ['MIT'], 'b-github']
   ] },
   { t: 'Games', i: 'i-gamepad-2', c: [
@@ -502,10 +502,10 @@ const CREDITS = [
     ['Scratch Views', 'f1okc/Scratch-Views-CDN, an archive of Scratch Views games, downloaded through the tunnel.', ['GitHub'], 'b-github'],
     ['ChiliBowl, FGD, Offline HTML', 'CBGamesdev/chilibowlflash, AmmarSAA/Flash-Games-Directory and CoolDude2349/Offline-HTML-Games-Pack.', ['GitHub'], 'b-github'],
     ['Ruffle', 'The Flash emulator that runs .swf games in the browser.', ['MIT', 'Apache 2.0'], 'i-zap'],
-    ['EmulatorJS', 'The emulator behind Homebrew Consoles and your own console game files. It runs from your District server (npm run emulator:install) and never contacts another site.', ['GPL-3.0'], 'b-github'],
+    ['EmulatorJS', 'The emulator behind Homebrew Consoles and your own console game files. It is served by the District server and never contacts another site.', ['GPL-3.0'], 'b-github'],
     ['Console cores', 'FCEUmm (NES), Snes9x (SNES), Gambatte (Game Boy), mGBA (Game Boy Advance), Genesis Plus GX (Genesis and Game Gear), SMS Plus GX (Master System), Stella (Atari 2600), VICE (Commodore 64), Fuse (ZX Spectrum) and PrBoom (Freedoom), built for EmulatorJS. Snes9x and Genesis Plus GX are free for non-commercial use only.', ['GPL', 'MPL', 'Non-commercial'], 'b-github'],
     ['retrobrews', 'The free homebrew games and their pictures, shared by their makers and collected by the retrobrews project on GitHub. District downloads them from GitHub on demand.', ['GitHub'], 'b-github'],
-    ['Freedoom', 'Two complete, free first-person shooters in the style of Doom, made by the Freedoom project. Installed on your District server with the emulator.', ['BSD-3-Clause'], 'b-github'],
+    ['Freedoom', 'Two complete, free first-person shooters in the style of Doom, made by the Freedoom project. Installed on the District server along with the emulator.', ['BSD-3-Clause'], 'b-github'],
     ['Internet Archive', 'The Software Library (DOS and Windows 3.x games) and Internet Arcade. Each game plays in the Archive’s own in-browser emulator.', ['Archive.org'], 'b-github'],
     ['Mirror lists', 'Three public lists of browser game ports and unofficial PC ports: the Ultimate Catalog of Web Game Ports, the Browser Games Directory and Awesome Unofficial PC Ports. District only reads the lists and links to the projects.', ['GitHub'], 'b-github'],
     ['jsDelivr and raw.githack', 'The CDNs that serve game files and the file lists of each library.', ['CDN'], 'b-jsdelivr'],
@@ -522,19 +522,19 @@ const CREDITS = [
     ['Open models', 'Llama (Meta), GPT-OSS (OpenAI), Qwen (Alibaba Cloud), Gemma (Google), SmolLM and others, each under its creator’s license.', ['Various'], 'l-meta']
   ] },
   { t: 'Music', i: 'i-music', c: [
-    ['Apple iTunes Search API', 'The backup for song, album and artist lists and covers, used when the chosen source has none of its own. Also the home page’s Top Songs chart.', ['Apple'], 'b-apple'],
+    ['Apple iTunes Search API', 'The backup for song, album and artist lists and covers, used when YouTube Music’s lists can’t be reached. Also the home page’s Top songs chart.', ['Apple'], 'b-apple'],
     ['Deezer', 'Backup artist pictures and top songs, and the pictures on the home page’s artist cards.', ['Images', 'Charts'], 'b-deezer'],
     ['Wikipedia', 'Backup artist pictures.', ['Images'], 'b-wikipedia'],
     ['YouTube Player API', 'The YT Music source plays through the YouTube player.', ['YouTube'], 'b-youtube'],
-    ['yt-dlp', 'Runs on your District server to find a song’s audio on YouTube Music or SoundCloud and stream it for the yt-dlp and SoundCloud sources. Install it with npm run music:install.', ['Public domain'], 'i-music'],
-    ['youtubei.js', 'Reads YouTube Music’s own songs, albums, artists and covers on your server. Every music source shows these same lists.', ['MIT'], 'i-music'],
-    ['SoundCloud', 'A second place to find a full-length song when YouTube Music can’t give one. Looked up through yt-dlp on your server and only used when the artist, song, version and length match.', ['Streaming'], 'i-music'],
+    ['yt-dlp', 'Runs on the District server to find a song’s audio on YouTube Music or SoundCloud and stream it for the yt-dlp and SoundCloud sources.', ['Public domain'], 'i-music'],
+    ['youtubei.js', 'Reads YouTube Music’s own songs, albums, artists and covers on the District server. Every music source shows these same lists.', ['MIT'], 'i-music'],
+    ['SoundCloud', 'A second place to find a full-length song when YouTube Music can’t give one. Looked up through yt-dlp on the District server and only used when the artist, song, version and length match.', ['Streaming'], 'i-music'],
     ['Piped', 'The audio stream for the Piped source, and a place to look a song up by name when the lists don’t know its YouTube video.', ['Open source'], 'b-piped'],
     ['Invidious', 'A second place to look up songs, videos and streams.', ['Open source'], 'b-invidious'],
     ['LRCLIB', 'Synced and plain lyrics.', ['Free API'], 'i-mic-vocal']
   ] },
   { t: 'Videos', i: 'i-circle-play', c: [
-    ['YouTube', 'Videos play in the YouTube player (youtube-nocookie). Thumbnails come from i.ytimg.com.', ['YouTube'], 'b-youtube'],
+    ['YouTube', 'The videos themselves. Their pictures come from i.ytimg.com, and the “YouTube (direct)” option uses YouTube’s own player (youtube-nocookie).', ['YouTube'], 'b-youtube'],
     ['Piped and Invidious', 'Trending, search, details, comments and the direct-stream backup.', ['Open source'], 'b-piped']
   ] }
 ];

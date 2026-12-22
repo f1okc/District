@@ -22,7 +22,7 @@ const ARTIST_ID = /^UC[A-Za-z0-9_-]{16,40}$/;
 const PICTURE = /^https:\/\/[a-z0-9.-]+\.(ytimg\.com|googleusercontent\.com|ggpht\.com)\//i;
 
 const MSG = {
-  missing: 'The YouTube Music search add-on isn’t installed. In the District folder run “npm install”, then restart the site.',
+  missing: 'The YouTube Music search add-on isn’t installed on this server. Running “npm install” there and restarting adds it.',
   blocked: 'YouTube Music is asking this server to slow down or prove it isn’t a robot. This usually passes after a while.',
   parked: 'YouTube Music blocked this server a few times in a row, so its search is paused for a few minutes.',
   none: 'YouTube Music has nothing for that.',

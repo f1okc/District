@@ -77,7 +77,7 @@ function muSrc() { return muYt.ytm ? 'yt' : 'apple'; }
 /* where the songs play from, in words */
 const muPlays = () => mp.pref === 'sc' ? 'from SoundCloud' : mp.pref === 'piped' ? 'through Piped' : mp.pref === 'ytm' ? 'in YouTube’s own player' : 'from YouTube Music';
 /* why Apple Music was chosen without trying anything else */
-const muAppleWhy = () => 'The YouTube Music lists need one more install on this server (run “npm install” in the District folder), so this is from Apple Music.';
+const muAppleWhy = () => 'The YouTube Music lists aren’t installed on this server, so this is from Apple Music.';
 const muCatEmpty = (kind, d) => kind === 'search' ? !(d.songs.length || d.artists.length || d.albums.length) : kind === 'album' ? !d.tracks.length : !(d.songs.length || d.albums.length || d.singles.length);
 const MU_CALL = {
   search: (P, v) => P.search(v.q),

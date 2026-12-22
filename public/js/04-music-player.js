@@ -261,7 +261,7 @@ function mpPrev() { if (!mp.q.length) return; if (mp.pos > 4) { engSeek(0); retu
 function mpToggle() { if (!mp.q.length) { openInternal(MUSIC_URL); return; } if (mp.loading && !mp.playing) return; mp.playing ? engPause() : engResume(); }
 async function mpSwitch(e) {
   if (e === mp.pref) return;
-  if (e === 'ytdlp' || e === 'sc') { await muYtLoad(true); if (!muYt.ok) { toast('yt-dlp isn’t installed on this server yet. In the District folder run “npm run music:install”, then restart. Docs → Music has the details.'); return; } }
+  if (e === 'ytdlp' || e === 'sc') { await muYtLoad(true); if (!muYt.ok) { toast('yt-dlp isn’t installed on this server yet, so that source can’t be used. Docs → Music says how it gets installed.'); return; } }
   const t = mp.q[mp.i], pos = mp.pos, was = mp.playing || mp.loading;
   engPause(); mp.engine = mp.pref = e; muSave('engine', e); muSave('engineV3', true);   /* a hand-picked source is remembered and wins over the automatic one */
   if (t && was) mpLoad(pos);

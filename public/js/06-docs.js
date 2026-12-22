@@ -191,7 +191,7 @@ function DOCS() {
         docH2('Search engines'),
         docP('The little engine icon on the left of the address bar picks the search engine: Google (most results), DuckDuckGo (private, Bing-backed), Bing (Microsoft), Brave (independent index), Startpage (Google results, no tracking) or Ecosia (plants trees). The suggestions under the box come from the engine you picked. Results open like any other page, through the proxy, so they load right inside District. The **AI** button at the right of the home page’s search bar opens the AI of the engine you picked: Google AI Mode, Bing Copilot, Duck.ai, Ask Brave, Vanish (Startpage) or Ecosia AI. Its name changes with the engine. **Settings → Customize → AI Button Opens** can point it at one engine, at District’s own AI page, or at an address of your own, where `{q}` stands for your search words.'),
         docCall('note', 'Each engine decides what its AI page does with your search words. Some open with your question already filled in, others open an empty chat. Startpage and Ecosia don’t publish an AI address that takes a question.'),
-        docCall('note', 'Clicking a result stays in the same tab. A link that wants a new window (`target="_blank"`) loads in place, and `Ctrl` or middle-click opens it in a new District tab instead. The address bar only knows about pages District itself navigates to, so it doesn’t follow clicks inside a proxied page.')
+        docCall('note', 'Clicking a result stays in the same tab. A link that wants a new window (`target="_blank"`) loads in place, and `Ctrl` or middle-click opens it in a new District tab instead. The address bar changes to match each page as you click through it.')
       ] },
     { id: 'palette', g: 'Get started', t: 'Command palette', icon: 'i-command',
       lede: 'One box, opened with Ctrl+K, that jumps to anything in District.',
@@ -209,8 +209,8 @@ function DOCS() {
           ['**Bookmark**, **History**', 'Anything you saved, and pages you opened recently, once you type two letters.'],
           ['**Game**', 'A game from your game libraries. It opens on the Games page.']
         ]),
-        docP('Anything that matches nothing can still be used: the last row searches for it (or opens it, if it looks like a web address), the same as the address bar would. The old shortcut for the address bar, `/`, still works.'),
-        docCall('note', 'The palette only looks at things already on your computer: your tabs, bookmarks, history and the game lists District loaded. What you type in it is not stored and is not sent anywhere until you choose the search row.')
+        docP('Anything that matches nothing can still be used: the last row searches for it (or opens it, if it looks like a web address), the same as the address bar would. Pressing `/` jumps straight to the address bar.'),
+        docCall('note', 'The palette only looks at things already on your device: your tabs, bookmarks, history and the game lists District loaded. What you type in it is not stored and is not sent anywhere until you choose the search row.')
       ] },
     { id: 'shortcuts', g: 'Get started', t: 'Shortcuts and quick links', icon: 's-bookmark',
       lede: 'The tiles on the home page, the icons in the sidebar, and the quick links row under the search bar.',
@@ -250,7 +250,7 @@ function DOCS() {
         docP('Every game has its own address, such as `district://games/alpha/slope.html`, so a specific game can be bookmarked, shared, or typed straight into the address bar. The **Copy link** button in the player copies that address.'),
         docH2('Scratch Views'),
         docP('One of the sources is **Scratch Views**: about 1,400 Scratch games kept in a GitHub repository (`f1okc/Scratch-Views-CDN`) and served from a CDN. District’s copy of the list is built in, so the games show up straight away. The game files themselves are big (10 to 20 MB each), so they are downloaded **through the proxy tunnel**, with a progress bar, and the cover pictures go through it too. If the first CDN doesn’t answer, District tries the next one.'),
-        docCall('note', 'District also checks the repository in the background (at most every 6 hours) for games added after this copy was built. To refresh the built-in list itself, run `npm run games:scratch` on the server. Scratch games need to run with their own storage, so this source skips the extra sandbox the other sources get.'),
+        docCall('note', 'District also checks the repository in the background (at most every 6 hours) for games added after this copy was built. Scratch games need to run with their own storage, so this source skips the extra sandbox the other sources get.'),
         docH2('Mirror'),
         docP('**Mirror** is a source built from three public lists of browser ports and unofficial PC ports: the Ultimate Catalog of Web Game Ports, the Browser Games Directory and Awesome Unofficial PC Ports. District reads those lists through the tunnel when the Games page opens and adds around 790 entries. Adult titles are left out. Mirror games **play inside the Games page**, loaded through the proxy, so you stay in the same tab. When a game also comes from other sources, Mirror is listed last in its Source menu.'),
         docCall('warn', 'District doesn’t host any of these games. They are other people’s projects: many are unofficial fan ports of commercial games, some need game files that you have to bring, and sites come and go. The PC ports entries open a project page where you download the port. They are not games you can play in the tab.', 'About Mirror'),
@@ -259,7 +259,7 @@ function DOCS() {
         docH2('Console games'),
         docP('The **Homebrew Consoles** source holds about 430 free games for old machines: NES, SNES, Game Boy and Game Boy Color, Game Boy Advance, Genesis, Master System, Atari 2600, Commodore 64 and ZX Spectrum, all made by fans and small studios. It also has **Freedoom**, two complete free first-person shooters in the style of Doom. The games come from the open retrobrews collection on GitHub (and Freedoom’s own release) and play in the browser with the EmulatorJS emulator. Press the **Play** button inside the game to start it, which also lets the sound begin. Keys, a gamepad and a touch screen all work, and the small menu bar under the game has save states and the controls. ZX Spectrum games load from a virtual tape, so give them about twenty seconds.'),
         docP('You can also add a console game file of your own (`.nes`, `.smc`, `.sfc`, `.gb`, `.gbc`, `.gba`, `.md`, `.gen`, `.smd`, `.sms`, `.gg`, `.a26`, `.d64`, `.prg`, `.tap`, `.tzx`, `.z80`, `.wad` and a few more) in **Settings → Games**, the same way as an `.html` file. It stays in this browser and is never sent to the server.'),
-        docCall('note', 'Only free homebrew games are listed. District doesn’t include commercial games, and it doesn’t include the BIOS files that some consoles need, so consoles that need one (the ColecoVision, for one) aren’t supported. If the server owner hasn’t installed the emulator, this source simply doesn’t appear. To install it, run `npm run emulator:install` and restart District.'),
+        docCall('note', 'Only free homebrew games are listed. District doesn’t include commercial games, and it doesn’t include the BIOS files that some consoles need, so consoles that need one (the ColecoVision, for one) aren’t supported. The emulator is downloaded when District is installed. If that download failed, this source doesn’t appear until whoever runs District runs `npm run emulator:install` and restarts it.'),
         docH2('Games that show code or a black screen'),
         docP('Some libraries serve a game as a small wrapper page that holds the real game in a frame, and some CDNs hand out pages as plain text. District opens the real game page itself, fills in pages that sit inside other pages, and gives locked game frames temporary storage so they don’t crash. A game that comes straight from another website (UG-CDN, for example) is given the permissions it needs. If a game is still blank, press the **globe** button in the player to load it through the proxy.'),
         docH2('Game libraries'),
@@ -291,8 +291,7 @@ function DOCS() {
         docP('Each game shows how to play under the board, and has its own keys (arrow keys or WASD for most, number keys where they fit). On a touch screen you can tap, drag or swipe instead.'),
         docH2('Scores and sound'),
         docP('The bar above a game shows your **Score** and **Best**. **Restart** starts a new round, the speaker button turns sound effects on or off, and **Full screen** fills the screen. Best scores are saved in this browser. For games where a lower number wins (moves, tries or time), the lowest is kept.'),
-        docCall('note', 'Word Guess checks your guess against a dictionary of about 12,600 five-letter English words, and picks the answer from about 2,200 common ones, so a made-up word is turned down and doesn’t use up a try. Pocket Mint saves its coins and machines in this browser, and it only earns while the page is open.'),
-        docCall('tip', 'More games are added over time. A game is one file with a short description, so adding one means adding a file to `public/js/play/` and listing it in `PLAY_FILES` in `public/js/25-playables.js`.', 'Adding your own')
+        docCall('note', 'Word Guess checks your guess against a dictionary of about 12,600 five-letter English words, and picks the answer from about 2,200 common ones, so a made-up word is turned down and doesn’t use up a try. Pocket Mint saves its coins and machines in this browser, and it only earns while the page is open.')
       ] },
     { id: 'music', g: 'Apps', t: 'Music', icon: 's-music',
       lede: 'A streaming-style app for songs and artists.',
@@ -302,27 +301,27 @@ function DOCS() {
         docP('An artist page shows **Popular**, **Albums**, **Singles & EPs**, **All songs** and **Fans might also like**. A small line under the title says where a page is from, and, when you picked another source, where its songs play from. Switching source while you look at a page keeps the same lists.'),
         docH2('Playback sources'),
         docTable(['Source', 'How it plays'], [
-          ['**yt-dlp** (automatic once installed)', 'Your District server asks the free program yt-dlp to get the song’s audio from YouTube Music and streams it to the page, with seeking. It tries YouTube’s different “player types” one at a time, the way x8rr’s music API does. If YouTube refuses to hand the audio over directly, yt-dlp downloads the song itself and District plays that temporary copy. The lists are read with a small free library called youtubei.js, which `npm install` adds. It is picked for you automatically as soon as the server has yt-dlp, until you click another source yourself. If YouTube Music can’t give a song, District tries SoundCloud, then Piped, and a short message says what happened and why.'],
+          ['**yt-dlp** (automatic once installed)', 'The District server asks the free program yt-dlp to get the song’s audio from YouTube Music and streams it to the page, with seeking. It tries YouTube’s different “player types” one at a time, the way x8rr’s music API does. If YouTube refuses to hand the audio over directly, yt-dlp downloads the song itself and District plays that temporary copy. The lists are read with a small free library called youtubei.js, which `npm install` adds. It is picked for you automatically as soon as the server has yt-dlp, until you click another source yourself. If YouTube Music can’t give a song, District tries SoundCloud, then Piped, and a short message says what happened and why.'],
           ['**SoundCloud**', 'Also through yt-dlp, but it is a different website with its own checks, so it keeps working when YouTube is being difficult. The lists stay YouTube Music’s; District looks the song up on SoundCloud by name. SoundCloud is full of re-uploads, remixes and DJ edits, so a song only plays from there when the upload names the song **and** the artist, is the same version (not sped up, live or karaoke) and has the same length, give or take a few seconds. If it isn’t there, the next source plays it. When a song has a clean (radio) copy beside the original, District plays the original: YouTube Music marks explicit songs with a badge, and on SoundCloud the upload titles give it away (“Clean”, “Radio Edit”, “Explicit”). SoundCloud has no badge, so a clean copy with a plain title can still slip through. SoundCloud’s paid-only songs give only a 30-second sample, so District opens each matching upload first and skips the samples for the next upload. Many SoundCloud songs have no plain audio file, only a “streaming playlist”: for those yt-dlp downloads the song itself and District plays that temporary copy, which starts a few seconds later.'],
           ['**Piped** (used until yt-dlp is installed)', 'Streams the audio through the proxy. The song’s own YouTube video is used when the lists know it, so there is no guessing; otherwise it is looked up with the same rule as SoundCloud.'],
           ['**YT Music (direct)**', 'Plays through YouTube’s own player, which loads straight from YouTube and is **not** proxied. It is only used if you pick it yourself. It plays the song’s own YouTube video from the lists.']
         ]),
         docP('**Apple Music and Deezer are the backup.** If YouTube Music’s lists can’t be reached (or have nothing for a search), the page shows Apple Music’s (iTunes) results instead and says so under the title. The home page’s **Top songs** chart is Apple Music’s, and the pictures on its **Popular artists** cards come from Deezer.'),
         docP('Pick the source with the buttons at the bottom of the Music page. It is remembered. The **yt-dlp** and **SoundCloud** buttons are dimmed when the server doesn’t have yt-dlp yet.'),
-        docH2('Turning on yt-dlp'),
-        docP('yt-dlp is a free, open program (public domain) that knows how to find a song on YouTube or SoundCloud and get its audio. District runs it on the computer that runs District, so it does not depend on the free public Piped and Invidious servers that are often slow or down.'),
+        docH2('Installing and updating yt-dlp'),
+        docP('yt-dlp is a free, open program (public domain) that knows how to find a song on YouTube or SoundCloud and get its audio. It runs on the same computer as the District server, so it does not depend on the free public Piped and Invidious servers that are often slow or down.'),
+        docP('It is downloaded automatically when District is installed. YouTube changes often, and an old yt-dlp is the usual reason songs stop playing. If the **yt-dlp** button is dimmed, or songs stopped playing, whoever runs District can install or update it:'),
         docSteps([
-          'Stop District: click the Terminal and press `Ctrl + C`.',
-          'Run `cd ~/District && npm run music:install`. It downloads yt-dlp (about 40 MB), checks that the file is genuine, and keeps it in District’s `bin` folder.',
+          'Stop District by pressing `Ctrl + C` in the Terminal where it runs.',
+          'In the District folder, run `npm run music:install`. It downloads the newest yt-dlp (about 40 MB), checks that the file is genuine, and keeps it in District’s `bin` folder.',
           'Start District again with `npm start`. The text it prints should include **Music: yt-dlp … is ready.**',
-          'Open Music. The **yt-dlp** button is lit and already chosen. Search for a song and play it. The first song can take 5 to 10 seconds.'
+          'Open Music, search for a song and play it. The first song can take 5 to 10 seconds.'
         ]),
-        docP('**Keep it fresh.** YouTube changes often, and an old yt-dlp is the usual reason songs stop playing. Run `npm run music:install` again and restart District to update it.'),
         docH2('When songs won’t play'),
-        docP('Open **Settings → Music → Check Music Sources** and press **Run check**. It does exactly what pressing play does, one step at a time, on your computer: is yt-dlp installed and how old is it, do the YouTube Music lists answer, can SoundCloud and YouTube be searched, can a song be opened, and can its audio be downloaded (straight from the site, or by yt-dlp downloading it itself). Each step says OK or PROBLEM in plain words and what to do. **Copy report** puts the whole report on your clipboard so you can send it to whoever is helping you.'),
-        docP('No browser handy? In the Terminal, stop District (`Ctrl + C`) and run `cd ~/District && npm run music:test`. It prints the same report. When a song falls back to another source, the message that pops up also says why (for example “YouTube is asking this server to prove it isn’t a robot”).'),
-        docCall('warn', 'If YouTube says it wants proof that this server is not a robot, that is YouTube blocking your internet address for a while. Wait and try again. If it keeps happening, point `YT_DLP_COOKIES` in `.env` at a `cookies.txt` file from a spare Google account (never your main one). GUIDE.md, Part 6, has the steps. After a few robot checks in a row District pauses YouTube for five minutes and uses SoundCloud, then Piped, meanwhile. SoundCloud is paused separately if it ever blocks the server.'),
-        docCall('note', 'District plays a song while you listen. When yt-dlp has to download it first (the backup way), the copy sits in the `data/music-tmp` folder and is deleted after about 20 minutes, and everything is cleared when District starts. YouTube’s and SoundCloud’s rules limit using their content outside their own apps, so this is meant for your own listening, not for a public music site. Most web hosts’ internet addresses are blocked by YouTube, so yt-dlp works best on your own computer.'),
+        docP('Open **Settings → Music → Check Music Sources** and press **Run check**. It does exactly what pressing play does, one step at a time, on the District server: is yt-dlp installed and how old is it, do the YouTube Music lists answer, can SoundCloud and YouTube be searched, can a song be opened, and can its audio be downloaded (straight from the site, or by yt-dlp downloading it itself). Each step says OK or PROBLEM in plain words and what to do. **Copy report** puts the whole report on your clipboard so you can send it to whoever is helping you.'),
+        docP('The same report can be printed without a browser: whoever runs District stops it and runs `npm run music:test` in the District folder. When a song falls back to another source, the message that pops up also says why (for example “YouTube is asking this server to prove it isn’t a robot”).'),
+        docCall('warn', 'If YouTube says it wants proof that this server is not a robot, that is YouTube blocking the server’s internet address for a while. Wait and try again. If it keeps happening, whoever runs District can point `YT_DLP_COOKIES` in `.env` at a `cookies.txt` file from a spare Google account (never a main one). The guide that comes with District (GUIDE.md, under “Music with yt-dlp”) has the steps. After a few robot checks in a row District pauses YouTube for five minutes and uses SoundCloud, then Piped, meanwhile. SoundCloud is paused separately if it ever blocks the server.'),
+        docCall('note', 'District plays a song while you listen. When yt-dlp has to download it first (the backup way), the copy sits in the `data/music-tmp` folder and is deleted after about 20 minutes, and everything is cleared when District starts. YouTube’s and SoundCloud’s rules limit using their content outside their own apps, so this is meant for personal listening, not for a public music site. YouTube blocks most web hosting companies, so yt-dlp works best when District runs on a home computer.'),
         docCall('tip', 'Music keeps playing even if you close the Music tab. The toolbar’s now-playing controls stay live, and reopening Music drops you right back into the same queue.')
       ] },
     { id: 'youtube', g: 'Apps', t: 'YouTube', icon: 's-youtube',
@@ -385,11 +384,11 @@ function DOCS() {
           ['**Customize**', 'The look of District itself: the accent color, font, background, text size, corner roundness, the District name’s style, shortcut sizing, and toggles for the rotating tagline, the loading animation and more.'],
           ['**Skins**', 'Seven different looks for the whole browser. See [[skins|Skins and light mode]].'],
           ['**Toolbar**', 'Which buttons the toolbar shows, extra buttons you can add, and buttons you make yourself. See [[toolbar|The toolbar]].'],
-          ['**Privacy**', 'Incognito, Site Title, Text Cloaking, Cloak Method, Startup Cloak, the Panic Key, the proxy and Server Checks. See [[privacy|Privacy and cloaking]] and [[checks|Start-up and server checks]].'],
+          ['**Privacy**', 'Incognito, the proxy, browser identity, the ad blocker, the study page, tab disguises, the panic key and Server Checks. See [[privacy|Privacy and cloaking]] and [[checks|Start-up and server checks]].'],
           ['**AI**', 'Whether chats are saved, the on-device models that download once and then work offline, models you add from Hugging Face, and your own AI sources.'],
-          ['**Music**', 'The services Music uses, yt-dlp included. The playback source itself is picked with the buttons on the Music page.'],
-          ['**YouTube**', 'The trending region and the default video source.'],
-          ['**Games**', 'Add your own game files and game sources, refresh the game libraries, and clear your recently-played or favorites lists.'],
+          ['**Music**', 'The default playback source, **Check Music Sources**, and clearing your recently played songs, liked songs and playlists.'],
+          ['**YouTube**', 'The default player, the trending region, autoplay and watch history.'],
+          ['**Games**', 'Game saves, your own game files and game sources, refreshing the libraries, and clearing your recently played or favorite games.'],
           ['**Experiments**', 'Two things still being tried out, both off by default: Light or Dark Mode and Dynamic Music Colors.'],
           ['**History**', 'Recent pages, stored on this device only and capped at 200 entries.'],
           ['**Credits**', 'Who and what District is built from.'],
@@ -421,7 +420,7 @@ function DOCS() {
         docTable(['Engine', 'Good to know'], [
           ['**Scramjet** (Automatic)', 'The newest engine and the best choice for modern sites. Needs the District server.'],
           ['**Ultraviolet (older)**', 'Its makers have retired it in favor of Scramjet, so it is slower and struggles with heavy sites. It is kept for the few pages that still prefer it. If a page fails in it, the error screen has a **Try Scramjet** button.'],
-          ['**Dynamo (new, alpha)**', 'A tiny engine from the same author as the extension engine. It is very new, so it may break on some sites. Pick it yourself in Settings, Automatic never uses it. Chrome extensions do not run on its pages, but Site add-ons do.'],
+          ['**Dynamo (alpha)**', 'A tiny engine from the same author as the extension engine. It is still in alpha, so it may break on some sites. Automatic never uses it, so choose it yourself. Chrome extensions do not run on its pages, but Site add-ons do.'],
         ]),
         docP('District’s own requests (music and video lookups, cover pictures, search suggestions and the hosted AI models) always go through the same tunnel, whichever engine you pick. Links in District’s own pages open in a new District tab through the proxy too.'),
         docP('If a page fails, the error screen offers **Try again**, **Open without proxy**, **Open in a new tab**, **Home**, and a one-click link to turn the proxy off.')
@@ -445,8 +444,8 @@ function DOCS() {
           ['**Dynamo’s raw pipe**', 'Dynamo has one rarely used side channel that can’t read your setting, so it isn’t filtered. Normal Dynamo pages are.']
         ]),
         docH2('Keeping the list fresh'),
-        docP('District comes with a list. To get the newest one, stop the site and run `npm run adblock:update`, then start it again. The list is StevenBlack/hosts (MIT license).'),
-        docCall('note', 'The server owner can turn the whole ad blocker off by putting `ADBLOCK=0` in the `.env` file, or add more names to block with `ADBLOCK_EXTRA=example.com,another.net`.')
+        docP('District comes with a list. To get the newest one, whoever runs District can stop it, run `npm run adblock:update`, and start it again. The list is StevenBlack/hosts (MIT license).'),
+        docCall('note', 'Whoever runs District can turn the whole ad blocker off by putting `ADBLOCK=0` in the `.env` file, or add more names to block with `ADBLOCK_EXTRA=example.com,another.net`.')
       ] },
     { id: 'identity', g: 'Customize and privacy', t: 'Browser identity', icon: 'i-user-round',
       lede: 'Choose which browser sites think you are using, and stop WebRTC from showing your real network address.',
@@ -511,7 +510,7 @@ function DOCS() {
           ['**Saved settings**', 'That this browser lets District save your settings.'],
           ['Chrome extensions engine, AI servers', 'Optional parts. If one is missing it shows as a warning on the Contact page, without a pop-up.']
         ]),
-        docP('If something that matters isn’t working, a pop-up says what it is, what it affects, and that a fix is in progress. **Check again** runs the checks again, and **Close** hides that pop-up for an hour. Smaller warnings, such as an optional extra being unavailable, don’t pop up, but they show on **Contact → Status and team**.'),
+        docP('If something that matters isn’t working, a pop-up says what it is and what it affects. **Check again** runs the checks again, and **Close** hides that pop-up for an hour. Smaller warnings, such as an optional extra being unavailable, don’t pop up, but they show on **Contact → Status and team**.'),
         docH2('When a service keeps failing'),
         docP('If YouTube, SoundCloud or an AI service fails five times in a row (four for the music sources), the District server stops sending it requests for a minute. If it can’t be reached at all, the pause is five minutes. Visitors get a plain “paused” message straight away instead of waiting, and the service isn’t hit while it is already unhappy. When the pause ends, one test request goes out. If it works, everything carries on. If it fails, the pause starts again. Your own mistakes (such as a bad model name) never count towards it.'),
         docH2('Test websites'),
@@ -525,9 +524,9 @@ function DOCS() {
         docP('The sites are grouped by kind (plain pages, search, busy apps, video and music, games, sign-in pages), because each kind breaks in a different way. Only the sign-in page is loaded, nothing is typed into it. To check just one site, type its address in the box and press **Test this one**. **Copy results** puts a short plain-text report on your clipboard that you can paste into a message. It lists the sites, the engines and the codes, and nothing about you.'),
         docCall('note', 'Results can change from one run to the next, because sites change and some of them treat repeated requests differently. A site that is blocked today may open tomorrow. If a site fails on one engine and works on another, switch the Proxy Engine in Settings → Privacy.'),
         docH2('Who can use the tunnel'),
-        docP('The tunnel is locked to District itself. When a page opens a connection, the browser says which site it came from, and the server refuses anything that isn’t this site. That keeps other websites from using your server as their own proxy. One network address can also only hold a set number of open connections at once, so one person can’t use them all up.'),
-        docP('It can’t stop a program that isn’t a browser from writing those headers by hand, so if the site is public, keep the link to people you trust. The server owner can change this in the `.env` file with `WISP_ORIGIN_CHECK=0` (turn the check off), `WISP_MAX_PER_IP=800` (the connection cap, 0 for no cap) and `ALLOWED_ORIGINS=other.example` (more sites that may use it).'),
-        docCall('note', 'The checks only look at what your browser can see. They can’t tell whether someone is already fixing a problem on the server, so the pop-up’s wording is the same every time. Turn them off with **Server Checks** in Settings → Privacy.')
+        docP('The tunnel is locked to District itself. When a page opens a connection, the browser says which site it came from, and the server refuses anything that isn’t this site. That keeps other websites from using the District server as their own proxy. One network address can also only hold a set number of open connections at once, so one person can’t use them all up.'),
+        docP('It can’t stop a program that isn’t a browser from writing those headers by hand, so a District that is online should only be shared with trusted people. Whoever runs it can change this in the `.env` file with `WISP_ORIGIN_CHECK=0` (turn the check off), `WISP_MAX_PER_IP=800` (the connection cap, 0 for no cap) and `ALLOWED_ORIGINS=other.example` (more sites that may use it).'),
+        docCall('note', 'The checks only look at what your browser can see. Nothing is reported to anyone automatically, so if a problem keeps coming back, tell the team on the Contact page. Turn them off with **Server Checks** in Settings → Privacy.')
       ] },
     { id: 'skins', g: 'Customize and privacy', t: 'Skins and light mode', icon: 'i-layout-panel-left',
       lede: 'Seven complete looks for District, and an experimental light mode.',
@@ -545,7 +544,7 @@ function DOCS() {
         ]),
         docH2('Light mode (experimental)'),
         docP('**Settings → Experiments → Light or Dark Mode** switches District to a light look. The accent color gets darker so it still reads. The first-run start-up screen always stays dark.'),
-        docCall('warn', 'Light mode is new. Pages loaded from other sites keep whatever colors they have, and a few of District’s own screens may look rough. If something is hard to read, switch back to dark and tell us on the Contact page (`district://contact`).', 'Experimental')
+        docCall('warn', 'Light mode is still being worked out. Pages loaded from other sites keep whatever colors they have, and a few of District’s own screens may look rough. If something is hard to read, switch back to dark and tell us on the Contact page (`district://contact`).', 'Experimental')
       ] },
     { id: 'extensions', g: 'Customize and privacy', t: 'Extensions', icon: 's-puzzle',
       lede: 'Built-in extras, Chrome extensions, custom styles, and scripts that run inside the sites you open.',
@@ -566,18 +565,19 @@ function DOCS() {
     { id: 'data', g: 'Customize and privacy', t: 'Your data', icon: 's-folder',
       lede: 'Where District keeps things, and how to back up, move or clear them.',
       body: () => [
-        docCall('note', 'Everything District stores lives in this browser’s local storage. District itself doesn’t upload any of it anywhere.'),
+        docCall('note', 'What District saves stays in this browser’s own storage. The one thing sent to the server is the ad blocker setting (see [[start|Getting started]]).'),
         docH2('Advanced actions'),
         docP('Settings → Advanced is where the bigger, device-wide actions live.'),
         docTable(['Action', 'What it does'], [
-          ['**Reset All Settings**', 'Also clears shortcuts, bookmarks and history.'],
+          ['**Reset All Settings**', 'Starts over: settings, shortcuts, bookmarks, history, playlists, saved chats and added AI sources are all cleared.'],
           ['**Clear All Tabs**', 'Closes every open tab.'],
-          ['**Export Data**', 'Downloads everything District has stored as one file.'],
+          ['**Export Data**', 'Downloads your settings, shortcuts, bookmarks, history, playlists, scores and saved chats as one file. Your uploaded games, your sound clips and downloaded AI models are not included.'],
           ['**Import Data**', 'Restores from that file and reloads the page.'],
           ['**Reset Shortcuts**', 'Puts the shortcut lists back to the defaults.'],
           ['**Clear Bookmarks**', 'Removes your bookmarks.'],
           ['**Clear AI Chats**', 'Removes your saved AI chats.']
         ]),
+        docCall('warn', 'The exported file also holds any API keys added under your own AI sources. Keep it private.'),
         docCall('tip', 'Export your data before a reset if you might want it back, or before moving to another browser or device.')
       ] },
     { id: 'contact', g: 'Customize and privacy', t: 'Contact form', icon: 'i-mail',
@@ -606,10 +606,9 @@ function DOCS() {
         docH2('Pages and tools'),
         docTable(['Shortcut', 'What it does'], [
           [docKeys('Ctrl+F'), 'Find in page (on District’s own pages)'],
-          [docKeys('Esc'), 'Close a menu, leave a game, or stop inspecting'],
+          [docKeys('Esc'), 'Close a menu or the find bar, or leave a game'],
           [docKeys('Space'), 'Play or pause, on the Music page'],
-          [docKeys('Alt+Arrow keys'), 'Reorder a shortcut while editing'],
-          [docKeys('F12 | Ctrl+Shift+I'), 'Open developer tools']
+          [docKeys('Alt+Arrow keys'), 'Reorder a shortcut while editing']
         ])
       ] },
     { id: 'addr', g: 'Reference', t: 'district:// addresses', icon: 's-globe',
@@ -627,8 +626,7 @@ function DOCS() {
           [docAddr('district://docs'), 'These docs'],
           [docAddr('district://contact'), 'Contact'],
           [docAddr('district://soundboard'), 'Soundboard'],
-          [docAddr('district://extensions'), 'Extensions'],
-          [docAddr('district://settings'), 'Settings']
+          [docAddr('district://extensions'), 'Extensions']
         ])
       ] },
     { id: 'faq', g: 'Reference', t: 'Troubleshooting', icon: 'i-life-buoy',
@@ -637,15 +635,14 @@ function DOCS() {
         docH2('Common problems'),
         docFaq([
           ['A video or song won’t play', 'Switch the source (Piped or YouTube (direct) for video; yt-dlp, SoundCloud, Piped or YT Music (direct) for audio) from the watch page or the Music page. If everything fails, check that the District server is running.'],
-          ['Music says yt-dlp isn’t installed, or songs stopped playing from it', 'Stop District, run `cd ~/District && npm run music:install`, then start it with `npm start`. That installs or updates yt-dlp. See [[music|Music]].'],
+          ['Music says yt-dlp isn’t installed, or songs stopped playing from it', 'yt-dlp needs installing or updating on the server. Whoever runs District can stop it, run `npm run music:install` in the District folder, then start it with `npm start`. See [[music|Music]].'],
           ['Music or AI says a service is “paused” or “being given a rest”', 'That service (YouTube, SoundCloud, an AI provider) failed several times in a row, so District stopped asking it for a minute (five if it can’t be reached at all). Asking more would only make it worse. When the pause ends, District sends one test request and carries on if it works. **Server checks → Outside services** shows what is paused and for how long.'],
           ['A site won’t load through the proxy', 'Try another **Proxy Engine** in Settings → Privacy (Scramjet, Ultraviolet or Dynamo). If neither works, use **Open without proxy** on the error screen, or turn **Use Proxy for Sites** off.'],
-          ['Music, videos or sites say they need the server', 'Everything that goes through a proxy, plus the AI keys, comes from the District server. Start it with `npm start`, then open the address it prints.'],
+          ['Music, videos or sites say they need the server', 'Everything that goes through a proxy, and the hosted AI models, comes from the District server. It has to be running (`npm start`), and District has to be opened from the address it prints.'],
           ['The games library looks smaller than it should', 'A few sources are read straight from GitHub, which can briefly rate-limit requests. **Refresh Game Libraries** in Settings → Games after a minute usually brings the rest back.'],
           ['A pop-up says something isn’t working', 'That is Server Checks. It lists what failed and what it affects. Press **Check again** after a minute, or look at **Contact → Status and team**. If “Internet through the tunnel” fails, the server can’t reach the web, which usually means the host is blocking outgoing connections.'],
           ['An extension’s button does nothing', 'Reload the extension from its right-click menu, then open a page in a **new tab**, since extensions only run on pages opened with Scramjet. Some extensions need parts of Chrome that Sapphire doesn’t have, and won’t work at all.'],
-          ['My own AI source says it can’t be reached', 'For a service on your own computer (Ollama, LM Studio), choose **Straight from this browser** and make sure it allows this site’s address (for Ollama, set `OLLAMA_ORIGINS`). For a service on the internet, choose **Through District’s tunnel** and check the address ends the way the service says, often in `/v1`.'],
-          ['My shortcuts changed order on their own', 'A one-time update to District’s defaults re-sorted lists that were still in the old default order. A custom order you’d already made is left alone.']
+          ['My own AI source says it can’t be reached', 'For a service on your own computer (Ollama, LM Studio), choose **Straight from this browser** and make sure it allows this site’s address (for Ollama, set `OLLAMA_ORIGINS`). For a service on the internet, choose **Through District’s tunnel** and check the address ends the way the service says, often in `/v1`.']
         ]),
         docH2('Error codes'),
         docP('When a page can’t open through the proxy, the error screen shows a short code such as **DS06**, one sentence about what it means, and the button most likely to fix it. For some codes District first asks the server and the tunnel directly, so a vague “timed out” turns into the real cause when it can. **Copy report**, under *Technical details*, copies the code and the site’s name (never the full address), which is handy to send if you ask for help.'),

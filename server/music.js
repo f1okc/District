@@ -48,7 +48,7 @@ const kindOf = (id) => (id.startsWith('sc:') ? 'sc' : 'yt');
 
 const fail = (code, message, http = 502, detail = '') => Object.assign(new Error(message), { code, http, detail });
 const MSG = {
-  missing: 'yt-dlp isn’t installed on this server yet. In the District folder run “npm run music:install”, then restart the site.',
+  missing: 'yt-dlp isn’t installed on this server yet. Whoever runs District can add it with “npm run music:install” and a restart.',
   blocked: '{site} is asking this server to slow down or prove it isn’t a robot. This usually passes after a while. If it keeps happening, see Docs → Music.',
   parked: '{site} blocked this server a few times in a row, so it is paused for a few minutes.',
   unavailable: '{site} says this one can’t be played.',
@@ -549,7 +549,7 @@ export function registerMusic(app, { env, root, breakers }) {
     const add = (group, ok, title, more = '', fix = '', warn = false) => steps.push({ group, ok, warn, title, more, fix });
     const why = (e) => [e && e.message, e && e.detail && 'Details: ' + e.detail].filter(Boolean).join('  ');
     const st = await status();
-    if (!st.ytdlp) { add('yt-dlp', false, 'yt-dlp is not installed (or will not start) on this computer', '', 'Stop the site (Ctrl+C), run  npm run music:install  , then start the site again with  npm start.'); }
+    if (!st.ytdlp) { add('yt-dlp', false, 'yt-dlp is not installed (or will not start) on this server', '', 'Stop the site (Ctrl+C), run  npm run music:install  , then start the site again with  npm start.'); }
     else {
       add('yt-dlp', true, 'yt-dlp ' + st.version + ' is installed');
       const m = /^(\d{4})\.(\d{1,2})\.(\d{1,2})/.exec(st.version), days = m ? (Date.now() - Date.UTC(+m[1], +m[2] - 1, +m[3])) / 86400000 : 0;
@@ -575,7 +575,7 @@ export function registerMusic(app, { env, root, breakers }) {
           try { info = await jobs.run(() => doResolve(cand.id)); item = cand; break; }
           catch (e) {
             if (k < pool.length - 1 && ['preview', 'unavailable', 'failed'].includes(e.code)) { add(label, true, '“' + cand.title + (cand.artist ? ' — ' + cand.artist : '') + '” can’t be played from SoundCloud, so the next result is tried', why(e), '', true); continue; }
-            add(label, false, label + ' cannot open a song' + (k ? ' (tried ' + (k + 1) + ' results)' : ''), why(e), e.code === 'outdated' ? 'Update yt-dlp:  npm run music:install' : e.code === 'blocked' || e.code === 'parked' ? 'The site is refusing this computer for now. Wait 10 minutes. If it keeps happening, see Docs → Music.' : '');
+            add(label, false, label + ' cannot open a song' + (k ? ' (tried ' + (k + 1) + ' results)' : ''), why(e), e.code === 'outdated' ? 'Update yt-dlp:  npm run music:install' : e.code === 'blocked' || e.code === 'parked' ? 'The site is refusing this server for now. Wait 10 minutes. If it keeps happening, see Docs → Music.' : '');
             break;
           }
         }

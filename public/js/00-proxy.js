@@ -264,7 +264,7 @@ const DP = (() => {
     if (eng === 'scramjet') await scramjetLoad(f, url);
     else if (eng === 'ultraviolet') await uvLoad(f, url);
     else if (eng === 'dynamo') {
-      if (!status.engines || !status.engines.dynamo) throw new Error('Dynamo is not installed on this server. Run npm install, restart District, or pick another Proxy Engine.');
+      if (!status.engines || !status.engines.dynamo) throw new Error('Dynamo is not installed on this server. Pick another Proxy Engine, or have whoever runs District run npm install and restart it.');
       await dynamoLoad(f, url);
     } else throw new Error('Unknown proxy: ' + eng);
     return eng;

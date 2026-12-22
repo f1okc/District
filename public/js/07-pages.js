@@ -151,7 +151,7 @@ function buildSettings() {
     ]),
     sec('music', 'Music', 's-music', 'Where songs come from, and what District remembers.', [
       row('Default Source', 'yt-dlp is picked for you automatically once it is installed on the District server. It plays from YouTube Music, with SoundCloud and Piped as backups. Every source shows the same song, album and artist lists (YouTube Music’s, with pictures); the source you pick only decides where the sound comes from. SoundCloud and yt-dlp look a song up by name and only play it when the artist, title, version and length all match, and if it isn’t there the next source plays it. YT Music (direct) uses YouTube’s own player, straight from YouTube and not proxied. Apple Music is the backup for the lists. Whatever you pick here is remembered. You can also switch on the Music page.', (() => { const w = dropdown({ k: 'muEngine', t: 'Default Source', o: MU_ENGINES, onPick: v => mpSwitch(v) }); w.paint(mp.pref); return w; })()),
-      ...(() => { const c = muCheckUi(), b = btn('Run check', () => c.run(b)); return [row('Check Music Sources', 'Tries every step a song needs on this computer (yt-dlp, YouTube, SoundCloud, the lists) and tells you in plain words which one fails and what to do about it. Takes up to a minute.', b), c.box]; })(),
+      ...(() => { const c = muCheckUi(), b = btn('Run check', () => c.run(b)); return [row('Check Music Sources', 'Tries every step a song needs on the District server (yt-dlp, YouTube, SoundCloud, the lists) and says in plain words which one fails and what to do about it. Takes up to a minute.', b), c.box]; })(),
       row('Remember Recently Played', 'Keep a list of songs you played so you can jump back in.', toggleNode(prefs.musicRecent !== false, v => setv('musicRecent', v), 'Remember Recently Played')),
       row('Clear Recently Played', 'Forget the songs you played recently.', btn('Clear', () => { muRecent = []; muSave('recent', []); if (muBuilt) muRender(); toast('Recently played cleared.'); })),
       row('Clear Liked Songs', 'Remove every song from Liked songs.', btn('Clear', () => { muLiked = []; muSave('liked', []); if (muBuilt) { muRender(); muPaintBar(); } toast('Liked songs cleared.'); }, true)),
@@ -185,13 +185,13 @@ function buildSettings() {
       row('Check Now', 'Run the checks again and see the results on the Contact page.', btn('Check', () => { openInternal(CONTACT_URL); setTimeout(() => { const b = document.querySelector('#ct-app .exa-nav[data-id=status]'); if (b) b.click(); if (typeof Checks !== 'undefined') Checks.run().catch(() => {}); }, 60); })),
       lbl('Your data'),
       row('Clear All Tabs', 'Close all open tabs and return to the new tab page.', btn('Clear Tabs', clearTabs)),
-      row('Export Data', 'Download your settings, shortcuts, bookmarks and history as a file.', btn('Export', exportData)),
+      row('Export Data', 'Download your settings, shortcuts, bookmarks, history, playlists and saved chats as a file. It also holds any AI keys you added, so keep it private. Uploaded games and sound clips are not included.', btn('Export', exportData)),
       row('Import Data', 'Restore from a District export file. The page reloads afterwards.', btn('Import', () => el.acFile.click())),
       row('Reset Shortcuts', 'Restore the default sidebar and shortcuts bar.', btn('Reset', () => { sc = { side: DEFAULT_SC(), tiles: DEFAULT_SC() }; saveSc(); renderShortcuts(); toast('Shortcuts reset.'); }, true)),
       row('Clear Bookmarks', 'Remove every bookmark from the bookmarks bar.', btn('Clear', () => { bms = []; commitBms(); toast('Bookmarks cleared.'); }, true)),
       row('Clear AI Chats', 'Delete every saved AI conversation on this device.', btn('Clear', () => aiClear(), true)),
       lbl('Start over'),
-      row('Reset All Settings', 'Reset every setting to defaults and clear all data stored on this device, including shortcuts, bookmarks and history.', btn('Reset', resetAll, true))
+      row('Reset All Settings', 'Put every setting back to default and clear your shortcuts, bookmarks, history, playlists, saved chats and added AI sources.', btn('Reset', resetAll, true))
     ])
   );
   ents.forEach(e => el.spInner.append(e.p));

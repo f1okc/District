@@ -9,10 +9,10 @@ let bad = 0;
 const say = (ok, text, fix) => { console.log(`${ok ? '  OK   ' : '  FIX  '} ${text}`); if (!ok) { bad++; if (fix) console.log(`         -> ${fix}`); } };
 
 const major = Number(process.versions.node.split('.')[0]);
-say(major >= 20, `Node.js ${process.versions.node}`, 'Install Node.js 20 or newer (see GUIDE.md).');
+say(major >= 22, `Node.js ${process.versions.node}`, 'Install Node.js 22 or newer (see GUIDE.md).');
 say(fs.existsSync(path.join(root, 'node_modules', 'fastify')), 'Packages are installed', 'Run:  npm install');
 say(fs.existsSync(path.join(root, 'public', 'index.html')), 'The website files are here', 'Run this from inside the district folder.');
-console.log(`  ${fs.existsSync(path.join(root, '.env')) ? 'OK  ' : 'INFO'}   ${fs.existsSync(path.join(root, '.env')) ? '.env found' : 'No .env file yet. That is fine. Copy .env.example to .env when you want AI keys.'}`);
+console.log(`  ${fs.existsSync(path.join(root, '.env')) ? 'OK  ' : 'INFO'}   ${fs.existsSync(path.join(root, '.env')) ? '.env found' : 'No .env file yet. That is fine. Copy .env.example to .env to set up the hosted AI models or change a setting.'}`);
 {
   // yt-dlp is optional: it is what plays songs from YouTube Music and SoundCloud. Look where the server looks.
   const exe = process.platform === 'win32' ? 'yt-dlp.exe' : 'yt-dlp';
@@ -41,7 +41,8 @@ const free = (port) => new Promise((resolve) => {
   const s = net.createServer().once('error', () => resolve(false)).once('listening', () => s.close(() => resolve(true)));
   s.listen(port, '127.0.0.1');
 });
-for (const [port, what, fix] of [[3000, 'the website', 'Close whatever uses it, or start with  PORT=3001 npm start']]) {
+const wanted = Number(process.env.PORT) || 3000;
+for (const [port, what, fix] of [[wanted, 'the website', `Close whatever uses it (District may already be running), or start with  PORT=${wanted + 1} npm start`]]) {
   say(await free(port), `Port ${port} is free for ${what}`, `Something is already using ${port}. ${fix}`);
 }
 console.log(bad ? `\n${bad} thing(s) to fix.\n` : '\nAll good. Start the site with:  npm start\n');

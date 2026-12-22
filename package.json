@@ -25,7 +25,7 @@
     "adblock:update": "node scripts/adblock-update.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "dependencies": {
     "@fastify/compress": "^9.4.2",

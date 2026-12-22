@@ -1,7 +1,7 @@
 /* Server checks.
    Each time District opens, it quietly checks in the background that everything it needs has loaded.
-   If something is wrong, a small pop-up says what isn't working and that a fix is on the way.
-   The same results show on the Contact page, under Status. Switch it off in Settings, Advanced. */
+   If something is wrong, a small pop-up says what isn't working.
+   The same results show on the Contact page, under Status. Switch it off in Settings, Privacy. */
 const Checks = (() => {
   const SKIP_KEY = 'district.checks.skip';
   const get = async (url, ms, opt) => {
@@ -31,8 +31,8 @@ const Checks = (() => {
       throw new Error(why);
     } },
     { id: 'ext', label: 'Chrome extensions engine', effect: 'Chrome extensions won’t run.', level: 'warn', run: async () => { await files(['/vendor/sapphire.js', '/vendor/sapphire-sw-router.js']); return 'Ready'; } },
-    { id: 'ai', label: 'AI servers', effect: 'The hosted AI models won’t answer. On-device models still work.', level: 'warn', run: async () => { if (!status) throw new Error('Not checked yet.'); const a = status.ai || {}; if (!Object.values(a).some(Boolean)) throw new Error('No AI key is set on this server.'); return 'At least one is set up'; } },
-    { id: 'music', label: 'Music engine (yt-dlp)', effect: 'Music still plays through Piped, which is slower and less reliable.', level: 'warn', run: async () => { if (!status) throw new Error('Not checked yet.'); const m = status.music || {}; if (!m.ytdlp) throw new Error('yt-dlp isn’t installed on this server. Run  npm run music:install  in the District folder, then restart.'); return 'yt-dlp ' + m.version + ' is ready'; } },
+    { id: 'ai', label: 'AI servers', effect: 'The hosted AI models won’t answer. On-device models still work.', level: 'warn', run: async () => { if (!status) throw new Error('Not checked yet.'); const a = status.ai || {}; if (!Object.values(a).some(Boolean)) throw new Error('The hosted AI models aren’t set up on this server.'); return 'At least one is set up'; } },
+    { id: 'music', label: 'Music engine (yt-dlp)', effect: 'Music still plays through Piped, which is slower and less reliable.', level: 'warn', run: async () => { if (!status) throw new Error('Not checked yet.'); const m = status.music || {}; if (!m.ytdlp) throw new Error('yt-dlp isn’t installed on the server. Whoever runs District can add it with  npm run music:install  and a restart.'); return 'yt-dlp ' + m.version + ' is ready'; } },
     { id: 'paused', label: 'Outside services', effect: 'A service that keeps failing is paused for a minute or more, so its songs, lists or answers won’t load until the pause ends.', level: 'warn', run: async () => {
       if (!status) throw new Error('Not checked yet.');
       const down = Object.values(status.paused || {}).filter(x => x.state === 'paused');
@@ -66,7 +66,7 @@ const Checks = (() => {
     const box = mk('div', 'ck-pop'), head = mk('div', 'ck-ph'), ic = mk('span', 'ck-pi'), t = mk('b'), p = mk('p', 'ck-pp'), ul = mk('ul'), acts = mk('div', 'ck-pa'), again = mk('button', 'btn sm'), hide = mk('button', 'btn sm'), more = mk('button', 'lnk');
     box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-label', 'Something isn’t working');
     ic.append(svg('i-triangle-alert')); t.textContent = bad.length === 1 ? 'One part of District isn’t working' : bad.length + ' parts of District aren’t working';
-    p.textContent = 'We know about it, and a fix is in progress. You can keep using the rest of District in the meantime.';
+    p.textContent = 'You can keep using the rest of District. If this keeps happening, tell the team on the Contact page.';
     bad.forEach(i => { const li = mk('li'), b = mk('b'), s = mk('span'); b.textContent = i.label; s.textContent = i.effect + ' ' + i.detail; li.append(b, s); ul.append(li); });
     again.type = hide.type = more.type = 'button'; again.append(svg('i-refresh-cw'), 'Check again'); hide.textContent = 'Close'; more.textContent = 'See all checks';
     again.addEventListener('click', async () => { again.disabled = true; again.classList.add('ck-spin'); await run().catch(() => {}); const b = failing(); if (b.length) show(b); else { close(); toast('Everything is working again.'); } });
