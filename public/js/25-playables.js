@@ -1,5 +1,5 @@
 /* District Games: small games that run inside District itself (no outside sites, no tunnel).
-   The Games page has a switch at the top: Web games (the big libraries) or District Games (this section).
+   The Games page has a switch at the top: Web games (the full library) or District Games (this section).
    The game code lives in js/play/*.js and is only loaded the first time you open this section. Each game calls Play.add({...}). */
 const PL_FAV = 'district.pl.fav', PL_RECENT = 'district.pl.recent', PL_BEST = 'district.pl.best', PL_SECS = 'district.pl.secs', PL_SND = 'district.pl.sound', PL_MODE = 'district.games.mode', PL_STATS = 'district.pl.stats';
 const PLAY_FILES = ['/js/play/arcade.js', '/js/play/puzzle.js', '/js/play/words5.js', '/js/play/word.js', '/js/play/brain.js', '/js/play/board.js', '/js/play/casual.js'];
@@ -233,7 +233,7 @@ const Play = (() => {
   const btns = [];
   const INFO = {
     web: ['gamepad-2', 'District Games: small games that play right inside District. Click to switch.'],
-    district: ['globe', 'Web games: the big libraries of browser games. Click to switch.']
+    district: ['globe', 'Web games: the full library. Click to switch.']
   };
   const paint = b => {
     const [ic, tip] = INFO[mode]; luSym(ic); b.replaceChildren(svg('i-' + ic)); b.dataset.hint = tip; b.setAttribute('aria-label', tip);

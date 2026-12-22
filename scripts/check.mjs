@@ -26,9 +26,9 @@ console.log(`  ${fs.existsSync(path.join(root, '.env')) ? 'OK  ' : 'INFO'}   ${f
 say(fs.existsSync(path.join(root, 'node_modules', 'dynamo-proxy', 'package.json')), 'The Dynamo proxy engine is installed', 'Run:  npm install');
 say(fs.existsSync(path.join(root, 'server', 'adblock-hosts.txt.gz')), 'The ad blocker list is here', 'Run:  npm run adblock:update   (or:  git checkout server/adblock-hosts.txt.gz)');
 {
-  // the console games engine is optional too: without it only the Homebrew Consoles source is missing
+  // the emulator for console games and Doom is optional too: without it only the Console Games source is missing
   const emu = fs.existsSync(path.join(root, 'emulatorjs', 'data', 'loader.js')) && fs.existsSync(path.join(root, 'emulatorjs', 'installed.json'));
-  console.log(`  ${emu ? 'OK  ' : 'INFO'}   ${emu ? 'The console games engine is installed (Homebrew Consoles is on)' : 'The console games engine is not installed, so the Homebrew Consoles source is off. To turn it on run:  npm run emulator:install'}`);
+  console.log(`  ${emu ? 'OK  ' : 'INFO'}   ${emu ? 'The emulator for console games and Doom is installed (Console Games is on)' : 'The emulator for console games and Doom is not installed, so the Console Games source is off. To turn it on run:  npm run emulator:install'}`);
 }
 say(fs.existsSync(path.join(root, 'public', 'vendor', 'sapphire.js')), 'The browser-extension engine is built', 'Run:  npm install   (or: node scripts/build-sapphire.mjs)');
 if (fs.existsSync(path.join(root, 'public', 'vendor', 'sapphire.js'))) {

@@ -314,7 +314,7 @@ const paintSave = () => el.gmPsave.setAttribute('aria-pressed', !!prefs.gamesSav
 function gmVers() {
   const vs = gmVs(gmCur);
   if (vs.length < 2) { el.gmVers.replaceChildren(); return; }
-  const o = vs.map((v, i) => [String(i), v.mirror ? 'Mirror · ' + hostOf(v.url) : GSRC[v.src] || v.src]);
+  const o = vs.map((v, i) => [String(i), GSRC[v.src] || v.src]);
   const w = dropdown({ k: 'gmver', t: 'Source', cls: 'dd-src', label: 'Source', icon: 'i-layers', avatar: true, head: ['Play from', vs.length + ' sources'], o, onPick: val => {
     const i = +val; gmVer = i; gmProx = false; gmLoad();
     const e = entry(), u = gmLink(gmCur, i);
@@ -325,7 +325,7 @@ function gmVers() {
 function gmPlay(G, ver) {
   const mv = gmVs(G)[ver || 0] || gmVs(G)[0];
   gmCur = G; gmVer = ver || 0; gmProx = false;
-  if (prefs.gamesRecent) { gmRecent = [G.k, ...gmRecent.filter(k => k !== G.k)].slice(0, 12); store.set('district.games.recent', gmRecent); }
+  gmRemember(G);
   el.gmPtitle.textContent = G.name; paintFav(); paintSave(); gmVers();
   el.gmPlay.hidden = false; gmLoad();
 }
@@ -382,12 +382,12 @@ function gmFreshFrame() {
 }
 let gmProx = false, gmRealUrl = '';
 async function gmLoad() {
-  const G = gmCur, vs = gmVs(G), v = vs[gmVer] || vs[0], my = ++gmRun, viaProxy = !!(v.mirror || gmProx); let fr = el.gmFrame;
+  const G = gmCur, vs = gmVs(G), v = vs[gmVer] || vs[0], my = ++gmRun, viaProxy = gmProx; let fr = el.gmFrame;
   if (el.gmFrame._sjP || el.gmFrame._uvTame || el.gmFrame.dataset.px) { el.gmFrame.src = 'about:blank'; fr = gmFreshFrame(); }
   clearTimeout(gmTimer); gmLoadUi(true, 'Fetching game…', 20);
-  el.gmPprox.hidden = !(v.direct && !v.mirror && !v.emu && prefs.proxyOn); el.gmPprox.setAttribute('aria-pressed', gmProx);
+  el.gmPprox.hidden = !(v.direct && !v.own && !v.emu && prefs.proxyOn); el.gmPprox.setAttribute('aria-pressed', gmProx);
   if (gmBlob) { URL.revokeObjectURL(gmBlob); gmBlob = ''; } gmHtml = ''; gmRealUrl = '';
-  let src = v.url, loose = !!v.swf, emu = !!v.emu;   // emu: a console game, played by the emulator page on this site (see 30-homebrew.js)
+  let src = v.url, loose = false, emu = !!v.emu;   // emu: a console game, played by the emulator page on this site (see 30-homebrew.js)
   try {
     if (v.url.startsWith('mine:')) {
       const o = await cgOpen(v.url.slice(5).split('/')[0], G.name); if (my !== gmRun) return;
@@ -395,18 +395,8 @@ async function gmLoad() {
       else if (o.html) { loose = /ruffle-player/.test(o.html); gmHtml = o.html; gmBlob = URL.createObjectURL(new Blob([o.html], { type: 'text/html' })); src = gmBlob; gmLoadUi(true, 'Starting game…', 70); }
       else { src = o.url; try { const r = await DP.fetch(o.url); if (!r.ok) throw new Error('HTTP ' + r.status); const html = injectBase(await r.text(), o.url, false); if (my !== gmRun) return; gmHtml = html; gmBlob = URL.createObjectURL(new Blob([html], { type: 'text/html' })); src = gmBlob; gmLoadUi(true, 'Starting game…', 70); } catch { if (my !== gmRun) return; gmLoadUi(true, 'Opening the game directly…', 60); } }
     }
-    else if (v.swf) { gmHtml = swfDoc(v.url, G.name); gmBlob = URL.createObjectURL(new Blob([gmHtml], { type: 'text/html' })); src = gmBlob; gmLoadUi(true, 'Starting Flash player…', 60); }
-    else if (v.px) {
-      const mb = n => (n / 1048576).toFixed(1) + ' MB';
-      let blob; try { blob = await scratchGet(v, (got, total) => { if (my === gmRun) gmLoadUi(true, 'Downloading the game… ' + mb(got) + (total ? ' of ' + mb(total) : ''), total ? 20 + Math.round(got / total * 50) : 40); }); }
-      catch (e) { if (my !== gmRun) return; gmLoadUi(true, 'The game couldn’t be downloaded through the tunnel' + (e && e.message ? ' (' + e.message + ')' : '') + '. Check that District is running with its server, then try again.'); return; }
-      if (my !== gmRun) return;
-      gmHtml = await blob.text(); if (my !== gmRun) return;
-      gmBlob = URL.createObjectURL(blob); src = gmBlob; gmLoadUi(true, 'Starting game…', 75);
-    }
-    else if (viaProxy && (v.mirror || v.direct) && /^https?:/.test(v.url)) { gmLoadUi(true, prefs.proxyOn ? 'Opening the game through the proxy…' : 'Opening the game…', 45); }
+    else if (viaProxy && v.direct && /^https?:/.test(v.url)) { gmLoadUi(true, prefs.proxyOn ? 'Opening the game through the proxy…' : 'Opening the game…', 45); }
     else if (v.direct) { gmLoadUi(true, 'Starting game…', 60); }
-    else if (v.url.startsWith('lumin:')) { await luminInit(); const r = await Lumin.getGameUrl(v.url.slice(6)); src = (r && r.url) || r; if (my !== gmRun) return; gmLoadUi(true, 'Starting game…', 70); }
     else {
       try {
         const r = await jget(v.url, 1); let page = { html: await r.text(), url: v.url }; if (my !== gmRun) return;
@@ -425,7 +415,7 @@ async function gmLoad() {
      A page made from District's own files (a blob or srcdoc) must not, or it would share District's storage. */
   const remote = /^https?:/i.test(src) && (() => { try { return new URL(src).origin !== location.origin; } catch { return false; } })();
   if (prefs.gamesSaves || loose) fr.removeAttribute('sandbox');
-  else fr.setAttribute('sandbox', 'allow-scripts ' + (v.px || emu || remote ? 'allow-same-origin ' : '') + 'allow-pointer-lock allow-popups allow-forms allow-modals allow-downloads allow-orientation-lock allow-presentation');
+  else fr.setAttribute('sandbox', 'allow-scripts ' + (v.own || emu || remote ? 'allow-same-origin ' : '') + 'allow-pointer-lock allow-popups allow-forms allow-modals allow-downloads allow-orientation-lock allow-presentation');
   fr.onload = () => { if (my === gmRun && fr.src !== 'about:blank') { clearTimeout(gmTimer); gmLoadUi(false, '', 100); } };
   const proxUrl = gmRealUrl || v.url;
   if (viaProxy && /^https?:/.test(proxUrl) && prefs.proxyOn) {
@@ -439,7 +429,7 @@ async function gmLoad() {
 }
 function gmOpenCloaked() {
   if (!gmCur) return;
-  if (!gmHtml) { const u = gmRealUrl || (gmVs(gmCur)[gmVer] || gmVs(gmCur)[0]).url; if (!u.startsWith('lumin:')) window.open(u, '_blank', 'noopener'); else toast('Open Lumin games from the player.'); return; }
+  if (!gmHtml) { const u = gmRealUrl || (gmVs(gmCur)[gmVer] || gmVs(gmCur)[0]).url; window.open(u, '_blank', 'noopener'); return; }
   if (prefs.cloakMethod === 'blob') { window.open(URL.createObjectURL(new Blob([gmHtml], { type: 'text/html' })), '_blank'); return; }
   const w = window.open('about:blank', '_blank'); if (!w) { toast('Pop-ups are blocked. Allow pop-ups for this page, then try again.'); return; }
   w.document.open(); w.document.write(gmHtml); w.document.close();
@@ -449,7 +439,7 @@ function gmOpenCloaked() {
 let abObs = null, abKey = '';
 function aboutShow() {
   luSym('puzzle'); luSym('palette');
-  el.abV.textContent = 'Version ' + APP_VERSION; el.abGamesP.textContent = 'Thousands of games and Flash classics from ' + Object.keys(GSRC).length + ' libraries.';
+  el.abV.textContent = 'Version ' + APP_VERSION; el.abGamesP.textContent = 'Official game sites, contest games and free homebrew, plus your own.';
   el.abG.textContent = Math.max(gmList.length, GM_TOTAL).toLocaleString() + '+ games'; el.abM.textContent = (aiModels.length || '10+') + ' AI models';
   const nums = [['abNGames', Math.max(gmList.length, GM_TOTAL)], ['abNSrc', Object.keys(GSRC).length], ['abNAi', aiModels.length || 10], ['abNIcons', Object.keys(LUCIDE).length]], key = nums.map(x => x[1]).join(',');
   if (abKey !== key) { abKey = key; nums.forEach(([id, n]) => { const e = el[id], t0 = performance.now(); const tick = t => { const k = Math.min(1, (t - t0) / 900); e.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))).toLocaleString(); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }); }

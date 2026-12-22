@@ -81,8 +81,8 @@ Try these in order. Each one tests a different part.
 | Type `wikipedia.org` in the address bar | Wikipedia opens **inside** District. |
 | In **Settings → Privacy → Proxy Engine**, pick another engine and open a page again | It still loads. Some sites work better in one engine than another. |
 | Search for something in the address bar | Results open in the same tab. The small icon on the left switches search engine. |
-| Open **Games**, then any game | It plays. The **Source** menu above a game switches to another copy when there is one. |
-| In **Games → Source → Homebrew Consoles**, open a game and press **Play** inside it | An old console or computer game starts, with sound. The arrow keys, Z and X are the buttons. |
+| Open **Games**, then any game | It plays. Games from other websites open in their own tab. |
+| In **Games → Source → Console Games**, open a game and press **Play** inside it | An old handheld game starts, with sound. The arrow keys, Z and X are the buttons. |
 | Open **Music**, search for a song and click it | It plays. Drag the progress bar to skip. |
 | In **Extensions → Discover**, search `dark reader` and press **Add** | Its icon appears on the toolbar. It works on pages opened in a **new tab**. |
 | Open **Soundboard** and tap a pad | The sound plays. The first tap on each sound loads it, so give it a second. |
@@ -123,11 +123,11 @@ Keep your music use personal: YouTube's rules limit using its content outside it
 
 ## Console games
 
-The **Homebrew Consoles** source in Games holds about 430 free games for NES, SNES, Game Boy, Game Boy Advance, Genesis, Master System, Atari 2600, Commodore 64 and ZX Spectrum, plus **Freedoom**, two complete free first-person shooters. They run on [EmulatorJS](https://github.com/EmulatorJS/EmulatorJS), which `npm install` downloads.
+The **Console Games** source in Games holds 66 free Game Boy, Game Boy Advance and NES games, plus **Freedoom**, two complete free first-person shooters. The emulator that plays them is downloaded by `npm install`.
 
-- Press **Play** inside a game to start it. ZX Spectrum games load from a virtual tape, so give them about twenty seconds.
+- Press **Play** inside a game to start it.
 - Add a console game file of your own in **Settings → Games**. It stays in your browser.
-- Only free games are included: no commercial games and no BIOS files.
+- Only games that are free to share are included: no commercial games and no BIOS files.
 
 If the source is missing, the download didn't finish. Stop District, then:
 

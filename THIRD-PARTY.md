@@ -259,13 +259,149 @@ and Australian word list.  It is under the following copyright:
   OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
   SUCH DAMAGE.
 
-## Console games (EmulatorJS, the console cores, retrobrews and Freedoom)
+## Games
 
-The **Homebrew Consoles** source and console game files added in Settings play in EmulatorJS (GPL-3.0, https://github.com/EmulatorJS/EmulatorJS). `npm install` downloads it, with the cores below, from the npm registry into `emulatorjs/` (that folder is not part of this repository). Each download is checked against a fixed SHA-512 checksum in `scripts/get-emulator.mjs`, and EmulatorJS's license text is kept in `emulatorjs/licenses/`.
+District offers only games that are free to share: free software, public domain or Creative Commons. A game is listed when its own project gives a license for it. Every game belongs to its makers. To add one, check that the license covers the art and music as well as the code.
+
+### Browser games
+
+These open from their makers' own sites; District does not copy them. The small cover pictures in `public/data/covers/` were taken from each game.
+
+| Game | Made by | License | Project |
+| --- | --- | --- | --- |
+| Space Huggers | Frank Force | GPL 3 | https://github.com/KilledByAPixel/SpaceHuggers |
+| Underrun | Dominic Szablewski | MIT | https://github.com/phoboslab/underrun |
+| HexGL | Thibaut Despoulain | MIT | https://github.com/BKcore/HexGL |
+| A Dark Room | Doublespeak Games | MPL 2.0 | https://github.com/doublespeakgames/adarkroom |
+| Gridland | Doublespeak Games | MPL 2.0 | https://github.com/doublespeakgames/gridland |
+| Particle Clicker | CERN Webfest team | MIT | https://github.com/particle-clicker/particle-clicker |
+| Tower Building | BMQB | MIT | https://github.com/iamkun/tower_game |
+| Astray | wwwtyro | Public domain | https://github.com/wwwtyro/Astray |
+| BreakLock | maxwellito | MIT | https://github.com/maxwellito/breaklock |
+| Cube Composer | David Peter | MIT | https://github.com/sharkdp/cube-composer |
+| Elevator Saga | Magnus Wolffelt | MIT | https://github.com/magwo/elevatorsaga |
+| The Evolution of Trust | Nicky Case | CC0 | https://github.com/ncase/trust |
+
+### Games on other websites
+
+District links to these and copies nothing. Each opens on its own site, under that site's terms. The names belong to their owners, and District isn't connected to or endorsed by any of them.
+
+- **Official sites:** the list is in `public/data/official-games.js`.
+- **js13kGames entries:** the list is in `public/data/jam-games.js`. Each game belongs to the person who entered it; the contest is at https://js13kgames.com and its public repository at https://github.com/js13kGames/games.
+
+### Console games
+
+The server passes these along one at a time from three community homebrew databases, each pinned to one commit (see `server/homebrew-games.js`): https://github.com/gbdev/database, https://github.com/gbadev-org/games and https://github.com/nesdev-org/homebrew-db. The source code of each game is at its project page.
+
+| Game | Console | Made by | License | Project |
+| --- | --- | --- | --- | --- |
+| Tobu Tobu Girl Deluxe | Game Boy | Tangram Games | MIT code, CC BY 4.0 art | https://github.com/SimonLarsen/tobutobugirl-dx |
+| Tobu Tobu Girl | Game Boy | Tangram Games | MIT code, CC BY 4.0 art | https://github.com/SimonLarsen/tobutobugirl |
+| uCity | Game Boy | AntonioND | GPL 3 | https://github.com/AntonioND/ucity |
+| Libbet and the Magic Floor | Game Boy | Damian Yerrick | zlib | https://github.com/pinobatch/libbet |
+| Dawn Will Come | Game Boy | eishiya | MIT code, CC BY 4.0 art | https://github.com/eishiya/DawnWillCome |
+| Airaki | Game Boy | furrtek | GPL 3 | https://github.com/furrtek/Airaki |
+| Big2Small | Game Boy | mdsteele | GPL 3 | https://github.com/mdsteele/big2small |
+| Rebound | Game Boy | DevEd | MIT | https://github.com/DevEd2/ReboundGB |
+| GB Corp. | Game Boy | Dr. Ludos | MIT | https://github.com/drludos/GBcorp |
+| GBHack | Game Boy | statico | MIT | https://github.com/statico/gbhack |
+| Geometrix | Game Boy | AntonioND | GPL 3 | https://github.com/AntonioND/geometrix |
+| Carazu | Game Boy | Martin Holtkamp | GPL 3 | https://github.com/mholtkamp/carazu |
+| CrossConnect | Game Boy | quinnp | MIT | https://github.com/QuinnPainter/CrossConnect |
+| El Dueloroso | Game Boy | Adrián JG | GPL 3 | https://github.com/ajgalan/el-dueloroso |
+| Escape Obliterizer Deluxe | Game Boy | João Godinho | GPL 3 | https://github.com/jcnmsg/escape-obliterizer-gbc |
+| Sushi Nights | Game Boy | Zalo | MIT | https://github.com/Zal0/SushiNights |
+| Squishy the Turtle | Game Boy | Cppchriscpp | MIT | https://github.com/potatolain/SquishyTheTurtle |
+| PostBot | Game Boy | Tobias Rojahn | MIT | https://github.com/MasterIV/PostBot |
+| Europa rescue! | Game Boy | godai / Gniazdo Światów | CC BY-SA 4.0 | https://github.com/godai78/europa |
+| Labirinth | Game Boy | godai / Gniazdo Światów | CC BY-SA 4.0 | https://github.com/godai78/labirinth |
+| 5 mazes | Game Boy | godai / Gniazdo Światów | MIT | https://github.com/godai78/5-Mazes |
+| Bit Bang | Game Boy | StudioGuma | GPL 3 code, CC BY-SA 4.0 art | https://github.com/StudioGuma/bit_bang |
+| Breksta's Cat | Game Boy | NotImplementedLife | GPL 3 | https://github.com/NotImplementedLife/brekstascat |
+| Alien Invasion | Game Boy | FerrantePescara | GPL 3 | https://github.com/NiliusJulius/Alien-Invasion |
+| Trabant | Game Boy | NotImplementedLife | GPL 3 | https://github.com/NotImplementedLife/Trabant |
+| 2048gb | Game Boy | Sanqui | Zlib | https://github.com/Sanqui/2048-gb |
+| 5 mazes: Master levels | Game Boy | godai / Gniazdo Światów | MIT | https://github.com/godai78/5-mazes-Master-levels |
+| 5 more mazes | Game Boy | godai / Gniazdo Światów | MIT | https://github.com/godai78/5-more-mazes |
+| Aevilia | Game Boy | ISSOtm, Kai, Parzival, Charmy | Apache 2.0 | https://github.com/ISSOtm/Aevilia-GB |
+| AIRPLANZ | Game Boy | NotImplementedLife | GPL 3 | https://github.com/NotImplementedLife/AIRPLANZ |
+| Domination | Game Boy | Graham Coulby (IonicLimb) | MIT | https://github.com/gcoulby/Domination |
+| Dusky Dungeon | Game Boy | invertedHat | MIT code, CC BY 4.0 art | https://github.com/inverted-hat/duskyDungeon |
+| Flooder | Game Boy | Oliver Balfour | MIT | https://github.com/Obalfour/Flooder |
+| Game (Boy) of Life | Game Boy | StudioGuma | GPL 3 | https://github.com/StudioGuma/game_boy_of_life |
+| GB-Wordyl | Game Boy | bbbbbr | GPL 3 | https://github.com/bbbbbr/gb-wordle |
+| JP | Game Boy | Graham Coulby (IonicLimb) | MIT | https://github.com/gcoulby/JP |
+| Max Pirate | Game Boy | Lemmy Hawkins | MIT | https://github.com/MWehrstedt/MaxPirate |
+| Max Pirate Extra Boom | Game Boy | Lemmy Hawkins | MIT | https://github.com/MWehrstedt/MaxPirateExtra |
+| Pluto's Corner | Game Boy | bbbbbr | CC BY-NC-SA | https://github.com/bbbbbr/plutoscorner |
+| Pocket Dragster | Game Boy | Jaensche | GPL 3 | https://github.com/Jaensche/PocketDragster |
+| Porklike GB | Game Boy | binji | MIT | https://github.com/binji/porklike.gb |
+| Renegade Rush | Game Boy | quinnp | MIT | https://github.com/QuinnPainter/Renegade-Rush |
+| Rex Runner GB | Game Boy | The Void | MIT | https://github.com/etdv-thevoid/rex-runner-gb |
+| Shock Lobster | Game Boy | tbsp | zlib | https://github.com/tbsp/shock-lobster |
+| Snake | Game Boy | Yvar de Goffau | WTFPL | https://github.com/Yvar-deGoffau/GBSnake |
+| Tuff | Game Boy | BonsaiDen | GPL 3 | https://github.com/BonsaiDen/Tuff.gb |
+| Unstoppable Knight | Game Boy | Rafagars | MIT | https://github.com/Rafagars/Unstoppable-Knight-GB |
+| Waternet | Game Boy | Willems Davy | MIT | https://github.com/joyrider3774/waternet |
+| WYRMHOLE | Game Boy | quinnp | MIT | https://github.com/QuinnPainter/Wyrmhole |
+| Pizza Palace | Game Boy | Zone Booth | GPL 3 | https://github.com/kinostl/Pizza-Palace |
+| BeatBeast | Game Boy Advance | Multiple authors | MIT | https://github.com/afska/beat-beast |
+| Attack on Voxelburg | Game Boy Advance | nuclear | GPL 3 | https://github.com/MutantStargoat/voxelburg |
+| GBADEV Containers | Game Boy Advance | BreadMakesYouFull | zlib | https://github.com/BreadMakesYouFull/gbadev-containers |
+| Grimlight | Game Boy Advance | retroromrunner | MIT | https://github.com/retroromrunner/grimlight |
+| MeteoRain | Game Boy Advance | Dr. Ludos | MIT | https://github.com/drludos/meteorain-gba |
+| Galactic Quest | Game Boy Advance | origamiscienceguy | GPL 3 | https://github.com/origamiscienceguy/Galactic_Quest |
+| Skyland | Game Boy Advance | evanbowman | MPL 2.0 | https://github.com/evanbowman/skyland |
+| Solar Guard | Game Boy Advance | Deft Spade | GPL 3 | https://github.com/Deft-Spade/Solar-Guard |
+| The Hat Chooses the Wizard | Game Boy Advance | Corwin Kuiper and Gwilym Kuiper | MPL 2.0 | https://github.com/agbrs/agb/tree/master/examples/the-hat-chooses-the-wizard |
+| The purple night | Game Boy Advance | Corwin Kuiper and Gwilym Kuiper, with music by Sam Williams | MPL 2.0 | https://github.com/agbrs/agb/tree/master/examples/the-purple-night |
+| uCity Advance | Game Boy Advance | AntonioND | GPL 3 | https://github.com/AntonioND/ucity-advance |
+| Annalog | NES | Matthew Steele, Jon Moran, The Retro Room | GPL 3 | https://github.com/mdsteele/annalog |
+| Concentration Room | NES | Damian Yerrick | GPL 3 | https://github.com/pinobatch/croom-nes |
+| Nova the Squirrel | NES | Nova Squirrel | GPL 3 | https://github.com/NovaSquirrel/NovaTheSquirrel |
+| RHDE: Furniture Fight | NES | Damian Yerrick | FSF all-permissive | https://github.com/pinobatch/rhde-nes |
+| Thwaite | NES | Damian Yerrick | GPL 3 | https://github.com/pinobatch/thwaite-nes |
+
+### Simon Tatham's Portable Puzzle Collection
+
+The eight puzzles in `public/puzzles/` were built with Emscripten from the official source (version 20230410.71cf891, as packaged by Ubuntu), with two small changes so that an older Emscripten can build it. Home page: https://www.chiark.greenend.org.uk/~sgtatham/puzzles/. The cover pictures are screenshots of these builds. The license:
+
+```
+This software is copyright (c) 2004-2023 Simon Tatham.
+
+Portions copyright Richard Boulton, James Harvey, Mike Pinna, Jonas
+Kölker, Dariusz Olszewski, Michael Schierl, Lambros Lambrou, Bernd
+Schmidt, Steffen Bauer, Lennard Sprong, Rogier Goossens, Michael
+Quevillon, Asher Gordon, Didi Kohen and Ben Harris.
+
+Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation files
+(the "Software"), to deal in the Software without restriction,
+including without limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of the Software,
+and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
+BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## The emulator (EmulatorJS and the console cores)
+
+The console games, Freedoom and console game files added in Settings play in EmulatorJS (GPL-3.0, https://github.com/EmulatorJS/EmulatorJS). `npm install` downloads it, with the cores below, from the npm registry into `emulatorjs/` (that folder is not part of this repository). Each download is checked against a fixed SHA-512 checksum in `scripts/get-emulator.mjs`, and EmulatorJS's license text is kept in `emulatorjs/licenses/`.
 
 The cores come from the EmulatorJS builds of: FCEUmm (NES), Snes9x (SNES), Gambatte (Game Boy), mGBA (Game Boy Advance), Genesis Plus GX (Genesis and Game Gear), SMS Plus GX (Master System), Stella (Atari 2600), VICE (Commodore 64), Fuse (ZX Spectrum) and PrBoom (Freedoom). They are under their own licenses, which are in each project's repository (mostly GPL-2.0 or later; mGBA is MPL-2.0). **Snes9x and Genesis Plus GX are free for non-commercial use only**, so a District that charges money should remove those two (delete their files from `emulatorjs/cores/`).
 
-The game lists and games come from the retrobrews collections on GitHub (https://github.com/retrobrews). District reads the lists and relays single files on request; it does not store or redistribute them. Every game belongs to its makers. District includes no commercial games and no console BIOS files.
+District includes no commercial games and no console BIOS files.
 
 ### Freedoom
 
