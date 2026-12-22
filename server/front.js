@@ -5,7 +5,7 @@
   Its address is not secret. Put it in FRONT_DOOR to have every copy use it, or set AI_FRONT in .env
   (AI_FRONT=off uses none). AI_FRONT_KEY is only for the front door owner's own site.
 */
-const FRONT_DOOR = '';
+const FRONT_DOOR = 'https://district-door.nineloavesstudios.workers.dev';
 
 export const webAddress = (value) => { const v = String(value || '').trim().replace(/\/+$/, ''); return /^https?:\/\/[^\s]+$/i.test(v) ? v : ''; };
 

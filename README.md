@@ -70,7 +70,7 @@ Every setting is optional. Copy `.env.example` to `.env`, edit it, and restart.
 | `AI_RATE_LIMIT` | AI chats one visitor may start in 10 minutes (default 40). |
 | `AI_DAILY_LIMIT` | AI chats everyone together may send in one day (default 5000, `0` for no limit). The count resets at 00:00 UTC. |
 | `AI_PERSON_LIMIT` | AI chats one visitor may send in one day (default 750, `0` for no limit). |
-| `AI_FRONT` | Address of a front door, used for any AI Worker address left empty. `off` uses none. |
+| `AI_FRONT` | Address of a front door, used for any AI Worker address left empty. One is built in; `off` uses none. |
 | `AI_FRONT_KEY` | For the front door owner's own site, so it isn't held to a per-site share. |
 | `YT_DLP_PATH`, `YT_DLP_COOKIES`, `YT_DLP_CLIENTS`, `YT_DLP_ARGS`, `YT_DLP_MAX_JOBS` | How yt-dlp runs. `.env.example` explains each one. |
 | `MUSIC_RATE_LIMIT` | Songs and searches one visitor may ask for in 10 minutes (default 150). |
