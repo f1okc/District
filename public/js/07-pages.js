@@ -26,7 +26,6 @@ const CT_FAQ = [
   ['A website is blank or won’t open', 'Some sites block proxies. Switch the proxy engine in Settings, under Privacy, and try again. Scramjet is the best first choice. Ultraviolet and Dynamo are the others to try.', ['Open Settings', 'district:settings']],
   ['How do I add a Chrome extension?', 'Open the Extensions page, search for it, and press Add. You can also drop a .crx or .zip file there. Its button shows up on the toolbar, and you can pin or hide it from the puzzle menu. Some extensions need browser features District doesn’t have and won’t work.', ['Open Extensions', 'district:extensions']],
   ['Does District keep my data on a server?', 'Very little. Your settings, bookmarks and history stay in this browser, and the server passes your requests along. It does hold a few things in memory, not on disk: your ad blocker switch and “let these through” list, so it can apply them, and a tally of requests by network address, to stop abuse and enforce the daily AI limit. The tally is only numbers, never what you typed. If the home page shows a user count, this browser adds one to it the first time. The contact form doesn’t send anything itself: it opens your own email app with the message filled in. There are no accounts. AI keys you type into Settings are saved in this browser only.', null],
-  ['Twitch won’t load or play', 'Browsing and search need a free Twitch key: stop District, run npm run twitch:setup, then start it again. The player only works when District is opened at http://localhost:3000 or on an https website. If your network blocks Twitch’s player, press Open on Twitch to load Twitch through the proxy instead.', ['Open Twitch', 'district:twitch']],
   ['How do I start over?', 'In Settings, open Advanced and press Reset All Settings. It clears everything District saved in this browser and reloads the page. You can run the Welcome Tour again from the same place.', ['Open Settings', 'district:settings']],
   ['Where can I find out how things work?', 'The docs explain every page, shortcut and setting, and they have a search box at the top of the side list.', ['Open the docs', DOCS_URL]]
 ];
@@ -165,13 +164,6 @@ function buildSettings() {
       row('Clear Watch History', 'Forget the videos you watched.', btn('Clear', () => { yv.hist = []; ytSave(); if (yv.built) { ytPaintTabs(); if (yv.mode === 'history') ytRender(true); } toast('Watch history cleared.'); })),
       row('Clear Saved Videos', 'Remove every video from Saved.', btn('Clear', () => { yv.saved = []; ytSave(); if (yv.built) { ytPaintTabs(); if (yv.mode === 'saved') ytRender(true); } toast('Saved videos cleared.'); }, true))
     ]),
-    sec('twitch', 'Twitch', 's-twitch', 'Live streams: the language you see, and what District remembers.', [
-      row('Stream Language', 'Show streams in one language on the Twitch page.', (() => { const w = dropdown({ k: 'twLangDd', t: 'Stream Language', o: TW_LANGS, onPick: v => { setv('twLang', v); if (tw.built && el.twWatch.hidden) twRender(); } }); w.paint(prefs.twLang || ''); return w; })()),
-      row('Remember Watch History', 'Keep a list of channels you watched on the History tab.', toggleNode(prefs.twHistory !== false, v => setv('twHistory', v), 'Remember Watch History')),
-      row('Clear Watch History', 'Forget the channels you watched.', btn('Clear', () => { tw.hist = []; twSave(); if (tw.built) { twPaintNav(); if (tw.view === 'history' && el.twWatch.hidden) twRender(); } toast('Watch history cleared.'); })),
-      row('Clear Following', 'Remove every channel you follow in District. Your Twitch account is not touched.', btn('Clear', () => { tw.follows = []; twSave(); if (tw.built) { twPaintNav(); twPaintSide(); if (el.twWatch.hidden) twRender(); } toast('Following cleared.'); }, true)),
-      para('Browsing and search use a free Twitch key on the computer that runs District. To add or change it, stop District, run npm run twitch:setup, and start it again. Watching a channel by name works without it.')
-    ]),
     sec('experiments', 'Experiments', 's-flask', 'Things that are still being tried out. Each one starts off, and they can change.', [
       para('Switch these on whenever you like. They may look odd on some content.'),
       ...pickRows('experiments', ['lightMode']),
@@ -302,7 +294,7 @@ function copyLink() {
 }
 function paneOf(t) {
   const u = t.entries[t.i].url;
-  return !u ? el.start : u === INTERNAL ? el.settingsPage : u === ABOUT ? el.aboutPage : u === AI_URL ? el.aiPage : u === MUSIC_URL ? el.musicPage : u === YOUTUBE_URL ? el.youtubePage : u === TWITCH_URL ? el.twitchPage : u === DOCS_URL ? el.docsPage : u === CONTACT_URL ? el.contactPage : isAppUrl(u) ? appPaneFor(u.slice(9)) : isSoonUrl(u) ? soonPaneFor(u.slice(9)) : t.err && t.errNode ? t.errNode : t.frame;
+  return !u ? el.start : u === INTERNAL ? el.settingsPage : u === ABOUT ? el.aboutPage : u === AI_URL ? el.aiPage : u === MUSIC_URL ? el.musicPage : u === YOUTUBE_URL ? el.youtubePage : u === DOCS_URL ? el.docsPage : u === CONTACT_URL ? el.contactPage : isAppUrl(u) ? appPaneFor(u.slice(9)) : isSoonUrl(u) ? soonPaneFor(u.slice(9)) : t.err && t.errNode ? t.errNode : t.frame;
 }
 const paneKey = t => { const u = t.entries[t.i].url; return !u || isInternal(u) ? 'i:' + u : 't:' + t.id; };
 function openSplit() {
@@ -353,7 +345,7 @@ el.selpop.addEventListener('click', () => {
 });
 
 /* internal pages, split-view resizing */
-const INTERNALS = { 'district:settings': ['Settings', 's-gear'], 'district:about': ['About', 's-info'], 'district:ai': ['AI', 's-ai'], 'district:music': ['Music', 's-music'], 'district:youtube': ['YouTube', 's-youtube'], 'district:twitch': ['Twitch', 's-twitch'], 'district:docs': ['Docs', 's-bookopen'], 'district:contact': ['Contact', 's-mail'] };
+const INTERNALS = { 'district:settings': ['Settings', 's-gear'], 'district:about': ['About', 's-info'], 'district:ai': ['AI', 's-ai'], 'district:music': ['Music', 's-music'], 'district:youtube': ['YouTube', 's-youtube'], 'district:docs': ['Docs', 's-bookopen'], 'district:contact': ['Contact', 's-mail'] };
 Object.entries(APP).forEach(([k, v]) => { INTERNALS['district:' + k] = [v[0], v[1]]; });
 Object.entries(SOON).forEach(([k, v]) => { INTERNALS['district:' + k] = [v[0], v[1]]; });
 function openInternal(u) {

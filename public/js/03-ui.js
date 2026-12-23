@@ -191,7 +191,7 @@ function cloak() {
 el.cloak.addEventListener('click', cloak);
 
 /* Shortcuts: the sidebar and the shortcuts bar each keep their own list */
-function loadSc(k) { const v = store.get('district.sc.' + k, null); return Array.isArray(v) ? v.filter(s => s && typeof s.name === 'string' && typeof s.url === 'string' && !s.url.startsWith('district:games') && isIcon(s.icon)).slice(0, CONFIG.maxShortcuts).map(s => s.url === 'https://www.google.com/search?q=best+AI+tools' ? { ...s, url: 'district:ai' } : s.url === 'https://www.google.com/search?q=free+online+games' ? { ...s, url: 'district:games' } : s.url === 'https://www.google.com/search?q=music+streaming' ? { ...s, url: 'district:music' } : s.url === 'https://www.google.com/search?q=YouTube' ? { ...s, url: 'district:youtube' } : s) : DEFAULT_SC(); }
+function loadSc(k) { const v = store.get('district.sc.' + k, null); return Array.isArray(v) ? v.filter(s => s && typeof s.name === 'string' && typeof s.url === 'string' && !s.url.startsWith('district:games') && !s.url.startsWith('district:twitch') && isIcon(s.icon)).slice(0, CONFIG.maxShortcuts).map(s => s.url === 'https://www.google.com/search?q=best+AI+tools' ? { ...s, url: 'district:ai' } : s.url === 'https://www.google.com/search?q=free+online+games' ? { ...s, url: 'district:games' } : s.url === 'https://www.google.com/search?q=music+streaming' ? { ...s, url: 'district:music' } : s.url === 'https://www.google.com/search?q=YouTube' ? { ...s, url: 'district:youtube' } : s) : DEFAULT_SC(); }
 let sc = { side: loadSc('side'), tiles: loadSc('tiles') }, scKind = 'tiles';
 if (store.get('district.sc.ver', 0) < 3) {
   /* older saved lists get YouTube and Chat, and lists still in the old default order move to the new one */
@@ -208,16 +208,7 @@ if (store.get('district.sc.ver', 0) < 4) {
   ['side', 'tiles'].forEach(k => { sc[k] = sc[k].filter(x => !(x.name === 'Chat' && /^https:\/\/www\.google\.com\/search\?q=Chat$/.test(x.url))); });
   store.set('district.sc.ver', 4); store.set('district.sc.side', sc.side); store.set('district.sc.tiles', sc.tiles);
 }
-if (store.get('district.sc.ver', 0) < 5) {
-  /* saved lists get the Twitch shortcut once, after YouTube */
-  const twitch = DEFAULT_SC().find(d => d.url === 'district:twitch');
-  ['side', 'tiles'].forEach(k => {
-    if (!sc[k].length || sc[k].some(x => x.url === twitch.url) || sc[k].length >= CONFIG.maxShortcuts) return;
-    const after = sc[k].findIndex(x => x.url === 'district:youtube');
-    sc[k].splice(after < 0 ? sc[k].length : after + 1, 0, { ...twitch });
-  });
-  store.set('district.sc.ver', 5); store.set('district.sc.side', sc.side); store.set('district.sc.tiles', sc.tiles);
-}
+/* district.sc.ver 5 has been used: the next one-time change to saved shortcuts needs 6 */
 function saveSc() { store.set('district.sc.side', sc.side); store.set('district.sc.tiles', sc.tiles); }
 const editing = { side: false, tiles: false };
 function scItem(s, kind, anim) {
@@ -338,7 +329,7 @@ el.scForm.addEventListener('submit', e => {
 });
 
 /* Bookmarks */
-let bms = store.get('district.bm', []).filter(b => b && typeof b.url === 'string' && !b.url.startsWith('district:games') && typeof b.name === 'string' && isIcon(b.icon)), popBm = null, popAnchor = null;
+let bms = store.get('district.bm', []).filter(b => b && typeof b.url === 'string' && !b.url.startsWith('district:games') && !b.url.startsWith('district:twitch') && typeof b.name === 'string' && isIcon(b.icon)), popBm = null, popAnchor = null;
 function commitBms() { store.set('district.bm', bms); renderBms(); syncStar(); }
 function renderBms() {
   el.bmbar.hidden = !bms.length;

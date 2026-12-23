@@ -2,7 +2,7 @@
 
 **Version 1.0.0**
 
-District is a start page that works like a small browser inside your browser. It has tabs, an address bar, search, bookmarks and settings, plus built-in apps for music, YouTube, Twitch, AI, sounds and extensions. A small Node.js server lets it open other websites inside itself, through a choice of three proxy engines.
+District is a start page that works like a small browser inside your browser. It has tabs, an address bar, search, bookmarks and settings, plus built-in apps for music, YouTube, AI, sounds and extensions. A small Node.js server lets it open other websites inside itself, through a choice of three proxy engines.
 
 Everything runs from one `npm start`. There are no accounts: tabs, bookmarks, history and settings stay in each person's own browser.
 
@@ -42,7 +42,6 @@ git pull && npm install && npm start
 **Apps**
 - **Music:** songs, albums and artists from YouTube Music, with lyrics and playlists. Audio comes from YouTube Music or SoundCloud through yt-dlp, with backups if that fails.
 - **YouTube:** trending, search, watch history and saved videos.
-- **Twitch:** live streams, categories, search, past broadcasts and a list of channels you follow. Browsing needs a free Twitch key (`npm run twitch:setup`, see the [Guide](GUIDE.md#twitch)).
 - **AI:** chat with hosted models (Groq, Cloudflare, NVIDIA) or small models on your own device, add any OpenAI-style service of your own, send pictures and use voice input. A bar at the top of the page shows how much the hosted models have been used today by everyone, and when that count resets.
 - **Soundboard:** hand-picked sounds, favorites and your own clips.
 - **Docs and Contact:** a full help site at `district://docs` and a contact form that opens your email app.

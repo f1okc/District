@@ -27,13 +27,13 @@ const Palette = (() => {
     const a = [];
     const page = (url, title, icon, kw) => a.push(item('Page', title, 'Open ' + title, icon, () => openInternal(url), kw));
     page(MUSIC_URL, 'Music', 's-music', 'songs player');
-    page('district:youtube', 'YouTube', 's-youtube', 'videos watch'); page(TWITCH_URL, 'Twitch', 's-twitch', 'live streams'); page(AI_URL, 'AI', 's-ai', 'chat assistant');
+    page('district:youtube', 'YouTube', 's-youtube', 'videos watch'); page(AI_URL, 'AI', 's-ai', 'chat assistant');
     page(DOCS_URL, 'Docs', 's-bookopen', 'help guide how to'); page(CONTACT_URL, 'Contact', 's-mail', 'support message report status checks');
     page('district:extensions', 'Extensions', 's-puzzle', 'addons plugins sapphire'); page('district:soundboard', 'Soundboard', 'i-audio-lines', 'sounds effects');
     page(ABOUT, 'About', 's-info', 'version');
     [['customize', 'Customize', 's-palette', 'look theme color font start page layout performance'], ['skins', 'Skins', 'i-layout-panel-left', 'layout look'],
       ['toolbar', 'Toolbar', 'i-panel-top', 'buttons'], ['privacy', 'Privacy', 's-shield', 'incognito disguise cloak panic ad blocker identity proxy engine'],
-      ['ai', 'AI', 's-ai', 'models servers'], ['music', 'Music', 's-music', 'source yt-dlp'], ['youtube', 'YouTube', 's-youtube', 'player region'], ['twitch', 'Twitch', 's-twitch', 'live streams language history'],
+      ['ai', 'AI', 's-ai', 'models servers'], ['music', 'Music', 's-music', 'source yt-dlp'], ['youtube', 'YouTube', 's-youtube', 'player region'],
       ['experiments', 'Experiments', 's-flask', 'light mode'], ['history', 'History', 's-history', 'recent pages'],
       ['credits', 'Credits', 's-heart', 'thanks projects'], ['advanced', 'Advanced', 's-tool', 'backup export import reset']
     ].forEach(([id, n, ic, kw]) => a.push(item('Setting', 'Settings: ' + n, 'Open the ' + n + ' settings', ic, () => openSettings(id), kw)));

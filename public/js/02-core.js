@@ -225,7 +225,7 @@ function render() {
   });
   const vis = split || [cur], seen = new Map();
   vis.forEach((t, i) => { const pn = paneOf(t); if (pn) seen.set(pn, split ? (i ? 'r' : 'l') : ''); });
-  [el.start, el.settingsPage, el.aboutPage, el.aiPage, el.musicPage, el.youtubePage, el.twitchPage, el.docsPage, el.contactPage, ...Object.values(soonPane), ...Object.values(appPane), ...tabs.map(t => t.frame).filter(Boolean), ...tabs.map(t => t.errNode).filter(Boolean)].forEach(pn => {
+  [el.start, el.settingsPage, el.aboutPage, el.aiPage, el.musicPage, el.youtubePage, el.docsPage, el.contactPage, ...Object.values(soonPane), ...Object.values(appPane), ...tabs.map(t => t.frame).filter(Boolean), ...tabs.map(t => t.errNode).filter(Boolean)].forEach(pn => {
     const sd = seen.get(pn); pn.classList.toggle('show', sd !== undefined);
     if (sd) pn.dataset.side = sd; else delete pn.dataset.side;
   });
@@ -238,9 +238,7 @@ function render() {
   aiWas = visUrl(AI_URL);
   if (visUrl(MUSIC_URL)) musicShow();
   if (visUrl(YOUTUBE_URL)) youtubeShow();
-  if (visUrl(TWITCH_URL)) twitchShow();
   if (!tabs.some(t => t.entries[t.i].url === YOUTUBE_URL)) ytStop();
-  if (!tabs.some(t => t.entries[t.i].url === TWITCH_URL)) twStop();
   Object.keys(APP).forEach(pg => { if (visUrl('district:' + pg)) appShow(pg); });
   if (visUrl(ABOUT)) aboutShow();
   if (visUrl(CONTACT_URL) && APP_PAGES.contact) APP_PAGES.contact.show();

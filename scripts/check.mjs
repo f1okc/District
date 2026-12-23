@@ -23,12 +23,6 @@ console.log(`  ${fs.existsSync(path.join(root, '.env')) ? 'OK  ' : 'INFO'}   ${f
   const yl = fs.existsSync(path.join(root, 'node_modules', 'youtubei.js'));
   console.log(`  ${yl ? 'OK  ' : 'INFO'}   ${yl ? 'youtubei.js found (YouTube Music search, albums and artists are on)' : 'youtubei.js is missing, so the yt-dlp source falls back to Apple Music for search, albums and artists. Run:  npm install'}`);
 }
-{
-  const env = fs.existsSync(path.join(root, '.env')) ? fs.readFileSync(path.join(root, '.env'), 'utf8') : '';
-  const has = (n) => Boolean((process.env[n] || '').trim()) || new RegExp(`^[ \\t]*${n}[ \\t]*=[ \\t]*\\S`, 'm').test(env);
-  const ok = has('TWITCH_CLIENT_ID') && has('TWITCH_CLIENT_SECRET');
-  console.log(`  ${ok ? 'OK  ' : 'INFO'}   ${ok ? 'A Twitch key is set (the Twitch page can list and search)' : 'No Twitch key yet, so Twitch browsing and search are off. To turn them on:  npm run twitch:setup'}`);
-}
 say(fs.existsSync(path.join(root, 'node_modules', 'dynamo-proxy', 'package.json')), 'The Dynamo proxy engine is installed', 'Run:  npm install');
 say(fs.existsSync(path.join(root, 'server', 'adblock-hosts.txt.gz')), 'The ad blocker list is here', 'Run:  npm run adblock:update   (or:  git checkout server/adblock-hosts.txt.gz)');
 say(fs.existsSync(path.join(root, 'public', 'vendor', 'sapphire.js')), 'The browser-extension engine is built', 'Run:  npm install   (or: node scripts/build-sapphire.mjs)');

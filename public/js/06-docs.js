@@ -86,7 +86,6 @@ function DOCS() {
           ['start', 'i-rocket', 'Getting started', 'What District is and where your data lives.'],
           ['music', 's-music', 'Music', 'Browse artists, keep a queue and pick a playback source.'],
           ['youtube', 's-youtube', 'YouTube', 'Trending, categories, search and a watch page.'],
-          ['twitch', 's-twitch', 'Twitch', 'Live streams, categories, search and a player.'],
           ['ai', 's-ai', 'AI', 'A chat assistant with modes, files, pictures and voice input.'],
           ['soundboard', 'i-audio-lines', 'Soundboard', 'A board of pads that play on a tap, with your own clips too.'],
           ['extensions', 's-puzzle', 'Extensions', 'Chrome extensions, built-in extras and scripts for the sites you open.'],
@@ -111,7 +110,6 @@ function DOCS() {
         docTable(['App', 'Address', 'What it does'], [
           ['[[music|Music]]', docAddr('district://music'), 'A streaming-style app for songs and artists.'],
           ['[[youtube|YouTube]]', docAddr('district://youtube'), 'Trending, categories, search, watch history and saved videos.'],
-          ['[[twitch|Twitch]]', docAddr('district://twitch'), 'Live streams, categories, search, past broadcasts and a list of channels you follow.'],
           ['[[ai|AI]]', docAddr('district://ai'), 'A chat assistant with several modes.'],
           ['[[soundboard|Soundboard]]', docAddr('district://soundboard'), 'A board of pads that play a sound when you tap them.'],
           ['[[extensions|Extensions]]', docAddr('district://extensions'), 'Chrome extensions, built-in extras and scripts for the sites you open.'],
@@ -198,7 +196,7 @@ function DOCS() {
         docH2('What it finds'),
         docTable(['Label', 'What it is'], [
           ['**Tab**', 'One of your open tabs. Choose it to switch to it. With nothing typed, the open tabs are listed first.'],
-          ['**Page**', 'Music, YouTube, Twitch, AI, Docs, Contact, Extensions, Soundboard and About.'],
+          ['**Page**', 'Music, YouTube, AI, Docs, Contact, Extensions, Soundboard and About.'],
           ['**Setting**', 'Each section of Settings, so `privacy` or `skins` takes you straight there.'],
           ['**Action**', 'New tab, close or reopen a tab, split view, full screen, the ad blocker, performance mode, quick exit and running the checks.'],
           ['**Skin**', 'Change the browser layout without opening Settings.'],
@@ -217,7 +215,7 @@ function DOCS() {
           'Click **Edit** (or the pencil) to enter edit mode.',
           'Drag a shortcut to a new spot, or focus it and use `Alt` plus an arrow key to move it.'
         ]),
-        docP('Each list holds up to ' + CONFIG.maxShortcuts + ' shortcuts. **Reset Shortcuts** in Settings → Advanced puts both lists back to the defaults (Music, YouTube, Twitch, AI) without touching anything else.'),
+        docP('Each list holds up to ' + CONFIG.maxShortcuts + ' shortcuts. **Reset Shortcuts** in Settings → Advanced puts both lists back to the defaults (Music, YouTube, AI) without touching anything else.'),
         docH2('Quick links'),
         docP('Under the home page’s search bar sits the quick links row: Extensions, Soundboard, Settings, Contact and Docs. It can be hidden with the **Quick Links Bar** toggle in Settings → Customize.'),
       ] },
@@ -261,20 +259,6 @@ function DOCS() {
         docH2('Watching'),
         docP('Videos are streamed by Piped through the proxy by default. You can switch a video to **YouTube (direct)**, YouTube’s own player, on the watch page or in Settings → YouTube. That player loads straight from YouTube and is not proxied.'),
         docP('The watch page also shows up-next suggestions, comments, and a description with clickable timestamps.')
-      ] },
-    { id: 'twitch', g: 'Apps', t: 'Twitch', icon: 's-twitch',
-      lede: 'Live streams, categories, search, past broadcasts and the channels you follow.',
-      body: () => [
-        docH2('Browsing'),
-        docP('The home tab shows the most watched stream, what is popular and the top categories. You can show streams in one language only, search for channels and categories, or paste a Twitch link into the search bar.'),
-        docH2('Watching'),
-        docP('The video plays in Twitch’s own player, which loads straight from Twitch and is not proxied. Under it are play, mute, volume, quality, theater and full screen buttons. A channel’s past broadcasts are listed below the stream.'),
-        docP('If the player is blocked on your network, **Open on Twitch** loads Twitch’s own website through the proxy. That does not work for every site every time.'),
-        docCall('note', 'Twitch only allows its player when District is opened at `http://localhost:3000`, or on an `https` website.'),
-        docH2('Following and history'),
-        docP('**Follow** keeps a channel on the Following tab and shows it in the side list while it is live. Following and watch history are saved in this browser only. District never signs in to your Twitch account.'),
-        docH2('The Twitch key'),
-        docP('Lists and search come from Twitch’s official API, which needs a free key. Whoever runs District adds it once: stop District, run `npm run twitch:setup`, then start it again. The Guide has every step. The key stays on the server. Without it you can still watch a channel by typing its name.')
       ] },
     { id: 'ai', g: 'Apps', t: 'AI', icon: 's-ai',
       lede: 'A chat assistant with several modes, file attachments and voice input.',
@@ -334,7 +318,6 @@ function DOCS() {
           ['**AI**', 'Whether chats are saved, the on-device models that download once and then work offline, models you add from Hugging Face, and your own AI sources.'],
           ['**Music**', 'The default playback source, **Check Music Sources**, and clearing your recently played songs, liked songs and playlists.'],
           ['**YouTube**', 'The default player, the trending region, autoplay and watch history.'],
-          ['**Twitch**', 'The stream language, watch history and the channels you follow.'],
           ['**Experiments**', 'Two things still being tried out, both off by default: Light or Dark Mode and Dynamic Music Colors.'],
           ['**History**', 'Recent pages, stored on this device only and capped at 200 entries.'],
           ['**Credits**', 'Who and what District is built from.'],
@@ -566,7 +549,6 @@ function DOCS() {
           [docAddr('district://ai'), 'AI chat'],
           [docAddr('district://music'), 'Music'],
           [docAddr('district://youtube'), 'YouTube'],
-          [docAddr('district://twitch'), 'Twitch'],
           [docAddr('district://docs'), 'These docs'],
           [docAddr('district://contact'), 'Contact'],
           [docAddr('district://soundboard'), 'Soundboard'],
@@ -578,7 +560,6 @@ function DOCS() {
       body: () => [
         docH2('Common problems'),
         docFaq([
-          ['Twitch shows a setup message, or a stream won’t play', 'Browsing and search need a free key: whoever runs District stops it, runs `npm run twitch:setup` and starts it again. For the player, open District at `http://localhost:3000` or on an `https` address. If your network blocks the player, press **Open on Twitch**. See [[twitch|Twitch]].'],
           ['A video or song won’t play', 'Switch the source (Piped or YouTube (direct) for video; yt-dlp, SoundCloud, Piped or YT Music (direct) for audio) from the watch page or the Music page. If everything fails, check that the District server is running.'],
           ['Music says yt-dlp isn’t installed, or songs stopped playing from it', 'yt-dlp needs installing or updating on the server. Whoever runs District can stop it, run `npm run music:install` in the District folder, then start it with `npm start`. See [[music|Music]].'],
           ['Music or AI says a service is “paused” or “being given a rest”', 'That service (YouTube, SoundCloud, an AI provider) failed several times in a row, so District stopped asking it for a minute (five if it can’t be reached at all). Asking more would only make it worse. When the pause ends, District sends one test request and carries on if it works. **Server checks → Outside services** shows what is paused and for how long.'],

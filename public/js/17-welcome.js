@@ -92,8 +92,8 @@ function openWelcome(fromStart) {
       const g = mk('div', 'wl-tours');
       g.append(
         tour('i-search', 'The address bar', 'Type a search or a web address. Press / from anywhere to jump to it, or Ctrl+K to open the command palette and find any tab, page or setting. The button on its left picks the search engine, and the microphone on its right lets you search by voice.'),
-        tour('i-layout-grid', 'Tabs and the side bar', 'Open up to 20 tabs. The side bar on the left opens Home, Music, YouTube, Twitch and AI.'),
-        tour('i-music', 'Music, YouTube and Twitch', 'Listen to music, watch videos and catch live streams, all inside District.'),
+        tour('i-layout-grid', 'Tabs and the side bar', 'Open up to 20 tabs. The side bar on the left opens Home, Music, YouTube and AI.'),
+        tour('i-music', 'Music and YouTube', 'Listen to anything and watch videos, all inside District.'),
         tour('i-puzzle', 'Extensions', 'The puzzle button next to the menu opens your extensions. Add real Chrome extensions from the Extensions page.'),
         tour('i-keyboard', 'Shortcuts', 'Alt+T opens a tab, Alt+W closes one, and Alt+Shift+T brings it back. The Docs page lists them all.'),
         tour('i-music', 'Soundboard', 'Tap a pad to play a sound, or add clips of your own. It is under the search bar on the home page.')

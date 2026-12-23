@@ -6,7 +6,7 @@
     2. Serves the Scramjet, Ultraviolet and bare-mux files straight from node_modules.
     3. Runs the Wisp tunnel at /wisp/. Scramjet and Ultraviolet send all page traffic through it.
        Dynamo, the third engine, brings its own relay under /dynamo/ (see below).
-    4. Answers /api/* (status, AI chat, music through yt-dlp, Twitch lists).
+    4. Answers /api/* (status, AI chat, music through yt-dlp).
 
   License: AGPL-3.0-only (Scramjet and its transports are AGPL, so this site is too).
 */
@@ -112,8 +112,6 @@ const breakers = createBreakers();   // one shared memory of which outside servi
 const music = registerMusic(app, { env, root: ROOT, breakers });
 const { registerAI } = await import('./server/ai.js');   // the hosted AI: the Workers' addresses stay in .env, the browser only talks to this server
 const ai = registerAI(app, { env, breakers, guard });
-const { registerTwitch } = await import('./server/twitch.js');   // the Twitch page's lists; the key stays in .env
-const twitch = registerTwitch(app, { env, guard, breakers });
 const { registerUsers } = await import('./server/users.js');   // the user count on the home page, kept by the front door
 registerUsers(app, { env, guard });
 app.get('/api/status', async () => ({
@@ -125,7 +123,6 @@ app.get('/api/status', async () => ({
     dynamo: !!dynamoServer
   },
   ai: ai.status(),
-  twitch: { configured: twitch.configured },
   adblock: { available: adblock.enabled, listed: adblock.view('').listed },
   tunnel: guard.view(),
   paused: breakers.view(),
@@ -163,7 +160,6 @@ try {
   process.exit(1);
 }
 console.log(`\n  District is running.\n  Open this in your browser:  http://localhost:${PORT}\n`);
-if (!twitch.configured) console.log('  Twitch: no key yet, so browsing and search are off. To turn them on, stop this (Ctrl+C), then run:  npm run twitch:setup\n');
 music.status().then((m) => {
   console.log(m.ytdlp ? `  Music: yt-dlp ${m.version} is ready. (Songs not playing? Settings > Music > Check Music Sources says why.)\n` : '  Music: yt-dlp is not installed yet, so the YouTube Music source is off.\n         To turn it on, stop this (Ctrl+C), then run:  npm run music:install\n');
 }).catch(() => {});

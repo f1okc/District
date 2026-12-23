@@ -961,54 +961,6 @@ input[type=range].mu-r::-moz-range-thumb{width:12px;height:12px;border:0;border-
 .yt-card.sd .yt-x{top:auto;bottom:6px;right:6px;width:30px;height:30px}
 @container yt (max-width:1000px){.yt-wgrid{grid-template-columns:minmax(0,1fr)}.yt-wside{position:static}.yt-feat{grid-template-columns:1fr}.yt-ftx{padding:4px 8px 8px}}
 @container yt (max-width:760px){.yt-shell{flex-direction:column}.yt-side{flex-direction:row;align-items:center;width:auto;padding:8px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:var(--bw,1px) solid var(--line)}.yt-brand{padding:0 12px 0 8px;font-size:1.1rem}.yt-lab{display:none}.yt-nav{flex-direction:row}.yt-nav button{width:auto;height:38px;white-space:nowrap}.yt-nav em{display:none}.yt-top{padding:12px 14px 4px}.yt-body,.yt-wscroll{padding-left:14px;padding-right:14px}.yt-wbar .mu-eng{margin-left:0}}
-/* twitch: the same shell and cards as YouTube (.yt-*), plus live badges, category art and its own control bar */
-#twitch-page{container:yt / inline-size;overflow:hidden;padding:0}
-#twitch-page.show{display:flex;flex-direction:column}
-.yt-top #tw-back{display:none}.yt-top.w #tw-back{display:grid}
-.tw-badge{position:absolute;left:8px;top:8px;z-index:1;padding:2px 8px;border-radius:calc(6px*var(--rk,1));background:#d92d3a;color:#fff;font-size:.66rem;font-weight:800;letter-spacing:.07em}
-.tw-vod{margin-bottom:12px}
-.tw-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
-.tw-cats.r1{grid-template-rows:auto;grid-auto-rows:0;overflow:hidden;row-gap:0}
-.tw-cat{display:flex;flex-direction:column;gap:8px;min-width:0;padding:8px 8px 10px;border:0;border-radius:calc(18px*var(--rk,1));background:var(--on);color:var(--text);text-align:left;transition:background-color .2s}
-.tw-cats.r1 .tw-cat{overflow:hidden}
-.tw-cat:hover{background:var(--hover)}
-.tw-art{display:block;aspect-ratio:3/4;border-radius:calc(12px*var(--rk,1));overflow:hidden;background:var(--bg)}
-.tw-art img,.tw-hart img{display:block;width:100%;height:100%;object-fit:cover}
-.tw-cat b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px;font-size:.86rem}
-.tw-chans{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.tw-chan{display:flex;align-items:center;gap:12px;min-width:0;padding:12px 14px;border:0;border-radius:calc(18px*var(--rk,1));background:var(--on);color:var(--text);text-align:left;transition:background-color .2s}
-.tw-chan:hover{background:var(--hover)}
-.tw-chan .yt-av,.tw-liverow .yt-av{position:relative;left:auto;bottom:auto;flex:none;border:0}
-.tw-chan>span:last-child{display:flex;flex-direction:column;min-width:0}
-.tw-chan b,.tw-chan small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tw-chan small{color:var(--muted);font-size:.82rem}.tw-chan small.on{color:#e5484d;font-weight:700}
-.tw-hl{display:flex;align-items:center;gap:14px;min-width:0}
-.tw-hart{display:block;width:48px;height:64px;flex:none;border-radius:calc(8px*var(--rk,1));overflow:hidden;background:var(--on)}
-.tw-hint{color:var(--muted)}
-.tw-sel{height:36px;max-width:190px;padding:0 10px;border:var(--bw,1px) solid var(--line-2);border-radius:calc(10px*var(--rk,1));background:var(--bg);color:var(--text);font:inherit;font-size:.85rem}
-.tw-live{margin-top:4px}
-.tw-liverow{display:flex;align-items:center;gap:10px;width:100%;height:42px;padding:0 10px;border:0;border-radius:calc(12px*var(--rk,1));background:none;color:var(--text);text-align:left}
-.tw-liverow:hover{background:var(--hover)}
-.tw-liverow .yt-av{width:28px;height:28px;font-size:.75rem}
-.tw-liverow span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.86rem;font-weight:600}
-.tw-liverow em{color:var(--muted);font-size:.74rem;font-style:normal}
-.tw-setup{max-width:580px;margin:28px auto;padding:30px 28px;border-radius:calc(24px*var(--rk,1));background:var(--on);text-align:center}
-.tw-setup h2{margin:0 0 10px;font-size:1.3rem}.tw-setup p{margin:10px 0;color:var(--muted);line-height:1.6}
-.tw-cmd{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px 0}
-.tw-cmd code{padding:9px 14px;border-radius:calc(10px*var(--rk,1));background:var(--bg);font-size:.95rem}
-.tw-pwrap{min-height:300px}
-#tw-player{position:absolute;inset:0}
-.tw-bar .tw-ib{justify-content:center;width:44px;padding:0}
-.tw-bar input[type=range]{width:96px;accent-color:var(--text)}
-.tw-bar .tw-sel{max-width:170px}
-.tw-bar .tw-end{margin-left:auto}
-.tw-title{margin:0 0 14px;font-size:clamp(1.15rem,2.4cqw,1.5rem);line-height:1.3;letter-spacing:-.015em;overflow-wrap:anywhere}
-.tw-game{margin-top:14px;padding:5px 12px;border:var(--bw,1px) solid var(--line-2);border-radius:var(--pill,999px);background:none;color:var(--text);font-size:.82rem;font-weight:700}
-.tw-game:hover{background:var(--hover)}
-.tw-about{margin:14px 0 0;color:var(--muted);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
-.yt-card.sd .tw-badge{left:5px;top:5px;font-size:.58rem;padding:1px 6px}
-.yt-card.sd .yt-du{font-size:.66rem;right:5px;bottom:5px;padding:1px 6px}
-@container yt (max-width:760px){.tw-live{display:none!important}.tw-bar .tw-end{margin-left:0}}
 /* music, visual upgrade */
 #music-page{background:radial-gradient(900px 500px at 70% -10%,color-mix(in srgb,var(--mu-tint,transparent) 14%,transparent),transparent 70%),var(--bg);transition:background .8s ease}
 .mu-side,.mu-panel{background:color-mix(in srgb,var(--surface) 94%,var(--mu-tint,var(--acc)) 6%)}

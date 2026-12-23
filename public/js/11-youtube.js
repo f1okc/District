@@ -253,7 +253,7 @@ async function ytSetVia(via, fresh) {
     await ytApi(); if (yv.cur !== v) return;
     if (!yv.player) {
       el.ytFrame.replaceChildren(Object.assign(mk('div'), { id: 'yt-player' }));
-      yv.player = new YT.Player('yt-player', { videoId: v.id, host: 'https://www.youtube-nocookie.com', width: '100%', height: '100%', playerVars: { autoplay: 1, rel: 0, playsinline: 1, modestbranding: 1 }, events: { onReady: () => { yv.ready = true; clearTimeout(yv.pt); }, onStateChange: e => { if (e.data === 1) { if (mp.playing) engPause(); twPause(); } if (e.data === 0 && yv.auto && yv.rel && yv.rel[0]) ytOpen(yv.rel[0]); }, onError: () => ytFallback() } });
+      yv.player = new YT.Player('yt-player', { videoId: v.id, host: 'https://www.youtube-nocookie.com', width: '100%', height: '100%', playerVars: { autoplay: 1, rel: 0, playsinline: 1, modestbranding: 1 }, events: { onReady: () => { yv.ready = true; clearTimeout(yv.pt); }, onStateChange: e => { if (e.data === 1 && mp.playing) engPause(); if (e.data === 0 && yv.auto && yv.rel && yv.rel[0]) ytOpen(yv.rel[0]); }, onError: () => ytFallback() } });
       yv.pt = setTimeout(() => { if (!yv.ready && yv.cur === v) ytEmbedPlain(v.id); }, 7000);
     } else if (yv.ready) { yv.player.loadVideoById(v.id); if (mp.playing) engPause(); }
   } catch { ytEmbedPlain(v.id); }
@@ -319,8 +319,8 @@ function aboutShow() {
   if (abObs) return;
   abObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); abObs.unobserve(e.target); } }), { root: el.abMain, threshold: .1 });
   $$('#about-page .rev').forEach((n, i) => { n.style.setProperty('--d', (i % 3) * 70 + 'ms'); abObs.observe(n); });
-  el.abAi.addEventListener('click', () => openInternal(AI_URL)); el.abMusic.addEventListener('click', () => openInternal(MUSIC_URL)); el.abYoutube.addEventListener('click', () => openInternal(YOUTUBE_URL)); el.abTwitch.addEventListener('click', () => openInternal(TWITCH_URL));
-  $$('#about-page .ab-tile[data-go]').forEach(b => b.addEventListener('click', () => { const g = b.dataset.go; if (g === 'ai') openInternal(AI_URL); else if (g === 'music') openInternal(MUSIC_URL); else if (g === 'youtube') openInternal(YOUTUBE_URL); else if (g === 'twitch') openInternal(TWITCH_URL); else openSettings(); }));
+  el.abAi.addEventListener('click', () => openInternal(AI_URL)); el.abMusic.addEventListener('click', () => openInternal(MUSIC_URL)); el.abYoutube.addEventListener('click', () => openInternal(YOUTUBE_URL));
+  $$('#about-page .ab-tile[data-go]').forEach(b => b.addEventListener('click', () => { const g = b.dataset.go; if (g === 'ai') openInternal(AI_URL); else if (g === 'music') openInternal(MUSIC_URL); else if (g === 'youtube') openInternal(YOUTUBE_URL); else openSettings(); }));
   el.abCredits.addEventListener('click', () => { openSettings('credits'); });
 }
 

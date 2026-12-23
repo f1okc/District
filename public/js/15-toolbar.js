@@ -22,7 +22,7 @@ const TB_BUILT = [
 ];
 const tbPage = (u, label) => () => openInternal(u);
 /* Extra buttons that start switched off */
-const TB_PAGES = [['district:music', 'Music', 's-music'], ['district:youtube', 'YouTube', 's-youtube'], ['district:twitch', 'Twitch', 's-twitch'], ['district:ai', 'AI', 's-ai'], ['district:extensions', 'Extensions', 'i-puzzle'], ['district:docs', 'Docs', 'i-book-open'], ['district:contact', 'Contact', 'i-mail'], ['district:settings', 'Settings', 's-gear'], ['district:about', 'About', 's-info']];
+const TB_PAGES = [['district:music', 'Music', 's-music'], ['district:youtube', 'YouTube', 's-youtube'], ['district:ai', 'AI', 's-ai'], ['district:extensions', 'Extensions', 'i-puzzle'], ['district:docs', 'Docs', 'i-book-open'], ['district:contact', 'Contact', 'i-mail'], ['district:settings', 'Settings', 's-gear'], ['district:about', 'About', 's-info']];
 const TB_EXTRA = [
   { id: 'newtab', name: 'New tab', desc: 'Open a fresh tab.', icon: 'i-plus', run: () => prefs.tabsBar ? newTab() : goHome() },
   { id: 'dup', name: 'Duplicate tab', desc: 'Open a copy of this tab.', icon: 'i-copy', run: () => dupTab() },
