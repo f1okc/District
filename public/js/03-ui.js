@@ -204,18 +204,19 @@ if (store.get('district.sc.ver', 0) < 3) {
   store.set('district.sc.ver', 3); store.set('district.sc.side', sc.side); store.set('district.sc.tiles', sc.tiles);
 }
 if (store.get('district.sc.ver', 0) < 4) {
+  /* the Chat shortcut was only a placeholder search; take it out of saved lists */
+  ['side', 'tiles'].forEach(k => { sc[k] = sc[k].filter(x => !(x.name === 'Chat' && /^https:\/\/www\.google\.com\/search\?q=Chat$/.test(x.url))); });
+  store.set('district.sc.ver', 4); store.set('district.sc.side', sc.side); store.set('district.sc.tiles', sc.tiles);
+}
+if (store.get('district.sc.ver', 0) < 5) {
+  /* saved lists get the Twitch shortcut once, after YouTube */
   const twitch = DEFAULT_SC().find(d => d.url === 'district:twitch');
   ['side', 'tiles'].forEach(k => {
     if (!sc[k].length || sc[k].some(x => x.url === twitch.url) || sc[k].length >= CONFIG.maxShortcuts) return;
     const after = sc[k].findIndex(x => x.url === 'district:youtube');
     sc[k].splice(after < 0 ? sc[k].length : after + 1, 0, { ...twitch });
   });
-  store.set('district.sc.ver', 4); store.set('district.sc.side', sc.side); store.set('district.sc.tiles', sc.tiles);
-}
-if (store.get('district.sc.ver', 0) < 4) {
-  /* the Chat shortcut was only a placeholder search; take it out of saved lists */
-  ['side', 'tiles'].forEach(k => { sc[k] = sc[k].filter(x => !(x.name === 'Chat' && /^https:\/\/www\.google\.com\/search\?q=Chat$/.test(x.url))); });
-  store.set('district.sc.ver', 4); store.set('district.sc.side', sc.side); store.set('district.sc.tiles', sc.tiles);
+  store.set('district.sc.ver', 5); store.set('district.sc.side', sc.side); store.set('district.sc.tiles', sc.tiles);
 }
 function saveSc() { store.set('district.sc.side', sc.side); store.set('district.sc.tiles', sc.tiles); }
 const editing = { side: false, tiles: false };
