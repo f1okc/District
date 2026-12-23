@@ -28,6 +28,7 @@ const Palette = (() => {
     const page = (url, title, icon, kw) => a.push(item('Page', title, 'Open ' + title, icon, () => openInternal(url), kw));
     page(MUSIC_URL, 'Music', 's-music', 'songs player');
     page('district:youtube', 'YouTube', 's-youtube', 'videos watch'); page(AI_URL, 'AI', 's-ai', 'chat assistant');
+    page('district:apps', 'Apps', 'i-layout-grid', 'discord snapchat sites social games');
     page(DOCS_URL, 'Docs', 's-bookopen', 'help guide how to'); page(CONTACT_URL, 'Contact', 's-mail', 'support message report status checks');
     page('district:extensions', 'Extensions', 's-puzzle', 'addons plugins sapphire'); page('district:soundboard', 'Soundboard', 'i-audio-lines', 'sounds effects');
     page(ABOUT, 'About', 's-info', 'version');

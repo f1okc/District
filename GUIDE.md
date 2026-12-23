@@ -83,6 +83,7 @@ Try these in order. Each one tests a different part.
 | Search for something in the address bar | Results open in the same tab. The small icon on the left switches search engine. |
 | Open **Music**, search for a song and click it | It plays. Drag the progress bar to skip. |
 | In **Extensions → Discover**, search `dark reader` and press **Add** | Its icon appears on the toolbar. It works on pages opened in a **new tab**. |
+| Open **Apps** and pick one | It opens inside the Apps page, not in a new tab. Not every site works through a proxy. |
 | Open **Soundboard** and tap a pad | The sound plays. The first tap on each sound loads it, so give it a second. |
 | Press **Ctrl + K** and type `music` | A box opens with Music first. Enter opens it. |
 | Open **Contact → Status and team** | Green ticks. Red means something District needs isn't working. Yellow means an optional extra is off (hosted AI shows yellow until it is set up). |
@@ -241,6 +242,7 @@ cd ~/District && npm run check
 | "This needs the District server" | The page was opened without the server. Run `npm start` and use `http://localhost:3000`. |
 | A site loads blank or broken | Try another **Proxy Engine** in Settings → Privacy. Some sites block proxies, and some only work in one engine. |
 | A site stays on a loading screen | The ad blocker may be blocking an ad the site waits for. In **Settings → Privacy → Ad blocker**, press **Let through** next to that ad server, or switch the blocker off. |
+| An app on the **Apps** page stays blank or won't sign in | Pick another engine in the menu at the top of the app. Some sites block proxies or sign-ins, and District can't change that. |
 | An extension does nothing | Extensions only run on pages opened with **Scramjet**, and only in tabs opened after you added them. |
 | "The extension engine is not installed" | Run `npm install` again. |
 | Voice or video calls fail on a site | In **Settings → Privacy → Proxy Engine**, pick another engine. Calls don't work on Dynamo. Also turn off **Hide My Network Address (WebRTC)** if it is on. |

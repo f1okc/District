@@ -2,8 +2,8 @@
 const INTERNAL = 'district:settings', ABOUT = 'district:about', AI_URL = 'district:ai', MUSIC_URL = 'district:music', YOUTUBE_URL = 'district:youtube', SAFE_URL = 'https://classroom.google.com/';
 /* pages that aren't open yet */
 const SOON = {};   // page name -> [title, icon, text]: a placeholder page for something that is not open yet
-/* pages District builds itself in JavaScript (see 13-extensions-page.js and 19-soundboard.js) */
-const APP = { extensions: ['Extensions', 'i-puzzle'], soundboard: ['Soundboard', 'i-audio-lines'] };
+/* pages District builds itself in JavaScript (see 13-extensions-page.js, 19-soundboard.js and 20-apps.js) */
+const APP = { extensions: ['Extensions', 'i-puzzle'], soundboard: ['Soundboard', 'i-audio-lines'], apps: ['Apps', 'i-layout-grid'] };
 const APP_PAGES = {};
 const QUICK_META = { extensions: 'Extensions', soundboard: 'Soundboard', settings: 'Settings', contact: 'Contact', docs: 'Docs' };
 const DOCS_URL = 'district:docs', CONTACT_URL = 'district:contact';
@@ -481,7 +481,8 @@ const CREDITS = [
     ['Wisp, libcurl.js and bare-mux', 'The tunnel that carries proxied traffic from the District server to the sites (wisp-js, libcurl-transport and bare-mux, from Mercury Workshop).', ['LGPL-3.0', 'AGPL-3.0', 'MIT'], 'b-github'],
     ['Sapphire', 'Runs Chrome extensions inside proxied pages, by x8rr. Installed from npm. It has no license file yet.', ['No license'], 'b-github'],
     ['Cherri', 'Another proxy site (cherriunblocked/svg and x8rr/cherri-v3). It inspired the tunnel lock, the coded error messages, browser identity, the website test, the command palette, and performance mode. None of its code is used.', ['Ideas only'], 'b-github'],
-    ['Fastify', 'The small web server that runs District.', ['MIT'], 'b-github']
+    ['Fastify', 'The small web server that runs District.', ['MIT'], 'b-github'],
+    ['Simple Icons', 'The logos on the Apps page. Each logo is a trademark of its owner, and District is not connected with any of them.', ['CC0'], 'b-github']
   ] },
   { t: 'Sounds and extensions', i: 'i-audio-lines', c: [
     ['Soundboard sounds', 'The built-in clips come from digitalcolony/soundboard-pwa on GitHub. District lists a small hand-picked set of them.', ['MIT'], 'b-github'],

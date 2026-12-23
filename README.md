@@ -2,7 +2,7 @@
 
 **Version 1.1.0**
 
-District is a start page that works like a small browser inside your browser. It has tabs, an address bar, search, bookmarks and settings, plus built-in apps for music, YouTube, AI, sounds and extensions. A small Node.js server lets it open other websites inside itself, through a choice of three proxy engines.
+District is a start page that works like a small browser inside your browser. It has tabs, an address bar, search, bookmarks and settings, plus built-in pages for music, YouTube, AI, popular sites, sounds and extensions. A small Node.js server lets it open other websites inside itself, through a choice of three proxy engines.
 
 Everything runs from one `npm start`. There are no accounts: tabs, bookmarks, history and settings stay in each person's own browser.
 
@@ -43,6 +43,7 @@ git pull && npm install && npm run music:install -- --soft && npm start
 - **Music:** songs, albums and artists from YouTube Music, with lyrics and playlists. Audio comes from YouTube Music or SoundCloud through yt-dlp, with backups if that fails.
 - **YouTube:** trending, search, watch history and saved videos.
 - **AI:** chat with hosted models (Groq, Cloudflare, NVIDIA) or small models on your own device, add any OpenAI-style service of your own, send pictures and use voice input. A bar at the top of the page shows how much the hosted models have been used today by everyone, and when that count resets.
+- **Apps:** Discord, Snapchat, Instagram, TikTok, Reddit and about 40 more popular sites, each opened inside the page through the proxy. Some sites don't work through a proxy.
 - **Soundboard:** hand-picked sounds, favorites and your own clips.
 - **Docs and Contact:** a full help site at `district://docs` and a contact form that opens your email app.
 
@@ -121,4 +122,5 @@ Notices for third-party material are in [THIRD-PARTY.md](THIRD-PARTY.md), and th
 | [StevenBlack/hosts](https://github.com/StevenBlack/hosts) (ad list) | MIT |
 | [Fastify](https://fastify.dev), [esbuild](https://esbuild.github.io) | MIT |
 | [Lucide icons](https://lucide.dev) | ISC |
+| [Simple Icons](https://simpleicons.org) (logos on the Apps page; trademarks of their owners) | CC0 |
 | [Sapphire](https://github.com/x8rr/sapphire) | none given |

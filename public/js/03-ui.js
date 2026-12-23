@@ -208,7 +208,13 @@ if (store.get('district.sc.ver', 0) < 4) {
   ['side', 'tiles'].forEach(k => { sc[k] = sc[k].filter(x => !(x.name === 'Chat' && /^https:\/\/www\.google\.com\/search\?q=Chat$/.test(x.url))); });
   store.set('district.sc.ver', 4); store.set('district.sc.side', sc.side); store.set('district.sc.tiles', sc.tiles);
 }
-/* district.sc.ver 5 has been used: the next one-time change to saved shortcuts needs 6 */
+/* (version 5 has been used too) */
+if (store.get('district.sc.ver', 0) < 6) {
+  /* saved lists get the Apps page, last */
+  const apps = DEFAULT_SC().find(d => d.url === 'district:apps');
+  ['side', 'tiles'].forEach(k => { if (!sc[k].some(x => x.url === apps.url) && sc[k].length < CONFIG.maxShortcuts) sc[k].push({ ...apps }); });
+  store.set('district.sc.ver', 6); store.set('district.sc.side', sc.side); store.set('district.sc.tiles', sc.tiles);
+}
 function saveSc() { store.set('district.sc.side', sc.side); store.set('district.sc.tiles', sc.tiles); }
 const editing = { side: false, tiles: false };
 function scItem(s, kind, anim) {

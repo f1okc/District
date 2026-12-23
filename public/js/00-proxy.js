@@ -47,9 +47,20 @@ const DP = (() => {
      A link with target="_blank" (search results use these) would open a new browser window, outside District's tab bar.
      tame() runs inside a proxied page and changes that:
        - a link or form that wants a new window opens in the same tab instead
-       - Ctrl/Cmd/middle-click, and window.open() from the page's own scripts, open a new District tab
+       - Ctrl/Cmd/middle-click, and window.open() from the page's own scripts, open a new District tab (in an app, window.open() stays in the app)
      The Scramjet, Ultraviolet and Dynamo pages live on District's own address, so District can reach into them. */
   let openHandler = null;   // set by District: (url) => open it in a new District tab
+  /* A frame on the Apps page keeps its pop-ups to itself: it has frame._dpOpen(url). The search goes from that frame inwards,
+     because a proxied page is told it has no frame around it (window.frameElement and window.parent don't lead back out). */
+  const holds = (w, target, depth) => {
+    if (w === target) return true;
+    for (let i = 0; depth < 4 && i < w.length; i++) { try { if (holds(w[i], target, depth + 1)) return true; } catch { /* not readable */ } }
+    return false;
+  };
+  const opener = win => {
+    for (const f of document.querySelectorAll('iframe.apx-frame')) { try { if (f._dpOpen && holds(f.contentWindow, win, 0)) return f._dpOpen; } catch { /* not readable */ } }
+    return openHandler;
+  };
   const wantsNewWindow = (el, doc) => {
     let t = (el.getAttribute('target') || '').toLowerCase();
     if (!t) { const b = doc.querySelector('base[target]'); t = b ? (b.getAttribute('target') || '').toLowerCase() : ''; }
@@ -77,7 +88,11 @@ const DP = (() => {
     doc.addEventListener('submit', ev => { const f = ev.target; if (f && f.getAttribute && wantsNewWindow(f, doc)) stayHere(f); }, true);
     try {
       win.open = function (u) {
-        try { const abs = new URL(String(u == null ? '' : u), win.location.href).href; if (openHandler && /^https?:/i.test(abs)) openHandler(abs); } catch { /* not a web address */ }
+        try {
+          /* a short address like "/popup" is relative to the site, not to the proxy address the frame has */
+          const here = win.location.href, abs = new URL(String(u == null ? '' : u), (decode && decode(here)) || here).href, open = opener(win);
+          if (open && /^https?:/i.test(abs)) open(abs);
+        } catch { /* not a web address */ }
         return null;   // the page sees "popup blocked", which every site already handles
       };
     } catch { /* read-only window */ }

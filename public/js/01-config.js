@@ -25,7 +25,8 @@ const ENGINES = {
 const DEFAULT_SC = () => [
   { name: 'Music', url: 'district:music', icon: 's-music' },
   { name: 'YouTube', url: 'district:youtube', icon: 's-youtube' },
-  { name: 'AI', url: 'district:ai', icon: 's-ai' }
+  { name: 'AI', url: 'district:ai', icon: 's-ai' },
+  { name: 'Apps', url: 'district:apps', icon: 'i-layout-grid' }
 ];
 const ICONS = [['s-ai', 'AI'], ['s-games', 'Games'], ['s-music', 'Music'], ['s-home', 'Home'], ['s-star', 'Star'], ['s-play', 'Play'], ['l-google', 'Google'], ['l-bing', 'Bing'], ['s-ext', 'Link'], ['s-globe', 'Globe'], ['s-bookopen', 'Book'], ['s-gradcap', 'School'], ['s-calc', 'Calculator'], ['s-flask', 'Science'], ['s-pencil', 'Write'], ['s-calendar', 'Calendar'], ['s-mail', 'Mail'], ['s-folder', 'Files'], ['s-message', 'Chat'], ['s-video', 'Video'], ['s-film', 'Movies'], ['s-camera', 'Camera'], ['s-headphones', 'Audio'], ['s-code', 'Code'], ['s-terminal', 'Terminal'], ['s-palette', 'Art'], ['s-rocket', 'Rocket'], ['s-bulb', 'Ideas'], ['s-shield', 'Shield'], ['s-zap', 'Fast'], ['s-trophy', 'Trophy'], ['s-heart', 'Heart'], ['s-clock', 'Clock'], ['s-cart', 'Shop'], ['s-bag', 'Bag'], ['s-wand', 'Magic'], ['s-tool', 'Tools'], ['s-puzzle', 'Puzzle'], ['s-gear', 'Gear'], ['s-account', 'Person']];
 
