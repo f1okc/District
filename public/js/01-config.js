@@ -5,7 +5,7 @@ const IN_CLOAK = window.name === 'district-cloaked' || window.self !== window.to
 /* 5. SEARCH-ENGINE CONFIGURATION
    name: product name (change it here only). Search results open through the proxy like any other site.
    The engines are controlled by their providers and can change or show consent/CAPTCHA pages. */
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 const CONFIG = { name: 'District', historyLimit: 8, maxTabs: 20, maxShortcuts: 10 };
 /* a steady colour for a name, used behind pictures that have not loaded */
 const hueOf = k => { let h = 0; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) % 360; return h; };

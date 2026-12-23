@@ -78,6 +78,7 @@ try {
   const { dynamo } = await import('dynamo-proxy');
   dynamoServer = dynamo({
     base: '/dynamo/', allowPrivate: flag(process.env.WISP_ALLOW_PRIVATE, false),
+    turn: false,   // no WebRTC relay: it would be a second way out that the guard and ad blocker never see
     filter: (url, req) => !req || (guard.sameSite(req) && !adblock.blocks(adblock.cidFor(req), url.hostname))   // ad servers get "refused" (Dynamo's own raw pipe has no request to read settings from, so it lets everything through)
   });
 } catch (e) { console.warn('  The Dynamo proxy engine is off: ' + e.message); }

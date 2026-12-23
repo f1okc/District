@@ -65,10 +65,10 @@ cd ~/District && npm start
 Stop District (**Ctrl + C**), then:
 
 ```bash
-cd ~/District && git pull && npm install && npm start
+cd ~/District && git pull && npm install && npm run music:install -- --soft && npm start
 ```
 
-Reload the District tab in Chrome afterwards.
+This also gets the newest **yt-dlp**, which Music needs. Reload the District tab in Chrome afterwards.
 
 ---
 
@@ -235,7 +235,7 @@ cd ~/District && npm run check
 | --- | --- |
 | `npm: command not found` | Redo step 2 of [Get it running](#get-it-running). |
 | `destination path 'District' already exists` | It is already downloaded. Use [Update it](#update-it) instead. |
-| npm reports **2 high severity vulnerabilities** | This comes from a library inside the older proxy engine, Ultraviolet. **Don't** run `npm audit fix --force`: it replaces Ultraviolet with a different version that District wasn't built for. |
+| npm reports **high severity vulnerabilities** | These come from libraries inside the proxy engines, and are about a specially made web page being able to slow down or jam the engine that is loading it. **Don't** run `npm audit fix --force`: it swaps Ultraviolet for a different version that District wasn't built for. |
 | `EADDRINUSE` (port already in use) | District is probably already running in another Terminal. Close that one, or use another port: `PORT=3001 npm start`, then open `http://localhost:3001`. |
 | `localhost:3000` won't open | Press **Ctrl + C**, run `HOST=0.0.0.0 npm start`, and open it again. |
 | "This needs the District server" | The page was opened without the server. Run `npm start` and use `http://localhost:3000`. |
@@ -243,5 +243,6 @@ cd ~/District && npm run check
 | A site stays on a loading screen | The ad blocker may be blocking an ad the site waits for. In **Settings → Privacy → Ad blocker**, press **Let through** next to that ad server, or switch the blocker off. |
 | An extension does nothing | Extensions only run on pages opened with **Scramjet**, and only in tabs opened after you added them. |
 | "The extension engine is not installed" | Run `npm install` again. |
+| Voice or video calls fail on a site | In **Settings → Privacy → Proxy Engine**, pick another engine. Calls don't work on Dynamo. Also turn off **Hide My Network Address (WebRTC)** if it is on. |
 | Music says yt-dlp isn't installed | See [Music with yt-dlp](#music-with-yt-dlp). |
 | `git pull` says your local changes would be overwritten | A file in the folder was edited. Run `git stash`, then update again. |

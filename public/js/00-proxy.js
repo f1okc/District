@@ -199,7 +199,7 @@ const DP = (() => {
   const dynamoInit = once(async () => {
     needSW();
     await addScript('/dynamo/host.js');
-    dyHost = new Dynamo({ base: '/dynamo/', codec: 'plain' });
+    dyHost = new Dynamo({ base: '/dynamo/', codec: 'plain', transport: 'auto' });   // 'auto': through District's relay, where the ad blocker can see it
     await within(dyHost.ready, 15000, 'The Dynamo service worker did not start.');
     return dyHost;
   });

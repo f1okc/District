@@ -1,6 +1,6 @@
 {
   "name": "district",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "District: a browser-style start page with music, YouTube, AI and web proxies, served by one small Node server.",
   "type": "module",
   "private": true,
@@ -36,7 +36,7 @@
     "@titaniumnetwork-dev/ultraviolet": "^3.2.10",
     "@x8r/sapphire": "^0.1.4",
     "dotenv": "^17.0.0",
-    "dynamo-proxy": "^0.1.0",
+    "dynamo-proxy": "^0.5.0",
     "esbuild": "^0.28.2",
     "fastify": "^5.0.0",
     "libcurl-transport-bare": "npm:@mercuryworkshop/libcurl-transport@^1.5.2",

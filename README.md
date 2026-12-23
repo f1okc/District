@@ -1,6 +1,6 @@
 # District
 
-**Version 1.0.0**
+**Version 1.1.0**
 
 District is a start page that works like a small browser inside your browser. It has tabs, an address bar, search, bookmarks and settings, plus built-in apps for music, YouTube, AI, sounds and extensions. A small Node.js server lets it open other websites inside itself, through a choice of three proxy engines.
 
@@ -24,7 +24,7 @@ Then open **http://localhost:3000**.
 To update later, stop the server (`Ctrl+C`) and run this in the `District` folder:
 
 ```bash
-git pull && npm install && npm start
+git pull && npm install && npm run music:install -- --soft && npm start
 ```
 
 `npm install` also downloads **yt-dlp**, an optional helper for full-length music. If that download fails, everything else still works.
