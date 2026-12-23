@@ -116,6 +116,7 @@ if(p&&p.preCloak&&!sessionStorage.getItem('district.in')&&window.name!=='distric
   <symbol id="s-timer" viewBox="0 0 24 24"><path d="M10 2h4"/><path d="m12 14 3-3"/><circle cx="12" cy="14" r="8"/></symbol>
   <symbol id="s-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="s-shuffle" viewBox="0 0 24 24"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></symbol>
+  <symbol id="s-twitch" viewBox="0 0 24 24"><path d="M21 2H3v16h5v4l4-4h5l4-4V2zm-10 9V7m5 4V7"/></symbol>
   <symbol id="s-youtube" viewBox="0 0 24 24"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></symbol>
   <symbol id="s-crown" viewBox="0 0 24 24"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></symbol>
   <symbol id="l-cloudflare" viewBox="0 0 24 24"><path fill="currentColor" d="M16.5088 16.8447c.1475-.5068.0908-.9707-.1553-1.3154-.2246-.3164-.6045-.499-1.0615-.5205l-8.6592-.1123a.1559.1559 0 0 1-.1333-.0713c-.0283-.042-.0351-.0986-.021-.1553.0278-.084.1123-.1484.2036-.1562l8.7359-.1123c1.0351-.0489 2.1601-.8868 2.5537-1.9136l.499-1.3013c.0215-.0561.0293-.1128.0147-.168-.5625-2.5463-2.835-4.4453-5.5499-4.4453-2.5039 0-4.6284 1.6177-5.3876 3.8614-.4927-.3658-1.1187-.5625-1.794-.499-1.2026.119-2.1665 1.083-2.2861 2.2856-.0283.31-.0069.6128.0635.894C1.5683 13.171 0 14.7754 0 16.752c0 .1748.0142.3515.0352.5273.0141.083.0844.1475.1689.1475h15.9814c.0909 0 .1758-.0645.2032-.1553l.12-.4268zm2.7568-5.5634c-.0771 0-.1611 0-.2383.0112-.0566 0-.1054.0415-.127.0976l-.3378 1.1744c-.1475.5068-.0918.9707.1543 1.3164.2256.3164.6055.498 1.0625.5195l1.8437.1133c.0557 0 .1055.0263.1329.0703.0283.043.0351.1074.0214.1562-.0283.084-.1132.1485-.204.1553l-1.921.1123c-1.041.0488-2.1582.8867-2.5527 1.914l-.1406.3585c-.0283.0713.0215.1416.0986.1416h6.5977c.0771 0 .1474-.0489.169-.126.1122-.4082.1757-.837.1757-1.2803 0-2.6025-2.125-4.727-4.7344-4.727"/></symbol>
@@ -286,7 +287,7 @@ if(p&&p.preCloak&&!sessionStorage.getItem('district.in')&&window.name!=='distric
             <div class="wm"><svg class="i s crown" aria-hidden="true"><use href="#s-crown"/></svg><h1 class="wordmark" data-brand>District</h1></div>
             <p class="tagline">Smarter Tools. Better Learning.</p>
             <div class="ab-stats"><span class="ab-pill" id="ab-v">Version 1.0.0</span><span class="ab-pill" id="ab-m">AI models</span></div>
-            <div class="ab-actions"><button class="btn" id="ab-music" type="button">Open Music</button><button class="btn" id="ab-youtube" type="button">Open YouTube</button><button class="btn" id="ab-ai" type="button">Open AI</button><button class="btn" id="ab-settings" type="button">Settings</button></div>
+            <div class="ab-actions"><button class="btn" id="ab-music" type="button">Open Music</button><button class="btn" id="ab-youtube" type="button">Open YouTube</button><button class="btn" id="ab-twitch" type="button">Open Twitch</button><button class="btn" id="ab-ai" type="button">Open AI</button><button class="btn" id="ab-settings" type="button">Settings</button></div>
           </header>
           <p class="ab-lead">One tab for searching, chatting with AI, listening and watching. No account is needed, and your tabs, shortcuts, playlists and settings are saved on this device.</p>
           <div class="ab-nums">
@@ -294,7 +295,7 @@ if(p&&p.preCloak&&!sessionStorage.getItem('district.in')&&window.name!=='distric
             <div><b id="ab-n-icons">0</b><span>icons</span></div>
           </div>
           <h2 class="ab-h">What’s inside</h2>
-          <div class="ab-bento"><div class="ab-tile"><span class="ab-ti"><svg class="i s"><use href="#s-split"/></svg></span><h3>Tabs and split view</h3><p>Up to 20 tabs, and any two pages side by side.</p></div><div class="ab-tile"><span class="ab-ti"><svg class="i s"><use href="#s-pencil"/></svg></span><h3>Shortcuts</h3><p>Drag to reorder and pick from over 1,500 icons.</p></div><button class="ab-tile" type="button" data-go="ai"><span class="ab-ti"><svg class="i s"><use href="#s-ai"/></svg></span><h3>AI chat</h3><p>Hosted models, or small ones that run on your device.</p></button><button class="ab-tile" type="button" data-go="music"><span class="ab-ti"><svg class="i s"><use href="#s-music"/></svg></span><h3>Music</h3><p>Search anything, with lyrics, a queue and playlists.</p></button><button class="ab-tile" type="button" data-go="youtube"><span class="ab-ti"><svg class="i s"><use href="#s-youtube"/></svg></span><h3>YouTube</h3><p>Trending, comments, history and saved videos.</p></button><button class="ab-tile" type="button" data-go="settings"><span class="ab-ti"><svg class="i s"><use href="#s-shield"/></svg></span><h3>Privacy</h3><p>Incognito, panic key, tab disguises, an ad blocker and three proxy engines.</p></button><button class="ab-tile" type="button" data-go="settings"><span class="ab-ti"><svg class="i s"><use href="#i-palette"/></svg></span><h3>Customize</h3><p>Accent color, text size, corners and more.</p></button><button class="ab-tile" type="button" data-go="settings"><span class="ab-ti"><svg class="i s"><use href="#i-puzzle"/></svg></span><h3>Extensions</h3><p>Chrome extensions, built-in extras and scripts for the sites you open.</p></button></div>
+          <div class="ab-bento"><div class="ab-tile"><span class="ab-ti"><svg class="i s"><use href="#s-split"/></svg></span><h3>Tabs and split view</h3><p>Up to 20 tabs, and any two pages side by side.</p></div><div class="ab-tile"><span class="ab-ti"><svg class="i s"><use href="#s-pencil"/></svg></span><h3>Shortcuts</h3><p>Drag to reorder and pick from over 1,500 icons.</p></div><button class="ab-tile" type="button" data-go="ai"><span class="ab-ti"><svg class="i s"><use href="#s-ai"/></svg></span><h3>AI chat</h3><p>Hosted models, or small ones that run on your device.</p></button><button class="ab-tile" type="button" data-go="music"><span class="ab-ti"><svg class="i s"><use href="#s-music"/></svg></span><h3>Music</h3><p>Search anything, with lyrics, a queue and playlists.</p></button><button class="ab-tile" type="button" data-go="youtube"><span class="ab-ti"><svg class="i s"><use href="#s-youtube"/></svg></span><h3>YouTube</h3><p>Trending, comments, history and saved videos.</p></button><button class="ab-tile" type="button" data-go="twitch"><span class="ab-ti"><svg class="i s"><use href="#s-twitch"/></svg></span><h3>Twitch</h3><p>Live streams, categories and the channels you follow.</p></button><button class="ab-tile" type="button" data-go="settings"><span class="ab-ti"><svg class="i s"><use href="#s-shield"/></svg></span><h3>Privacy</h3><p>Incognito, panic key, tab disguises, an ad blocker and three proxy engines.</p></button><button class="ab-tile" type="button" data-go="settings"><span class="ab-ti"><svg class="i s"><use href="#i-palette"/></svg></span><h3>Customize</h3><p>Accent color, text size, corners and more.</p></button><button class="ab-tile" type="button" data-go="settings"><span class="ab-ti"><svg class="i s"><use href="#i-puzzle"/></svg></span><h3>Extensions</h3><p>Chrome extensions, built-in extras and scripts for the sites you open.</p></button></div>
           <div class="ab-two">
             <section class="ab-card"><h2>Highlights</h2>
               <ol class="ab-time">
@@ -309,7 +310,7 @@ if(p&&p.preCloak&&!sessionStorage.getItem('district.in')&&window.name!=='distric
               <div class="ab-keys"><div><kbd>/</kbd><span>Focus search</span></div><div><kbd>Ctrl</kbd><kbd>K</kbd><span>Command palette</span></div><div><kbd>Alt</kbd><kbd>T</kbd><span>New tab</span></div><div><kbd>Alt</kbd><kbd>W</kbd><span>Close tab</span></div><div><kbd>Alt</kbd><kbd>Shift</kbd><kbd>T</kbd><span>Reopen closed tab</span></div><div><kbd>Ctrl</kbd><kbd>F</kbd><span>Find on this page</span></div><div><kbd>Space</kbd><span>Play or pause on the Music page</span></div><div><kbd>Alt</kbd><kbd>←</kbd><kbd>→</kbd><span>Go back or forward</span></div><div><kbd>Alt</kbd><kbd>Arrows</kbd><span>Reorder a shortcut while editing</span></div><div><kbd>Esc</kbd><span>Close menus</span></div></div>
             </section>
           </div>
-          <p class="ab-note">Sites load through District’s own proxy engines, so more of them can show inside District. Some sites still refuse to load, and then District shows its own error page. Music and logos belong to their creators, and District isn’t affiliated with Google, Microsoft, Apple, YouTube, Cloudflare or any of the other services and sites it connects to.</p>
+          <p class="ab-note">Sites load through District’s own proxy engines, so more of them can show inside District. Some sites still refuse to load, and then District shows its own error page. Music and logos belong to their creators, and District isn’t affiliated with Google, Microsoft, Apple, YouTube, Twitch, Cloudflare or any of the other services and sites it connects to.</p>
           <footer class="ab-foot"><span>Thanks for using District.</span><button class="btn" id="ab-credits" type="button">See the credits</button></footer>
         </div></div>
       </div>
@@ -405,6 +406,59 @@ if(p&&p.preCloak&&!sessionStorage.getItem('district.in')&&window.name!=='distric
                     <div id="yt-comments"></div>
                   </div>
                   <aside class="yt-wside"><h3 class="yt-ch">Up next</h3><div id="yt-up"></div></aside>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="pane" id="twitch-page" aria-label="Twitch">
+        <div class="yt-shell">
+          <aside class="yt-side" aria-label="Twitch sections">
+            <div class="yt-brand">Twitch</div>
+            <nav class="yt-nav" id="tw-nav"><div class="yt-lab">Browse</div><button type="button" data-m="home" aria-current="false"><svg class="i s"><use href="#s-home"/></svg><span>Home</span></button><button type="button" data-m="browse" aria-current="false"><svg class="i s"><use href="#i-layout-grid"/></svg><span>Categories</span></button><div class="yt-lab">You</div><button type="button" data-m="following" aria-current="false"><svg class="i s"><use href="#i-heart"/></svg><span>Following</span><em></em></button><button type="button" data-m="history" aria-current="false"><svg class="i s"><use href="#s-history"/></svg><span>History</span><em></em></button></nav>
+            <div class="tw-live" id="tw-live" hidden></div>
+          </aside>
+          <section class="yt-main">
+            <header class="yt-top" id="tw-top">
+              <button class="icon-btn" id="tw-back" type="button" aria-label="Back"><svg class="i s"><use href="#s-left"/></svg></button>
+              <form class="yt-search" id="tw-form" role="search"><svg class="i s"><use href="#s-search"/></svg><input id="tw-q" type="search" placeholder="Search channels and categories, or paste a link" aria-label="Search Twitch" autocomplete="off" spellcheck="false"><kbd>/</kbd></form>
+            </header>
+            <div class="yt-body" id="tw-body">
+              <div id="tw-grid"></div>
+              <div class="yt-more" id="tw-more" hidden><i></i></div>
+            </div>
+            <div class="yt-watch" id="tw-watch" hidden>
+              <div class="yt-wscroll" id="tw-w-scroll">
+                <div class="yt-wgrid">
+                  <div class="yt-wmain">
+                    <div class="yt-pwrap tw-pwrap" id="tw-pwrap">
+                      <div class="yt-frame" id="tw-frame"></div>
+                      <div class="yt-err" id="tw-err" hidden><b>This stream can’t play here</b><p id="tw-err-text"></p><button class="cta" id="tw-err-open" type="button">Open on Twitch through District</button></div>
+                    </div>
+                    <div class="yt-wbar tw-bar">
+                      <button class="btn tw-ib" id="tw-pp" type="button" aria-label="Play"></button>
+                      <button class="btn tw-ib" id="tw-mute" type="button" aria-label="Mute"></button>
+                      <input id="tw-vol" type="range" min="0" max="100" aria-label="Volume">
+                      <select class="tw-sel" id="tw-qual" aria-label="Video quality" hidden></select>
+                      <button class="btn tgl tw-end" id="tw-theater" type="button" aria-pressed="false">Theater</button>
+                      <button class="btn tw-ib" id="tw-full" type="button" aria-label="Full screen" title="Full screen"><svg class="i s"><use href="#i-maximize"/></svg></button>
+                    </div>
+                    <div class="yt-info">
+                      <h1 class="tw-title" id="tw-w-title"></h1>
+                      <div class="yt-chrow">
+                        <span class="yt-av" id="tw-av"></span>
+                        <div class="yt-chn"><b id="tw-chan"></b><small id="tw-subs"></small></div>
+                        <div class="yt-acts"><button class="btn tgl" id="tw-follow" type="button" aria-pressed="false"><svg class="i s"><use href="#i-heart"/></svg><span>Follow</span></button><button class="btn" id="tw-share" type="button"><svg class="i s"><use href="#i-share-2"/></svg><span>Share</span></button><button class="btn" id="tw-open" type="button" title="Twitch’s own website, through District’s proxy"><svg class="i s"><use href="#i-external-link"/></svg><span>Open on Twitch</span></button></div>
+                      </div>
+                      <button class="tw-game" id="tw-game" type="button" hidden></button>
+                      <p class="tw-about" id="tw-about" hidden></p>
+                    </div>
+                    <h3 class="yt-ch" id="tw-vods-head" hidden>Past broadcasts</h3>
+                    <div class="yt-grid" id="tw-vods"></div>
+                  </div>
+                  <aside class="yt-wside"><h3 class="yt-ch">More live</h3><div id="tw-up"></div></aside>
                 </div>
               </div>
             </div>
@@ -551,6 +605,7 @@ if(p&&p.preCloak&&!sessionStorage.getItem('district.in')&&window.name!=='distric
 <script src="/js/08-ai.js"></script>
 <script src="/js/10-music-page.js"></script>
 <script src="/js/11-youtube.js"></script>
+<script src="/js/11b-twitch.js"></script>
 <script src="/js/addons.js"></script>
 <script src="/js/extensions.js"></script>
 <script src="/js/13-extensions-page.js"></script>

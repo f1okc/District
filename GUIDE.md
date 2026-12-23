@@ -83,6 +83,7 @@ Try these in order. Each one tests a different part.
 | Search for something in the address bar | Results open in the same tab. The small icon on the left switches search engine. |
 | Open **Music**, search for a song and click it | It plays. Drag the progress bar to skip. |
 | In **Extensions → Discover**, search `dark reader` and press **Add** | Its icon appears on the toolbar. It works on pages opened in a **new tab**. |
+| Open **Twitch** and click a stream | It plays inside District. (This needs the [Twitch](#twitch) key.) |
 | Open **Soundboard** and tap a pad | The sound plays. The first tap on each sound loads it, so give it a second. |
 | Press **Ctrl + K** and type `music` | A box opens with Music first. Enter opens it. |
 | Open **Contact → Status and team** | Green ticks. Red means something District needs isn't working. Yellow means an optional extra is off (hosted AI shows yellow until it is set up). |
@@ -116,6 +117,45 @@ cd ~/District && printf '\nYT_DLP_COOKIES=%s\n' "$PWD/cookies.txt" >> .env
 ```
 
 Keep your music use personal: YouTube's rules limit using its content outside its own apps. Online hosts often can't use yt-dlp at all, because YouTube blocks most hosting companies, so it works best on your own computer.
+
+---
+
+## Twitch
+
+The **Twitch** page shows live streams, categories and search, and plays them inside District. Twitch asks for a **free key** before it will share its lists. You only do this once. Without a key you can still watch a channel by typing its name in the Twitch search bar.
+
+**1. Turn on two-factor authentication** on your Twitch account (make an account first if you need one): on twitch.tv open **Settings → Security and Privacy**. Your email also has to be verified.
+
+**2. Register your app.** Open https://dev.twitch.tv/console/apps and press **Register Your Application**.
+
+| Box | What to put |
+| --- | --- |
+| Name | Anything no one else has used, such as `district-yourname` |
+| OAuth Redirect URLs | `http://localhost` and then press **Add** |
+| Category | **Website Integration** |
+| Client Type (if it asks) | **Confidential** |
+
+Press **Create**.
+
+**3. Get the two codes.** Press **Manage** next to your app. Copy the **Client ID**. Then press **New Secret** to get the **Client Secret**. Treat the secret like a password: don't send it to anyone or put it on GitHub.
+
+**4. Give them to District.** Stop District (**Ctrl + C**), then:
+
+```bash
+cd ~/District && npm run twitch:setup
+```
+
+Paste each one when it asks (**Ctrl + Shift + V** pastes in the Terminal). The secret stays hidden while you paste, so it is normal to see nothing. Press **Enter** after each.
+
+**5. Start District again:**
+
+```bash
+npm start
+```
+
+Open District at **http://localhost:3000**. Twitch only lets its player run there or on an `https` website.
+
+The video plays in Twitch's own player, straight from Twitch. If your network blocks it, press **Open on Twitch** to load Twitch's website through District's proxy instead (which does not work for every site every time).
 
 ---
 
@@ -243,5 +283,7 @@ cd ~/District && npm run check
 | A site stays on a loading screen | The ad blocker may be blocking an ad the site waits for. In **Settings → Privacy → Ad blocker**, press **Let through** next to that ad server, or switch the blocker off. |
 | An extension does nothing | Extensions only run on pages opened with **Scramjet**, and only in tabs opened after you added them. |
 | "The extension engine is not installed" | Run `npm install` again. |
+| Twitch shows a setup message | Add the free key: see [Twitch](#twitch). |
+| A Twitch stream won't play | Open District at `http://localhost:3000`. If your network blocks the player, press **Open on Twitch**. |
 | Music says yt-dlp isn't installed | See [Music with yt-dlp](#music-with-yt-dlp). |
 | `git pull` says your local changes would be overwritten | A file in the folder was edited. Run `git stash`, then update again. |

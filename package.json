@@ -1,7 +1,7 @@
 {
   "name": "district",
   "version": "1.0.0",
-  "description": "District: a browser-style start page with music, YouTube, AI and web proxies, served by one small Node server.",
+  "description": "District: a browser-style start page with music, YouTube, Twitch, AI and web proxies, served by one small Node server.",
   "type": "module",
   "private": true,
   "license": "AGPL-3.0-only",
@@ -19,6 +19,7 @@
     "check": "node scripts/check.mjs",
     "music:test": "node scripts/music-test.mjs",
     "music:install": "node scripts/get-ytdlp.mjs",
+    "twitch:setup": "node scripts/twitch-setup.mjs",
     "postinstall": "node scripts/build-sapphire.mjs && node scripts/get-ytdlp.mjs --if-missing --soft",
     "adblock:update": "node scripts/adblock-update.mjs"
   },

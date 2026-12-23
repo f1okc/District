@@ -167,7 +167,7 @@ function ytEnsure() {
   }));
 }
 function ytState(s) {
-  if (s === 1) { if (ytWait) { const w = ytWait; ytWait = null; clearTimeout(w.tm); w.res(); } mp.playing = true; mp.loading = false; }
+  if (s === 1) { if (ytWait) { const w = ytWait; ytWait = null; clearTimeout(w.tm); w.res(); } mp.playing = true; mp.loading = false; if (typeof twPause === 'function') twPause(); }
   else if (s === 2) mp.playing = false; else if (s === 3) mp.loading = true;
   else if (s === 0 && mp.engine === 'ytm') { mpNext(true); return; }
   mpEmit();

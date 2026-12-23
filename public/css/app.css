@@ -419,7 +419,7 @@ button.xp-main:disabled{cursor:default}
 
 /* ---------- page entrance (subtle) ---------- */
 @keyframes pgin{from{opacity:0;transform:translateY(8px)}}
-#music-page.show,#youtube-page.show,#settings-page.show,#docs-page.show,#contact-page.show,.pane.apane.show,.pane.soon.show{animation:pgin .32s var(--ease)}
+#music-page.show,#youtube-page.show,#twitch-page.show,#settings-page.show,#docs-page.show,#contact-page.show,.pane.apane.show,.pane.soon.show{animation:pgin .32s var(--ease)}
 .sp-panel:not([hidden])>*,.exa-panel:not([hidden])>*{animation:pgin .36s var(--ease) both}
 .sp-panel>:nth-child(2),.exa-panel>:nth-child(2){animation-delay:.04s}
 .sp-panel>:nth-child(3),.exa-panel>:nth-child(3){animation-delay:.08s}

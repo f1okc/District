@@ -1,5 +1,5 @@
 /* Preferences, settings page, history log, extensions, account and app menu */
-const INTERNAL = 'district:settings', ABOUT = 'district:about', AI_URL = 'district:ai', MUSIC_URL = 'district:music', YOUTUBE_URL = 'district:youtube', SAFE_URL = 'https://classroom.google.com/';
+const INTERNAL = 'district:settings', ABOUT = 'district:about', AI_URL = 'district:ai', MUSIC_URL = 'district:music', YOUTUBE_URL = 'district:youtube', TWITCH_URL = 'district:twitch', SAFE_URL = 'https://classroom.google.com/';
 /* pages that aren't open yet */
 const SOON = {};   // page name -> [title, icon, text]: a placeholder page for something that is not open yet
 /* pages District builds itself in JavaScript (see 13-extensions-page.js and 19-soundboard.js) */
@@ -7,7 +7,7 @@ const APP = { extensions: ['Extensions', 'i-puzzle'], soundboard: ['Soundboard',
 const APP_PAGES = {};
 const QUICK_META = { extensions: 'Extensions', soundboard: 'Soundboard', settings: 'Settings', contact: 'Contact', docs: 'Docs' };
 const DOCS_URL = 'district:docs', CONTACT_URL = 'district:contact';
-const DISTRICT_PAGES = ['settings', 'about', 'ai', 'music', 'youtube', 'docs', 'contact', ...Object.keys(APP), ...Object.keys(SOON)];
+const DISTRICT_PAGES = ['settings', 'about', 'ai', 'music', 'youtube', 'twitch', 'docs', 'contact', ...Object.keys(APP), ...Object.keys(SOON)];
 const isAppUrl = u => typeof u === 'string' && u.startsWith('district:') && !!APP[u.slice(9)];
 const isSoonUrl = u => typeof u === 'string' && u.startsWith('district:') && !!SOON[u.slice(9)];
 function parseDistrict(v) {
@@ -506,7 +506,8 @@ const CREDITS = [
   ] },
   { t: 'Videos', i: 'i-circle-play', c: [
     ['YouTube', 'The videos themselves. Their pictures come from i.ytimg.com, and the “YouTube (direct)” option uses YouTube’s own player (youtube-nocookie).', ['YouTube'], 'b-youtube'],
-    ['Piped and Invidious', 'Trending, search, details, comments and the direct-stream backup.', ['Open source'], 'b-piped']
+    ['Piped and Invidious', 'Trending, search, details, comments and the direct-stream backup.', ['Open source'], 'b-piped'],
+    ['Twitch', 'The Twitch page: its lists and search come from Twitch’s official API, and streams play in Twitch’s own embedded player.', ['Twitch'], 's-twitch']
   ] }
 ];
 const crHue = t => { let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
